@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:gap/gap.dart';
 import 'package:lottie/lottie.dart';
 import 'package:storefront/features/auth/domain/auth_repository.dart';
@@ -50,12 +51,22 @@ class LoginView extends StatelessWidget {
     return BlocConsumer<LoginCubit, LoginState>(
       listener: (context, state) {
         if (state is LoginFailure) {
+          EasyLoading.dismiss();
           AppSnackBar.showSnackBar(
             context,
             AuthFailureMessageMapper.forSocialSignIn(state.code),
             type: SnackBarType.error,
             replacePrevious: true,
           );
+        }
+        if (state is LoginSubmitting) {
+          EasyLoading.show(
+            status: 'Loading...',
+            maskType: EasyLoadingMaskType.black,
+          );
+        }
+        if (state is LoginSuccess) {
+          EasyLoading.dismiss();
         }
       },
       builder: (context, state) {

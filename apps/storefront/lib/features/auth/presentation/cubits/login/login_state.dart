@@ -17,6 +17,10 @@ final class LoginAwaitingOAuthRedirect extends LoginState {
   const LoginAwaitingOAuthRedirect();
 }
 
+final class LoginSuccess extends LoginState {
+  const LoginSuccess();
+}
+
 final class LoginFailure extends LoginState {
   final AuthExceptionCode code;
 

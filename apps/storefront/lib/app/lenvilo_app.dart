@@ -1,6 +1,7 @@
 import 'package:bot_toast/bot_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:go_router/go_router.dart';
 import 'package:storefront/app/app_routing.dart';
 import 'package:storefront/features/auth/data/auth_repository_impl.dart';
@@ -50,7 +51,7 @@ class _LenviloAppState extends State<LenviloApp> {
             darkTheme: AppTheme.darkTheme,
             themeMode: ThemeMode.system,
             routerConfig: _router,
-            builder: BotToastInit(),
+            builder: EasyLoading.init(builder: BotToastInit()),
           ),
         ),
       ),

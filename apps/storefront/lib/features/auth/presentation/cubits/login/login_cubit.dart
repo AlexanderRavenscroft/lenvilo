@@ -24,6 +24,7 @@ class LoginCubit extends Cubit<LoginState> {
 
     try {
       await _authRepository.signInWithGoogle();
+      emit(const LoginSuccess());
     } on AuthException catch (exception) {
       emit(LoginFailure(exception.code));
     } catch (error, stackTrace) {
@@ -37,23 +38,13 @@ class LoginCubit extends Cubit<LoginState> {
   }
 
   Future<void> signInWithFacebook() async {
-    return _signInWithOAuth(
-      providerName: 'Facebook',
-      signIn: _authRepository.signInWithFacebook,
-    );
-  }
-
-  Future<void> _signInWithOAuth({
-    required String providerName,
-    required Future<void> Function() signIn,
-  }) async {
     if (_isInProgress) return;
 
     _receivedOAuthRedirect = false;
     emit(const LoginSubmitting());
 
     try {
-      await signIn();
+      await _authRepository.signInWithFacebook();
 
       if (state is LoginSubmitting) {
         emit(const LoginAwaitingOAuthRedirect());
@@ -62,7 +53,7 @@ class LoginCubit extends Cubit<LoginState> {
       emit(LoginFailure(exception.code));
     } catch (error, stackTrace) {
       log.e(
-        'Unexpected $providerName sign-in failure',
+        'Unexpected Facebook sign-in failure',
         error: error,
         stackTrace: stackTrace,
       );
