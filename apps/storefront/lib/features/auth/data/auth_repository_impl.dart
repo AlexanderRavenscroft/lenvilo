@@ -30,6 +30,8 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> signInWithGoogle() async {
+    await Future.delayed(const Duration(seconds: 8));
+
     final webClientId = dotenv.get('GOOGLE_WEB_CLIENT_ID');
     final iosClientId = dotenv.get('GOOGLE_IOS_CLIENT_ID');
 

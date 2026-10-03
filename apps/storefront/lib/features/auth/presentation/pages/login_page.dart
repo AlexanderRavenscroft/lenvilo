@@ -6,6 +6,7 @@ import 'package:storefront/features/auth/domain/auth_repository.dart';
 import 'package:storefront/features/auth/presentation/auth_failure_message_mapper.dart';
 import 'package:storefront/features/auth/presentation/cubits/login/login_cubit.dart';
 import 'package:storefront/features/auth/presentation/widgets/oauth_login_button.dart';
+import 'package:storefront/shared/widgets/app_snack_bar.dart';
 import 'package:storefront/shared/widgets/slideshow.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_spacing.dart';
@@ -49,15 +50,12 @@ class LoginView extends StatelessWidget {
     return BlocConsumer<LoginCubit, LoginState>(
       listener: (context, state) {
         if (state is LoginFailure) {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(
-                content: Text(
-                  AuthFailureMessageMapper.forSocialSignIn(state.code),
-                ),
-              ),
-            );
+          AppSnackBar.showSnackBar(
+            context,
+            AuthFailureMessageMapper.forSocialSignIn(state.code),
+            type: SnackBarType.error,
+            replacePrevious: true,
+          );
         }
       },
       builder: (context, state) {
@@ -93,14 +91,6 @@ class LoginView extends StatelessWidget {
                     ),
                     onPressed: isInProgress ? null : () {},
                   ),
-                  if (isInProgress) ...[
-                    const Gap(AppSpacing.lg),
-                    CircularProgressIndicator(
-                      semanticsLabel: state is LoginAwaitingOAuthRedirect
-                          ? 'Waiting for sign-in to complete'
-                          : 'Signing you in',
-                    ),
-                  ],
                 ],
               ),
             ),

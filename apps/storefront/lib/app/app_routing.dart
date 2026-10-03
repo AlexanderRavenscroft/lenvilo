@@ -1,3 +1,4 @@
+import 'package:bot_toast/bot_toast.dart';
 import 'package:go_router/go_router.dart';
 import 'package:storefront/app/main_shell.dart';
 import 'package:storefront/features/auth/presentation/cubits/auth/auth_cubit.dart';
@@ -13,6 +14,7 @@ enum AppRoute { splash, login, home, store, wishlist, profile }
 GoRouter createAppRouter(AuthCubit authCubit) {
   return GoRouter(
     initialLocation: '/splash',
+    observers: [BotToastNavigatorObserver()],
     redirect: (context, state) {
       final sessionState = authCubit.state;
       final location = state.matchedLocation;
