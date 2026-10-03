@@ -1,12 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:lottie/lottie.dart';
+import 'package:storefront/features/auth/domain/auth_repository.dart';
+import 'package:storefront/features/auth/presentation/auth_failure_message_mapper.dart';
+import 'package:storefront/features/auth/presentation/cubits/login/login_cubit.dart';
 import 'package:storefront/features/auth/presentation/widgets/oauth_login_button.dart';
 import 'package:storefront/shared/widgets/slideshow.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 class LoginPage extends StatelessWidget {
+  const LoginPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) =>
+          LoginCubit(authRepository: context.read<AuthRepository>()),
+      child: const LoginView(),
+    );
+  }
+}
+
+class LoginView extends StatelessWidget {
   static final _slides = [
     SlideshowLottieSlide(
       animation: AssetLottie('assets/animations/onboarding_1.json'),
@@ -25,41 +42,71 @@ class LoginPage extends StatelessWidget {
     ),
   ];
 
-  const LoginPage({super.key});
+  const LoginView({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          child: Column(
-            children: [
-              Slideshow.lottie(
-                slides: _slides,
-                height: MediaQuery.of(context).size.height * 0.5,
-              ),
-              const Gap(AppSpacing.xxxl),
-              OAuthLoginButton(
-                providerName: 'Google',
-                icon: Image.asset('assets/icons/google.png'),
-                onPressed: () {},
-              ),
-              const Gap(AppSpacing.md),
-              OAuthLoginButton(
-                providerName: 'Facebook',
-                icon: const Icon(
-                  Icons.facebook,
-                  color: Color(0xFF0866FF),
-                  size: AppIconSizes.medium,
+    return BlocConsumer<LoginCubit, LoginState>(
+      listener: (context, state) {
+        if (state is LoginFailure) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                content: Text(
+                  AuthFailureMessageMapper.forSocialSignIn(state.code),
                 ),
-                onPressed: () {},
               ),
-            ],
+            );
+        }
+      },
+      builder: (context, state) {
+        final isInProgress =
+            state is LoginSubmitting || state is LoginAwaitingOAuthRedirect;
+
+        return Scaffold(
+          body: SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: Column(
+                children: [
+                  Slideshow.lottie(
+                    slides: _slides,
+                    height: MediaQuery.of(context).size.height * 0.5,
+                  ),
+                  const Gap(AppSpacing.xxxl),
+                  OAuthLoginButton(
+                    providerName: 'Google',
+                    icon: Image.asset('assets/icons/google.png'),
+                    onPressed: isInProgress
+                        ? null
+                        : () => context.read<LoginCubit>().signInWithGoogle(),
+                  ),
+                  const Gap(AppSpacing.md),
+                  OAuthLoginButton(
+                    providerName: 'Facebook',
+                    icon: const Icon(
+                      Icons.facebook,
+                      color: Color(0xFF0866FF),
+                      size: AppIconSizes.medium,
+                    ),
+                    onPressed: isInProgress ? null : () {},
+                  ),
+                  if (isInProgress) ...[
+                    const Gap(AppSpacing.lg),
+                    CircularProgressIndicator(
+                      semanticsLabel: state is LoginAwaitingOAuthRedirect
+                          ? 'Waiting for sign-in to complete'
+                          : 'Signing you in',
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
