@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 import 'package:lottie/lottie.dart';
 import 'package:storefront/features/auth/presentation/widgets/oauth_login_button.dart';
 import 'package:storefront/shared/widgets/slideshow.dart';
@@ -39,13 +40,13 @@ class LoginPage extends StatelessWidget {
                 slides: _slides,
                 height: MediaQuery.of(context).size.height * 0.5,
               ),
-              const SizedBox(height: AppSpacing.xxxl),
+              const Gap(AppSpacing.xxxl),
               OAuthLoginButton(
                 providerName: 'Google',
                 icon: Image.asset('assets/icons/google.png'),
                 onPressed: () {},
               ),
-              const SizedBox(height: AppSpacing.md),
+              const Gap(AppSpacing.md),
               OAuthLoginButton(
                 providerName: 'Facebook',
                 icon: const Icon(

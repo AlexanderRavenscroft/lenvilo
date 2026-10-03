@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_spacing.dart';
@@ -113,7 +114,7 @@ class _BottomNavigationDestination extends StatelessWidget {
                 size: AppIconSizes.large,
                 color: iconColor,
               ),
-              const SizedBox(height: AppSpacing.xs),
+              const Gap(AppSpacing.xs),
               Text(
                 label,
                 maxLines: 1,

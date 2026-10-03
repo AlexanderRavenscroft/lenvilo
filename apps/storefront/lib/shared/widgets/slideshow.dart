@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:gap/gap.dart';
 import 'package:lottie/lottie.dart';
 import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';
@@ -196,17 +197,15 @@ class _SlideshowState extends State<Slideshow>
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      SizedBox(height: widget.height),
-                      const SizedBox(height: AppSpacing.xxl),
+                      Gap(widget.height),
+                      const Gap(AppSpacing.xxl),
                       Stack(
                         children: [
                           for (final slide in widget.slides)
                             if (slide is SlideshowLottieSlide)
                               _SlideshowCaption(
                                 slide: slide,
-                                indicators: const SizedBox(
-                                  height: AppSpacing.xs,
-                                ),
+                                indicators: const Gap(AppSpacing.xs),
                               ),
                         ],
                       ),
@@ -427,7 +426,7 @@ class _SlideshowPageState extends State<_SlideshowPage> {
         mainAxisSize: MainAxisSize.min,
         children: [
           SizedBox(height: widget.mediaHeight, child: media),
-          const SizedBox(height: AppSpacing.xxl),
+          const Gap(AppSpacing.xxl),
           _SlideshowCaption(slide: slide, indicators: widget.indicators),
         ],
       ),
@@ -514,7 +513,7 @@ class _SlideshowCaption extends StatelessWidget {
               fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const Gap(AppSpacing.sm),
           Text(
             slide.description,
             textAlign: TextAlign.center,
@@ -522,7 +521,7 @@ class _SlideshowCaption extends StatelessWidget {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: AppSpacing.xxl),
+          const Gap(AppSpacing.xxl),
           indicators,
         ],
       ),

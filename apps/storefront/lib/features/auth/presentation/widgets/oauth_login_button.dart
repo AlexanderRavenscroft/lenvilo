@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
@@ -25,7 +26,7 @@ class OAuthLoginButton extends StatelessWidget {
             dimension: AppIconSizes.medium,
             child: Center(child: icon),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const Gap(AppSpacing.md),
           Text('Continue with $providerName', textAlign: TextAlign.center),
         ],
       ),
