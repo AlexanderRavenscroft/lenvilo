@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:storefront/theme/app_colors.dart';
 import 'package:storefront/theme/app_radius.dart';
+import 'package:storefront/theme/app_spacing.dart';
 
 abstract final class AppTheme {
   static const ColorScheme _lightColors = ColorScheme(
@@ -54,13 +55,13 @@ abstract final class AppTheme {
         scrolledUnderElevation: 0,
       ),
 
-      cardTheme: CardThemeData(
-        color: colors.surfaceContainer,
-        elevation: 0,
-        margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          side: BorderSide(color: colors.outlineVariant),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: colors.onSurface,
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+          ),
         ),
       ),
     );

@@ -16,8 +16,8 @@ class MainShell extends StatelessWidget {
         foregroundDecoration: BoxDecoration(
           border: Border(
             top: BorderSide(
-              color: Theme.of(context).colorScheme.outline,
-              width: 0.4,
+              color: Theme.of(context).colorScheme.outlineVariant,
+              width: 1,
             ),
           ),
         ),

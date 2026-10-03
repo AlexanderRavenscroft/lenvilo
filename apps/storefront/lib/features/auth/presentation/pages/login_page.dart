@@ -1,0 +1,64 @@
+import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
+import 'package:storefront/features/auth/presentation/widgets/oauth_login_button.dart';
+import 'package:storefront/shared/widgets/slideshow.dart';
+import 'package:storefront/theme/app_icons.dart';
+import 'package:storefront/theme/app_spacing.dart';
+
+class LoginPage extends StatelessWidget {
+  static final _slides = [
+    SlideshowLottieSlide(
+      animation: AssetLottie('assets/animations/onboarding_1.json'),
+      title: 'Discover your next favorite',
+      description: 'Explore new arrivals and find everyday essentials that fit your style.',
+    ),
+    SlideshowLottieSlide(
+      animation: AssetLottie('assets/animations/onboarding_2.json'),
+      title: 'Step into something new',
+      description: 'Refresh your rotation with standout picks for wherever the day takes you.',
+    ),
+    SlideshowLottieSlide(
+      animation: AssetLottie('assets/animations/onboarding_3.json'),
+      title: 'Make it yours',
+      description: 'Discover pieces you love and save your favorites for your next visit.',
+    ),
+  ];
+
+  const LoginPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          child: Column(
+            children: [
+              Slideshow.lottie(
+                slides: _slides,
+                height: MediaQuery.of(context).size.height * 0.5,
+              ),
+              const SizedBox(height: AppSpacing.xxxl),
+              OAuthLoginButton(
+                providerName: 'Google',
+                icon: Image.asset('assets/icons/google.png'),
+                onPressed: () {},
+              ),
+              const SizedBox(height: AppSpacing.md),
+              OAuthLoginButton(
+                providerName: 'Facebook',
+                icon: const Icon(
+                  Icons.facebook,
+                  color: Color(0xFF0866FF),
+                  size: AppIconSizes.medium,
+                ),
+                onPressed: () {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

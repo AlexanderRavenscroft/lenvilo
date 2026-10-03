@@ -1,15 +1,21 @@
 import 'package:go_router/go_router.dart';
 import 'package:storefront/app/main_shell.dart';
+import 'package:storefront/features/auth/presentation/pages/login_page.dart';
 import 'package:storefront/pages/home_page.dart';
 import 'package:storefront/pages/profile_page.dart';
 import 'package:storefront/pages/store_page.dart';
 import 'package:storefront/pages/wishlist_page.dart';
 
-enum AppRoute { home, store, wishlist, profile }
+enum AppRoute { login, home, store, wishlist, profile }
 
 final GoRouter appRouter = GoRouter(
-  initialLocation: '/',
+  initialLocation: '/login',
   routes: [
+    GoRoute(
+      path: '/login',
+      name: AppRoute.login.name,
+      builder: (context, state) => const LoginPage(),
+    ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) =>
           MainShell(navigationShell: navigationShell),

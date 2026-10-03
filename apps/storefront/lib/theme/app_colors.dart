@@ -26,8 +26,8 @@ abstract final class AppColors {
   static const darkSurfaceContainerLow = Color(0xFF373934);
   static const darkOnSurface = Color(0xFFF6F8F5);
   static const darkOnSurfaceVariant = Color(0xFF8E9993);
-  static const darkOutline = Color(0xFF859180);
-  static const darkOutlineVariant = Color(0xFF3E433F);
+  static const darkOutline = Color(0xFF7C7F79);
+  static const darkOutlineVariant = Color(0xFF424441);
   static const darkError = Color(0xFFE89B91);
   static const darkOnError = Color(0xFF3B1714);
 }
