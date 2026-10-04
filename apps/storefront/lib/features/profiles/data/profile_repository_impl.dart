@@ -18,7 +18,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
     try {
       final data = await _supabaseClient
           .from('profiles')
-          .select('id, full_name')
+          .select('id, full_name, gender')
           .eq('id', userId)
           .maybeSingle();
 
@@ -29,7 +29,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
   }
 
   @override
-  Future<UserProfile> updateProfile({
+  Future<UserProfile> updateFullName({
     required String userId,
     required String fullName,
   }) async {
@@ -43,7 +43,33 @@ class ProfileRepositoryImpl implements ProfileRepository {
           .from('profiles')
           .update({'full_name': normalizedName})
           .eq('id', userId)
-          .select('id, full_name')
+          .select('id, full_name, gender')
+          .single();
+
+      return _mapProfile(data);
+    } catch (error, stackTrace) {
+      Error.throwWithStackTrace(_mapException(error, stackTrace), stackTrace);
+    }
+  }
+
+  @override
+  Future<UserProfile> updateGender({
+    required String userId,
+    required ProfileGender gender,
+  }) async {
+    final value = switch (gender) {
+      ProfileGender.female => 'female',
+      ProfileGender.male => 'male',
+      ProfileGender.other => 'other',
+      ProfileGender.preferNotToSay => 'prefer_not_to_say',
+    };
+
+    try {
+      final data = await _supabaseClient
+          .from('profiles')
+          .update({'gender': value})
+          .eq('id', userId)
+          .select('id, full_name, gender')
           .single();
 
       return _mapProfile(data);
@@ -56,6 +82,13 @@ class ProfileRepositoryImpl implements ProfileRepository {
     return UserProfile(
       id: data['id'] as String,
       fullName: data['full_name'] as String? ?? '',
+      gender: switch (data['gender']) {
+        'female' => ProfileGender.female,
+        'male' => ProfileGender.male,
+        'other' => ProfileGender.other,
+        'prefer_not_to_say' => ProfileGender.preferNotToSay,
+        _ => null,
+      },
     );
   }
 

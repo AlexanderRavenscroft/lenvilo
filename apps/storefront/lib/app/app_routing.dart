@@ -1,19 +1,35 @@
 import 'package:bot_toast/bot_toast.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:storefront/app/main_shell.dart';
 import 'package:storefront/app/session/session_cubit.dart';
 import 'package:storefront/features/auth/presentation/pages/login_page.dart';
 import 'package:storefront/features/auth/presentation/pages/splash_page.dart';
-import 'package:storefront/features/profiles/presentation/pages/edit_profile_page.dart';
+import 'package:storefront/features/profiles/presentation/pages/account_details_page.dart';
+import 'package:storefront/features/profiles/presentation/pages/edit_gender_page.dart';
+import 'package:storefront/features/profiles/presentation/pages/edit_name_page.dart';
 import 'package:storefront/features/profiles/presentation/pages/profile_page.dart';
 import 'package:storefront/pages/home_page.dart';
 import 'package:storefront/pages/store_page.dart';
 import 'package:storefront/pages/wishlist_page.dart';
 
-enum AppRoute { splash, login, home, store, wishlist, profile, editProfile }
+enum AppRoute {
+  splash,
+  login,
+  home,
+  store,
+  wishlist,
+  profile,
+  accountDetails,
+  editName,
+  editGender,
+}
 
 GoRouter createAppRouter(SessionCubit sessionCubit) {
+  final rootNavigatorKey = GlobalKey<NavigatorState>();
+
   return GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: '/splash',
     observers: [BotToastNavigatorObserver()],
     redirect: (context, state) {
@@ -96,9 +112,24 @@ GoRouter createAppRouter(SessionCubit sessionCubit) {
                 builder: (context, state) => const ProfilePage(),
                 routes: [
                   GoRoute(
-                    path: 'edit',
-                    name: AppRoute.editProfile.name,
-                    builder: (context, state) => const EditProfilePage(),
+                    path: 'account-details',
+                    name: AppRoute.accountDetails.name,
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (context, state) => const AccountDetailsPage(),
+                    routes: [
+                      GoRoute(
+                        path: 'edit-name',
+                        name: AppRoute.editName.name,
+                        parentNavigatorKey: rootNavigatorKey,
+                        builder: (context, state) => const EditNamePage(),
+                      ),
+                      GoRoute(
+                        path: 'edit-gender',
+                        name: AppRoute.editGender.name,
+                        parentNavigatorKey: rootNavigatorKey,
+                        builder: (context, state) => const EditGenderPage(),
+                      ),
+                    ],
                   ),
                 ],
               ),

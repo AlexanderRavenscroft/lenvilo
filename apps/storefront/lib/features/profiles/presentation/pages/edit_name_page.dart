@@ -11,8 +11,8 @@ import 'package:storefront/features/profiles/presentation/profile_failure_messag
 import 'package:storefront/shared/widgets/app_snack_bar.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
-class EditProfilePage extends StatelessWidget {
-  const EditProfilePage({super.key});
+class EditNamePage extends StatelessWidget {
+  const EditNamePage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -27,21 +27,21 @@ class EditProfilePage extends StatelessWidget {
         profileRepository: context.read<ProfileRepository>(),
         userId: profile.id,
       ),
-      child: EditProfileView(profile: profile),
+      child: EditNameView(profile: profile),
     );
   }
 }
 
-class EditProfileView extends StatefulWidget {
+class EditNameView extends StatefulWidget {
   final UserProfile profile;
 
-  const EditProfileView({super.key, required this.profile});
+  const EditNameView({super.key, required this.profile});
 
   @override
-  State<EditProfileView> createState() => _EditProfileViewState();
+  State<EditNameView> createState() => _EditNameViewState();
 }
 
-class _EditProfileViewState extends State<EditProfileView> {
+class _EditNameViewState extends State<EditNameView> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _fullNameController;
 
@@ -72,7 +72,7 @@ class _EditProfileViewState extends State<EditProfileView> {
           context.pop<UserProfile>(state.profile);
         } else if (state is EditProfileSaving) {
           EasyLoading.show(
-            status: 'Loading...',
+            status: 'Saving...',
             maskType: EasyLoadingMaskType.black,
           );
         } else if (state is EditProfileFailure) {
@@ -92,8 +92,21 @@ class _EditProfileViewState extends State<EditProfileView> {
           canPop: !isSaving,
           child: Scaffold(
             appBar: AppBar(
-              title: const Text('Edit profile'),
-              automaticallyImplyLeading: !isSaving,
+              title: Text(
+                'Edit full name',
+                style: Theme.of(context).appBarTheme.titleTextStyle
+                    ?.copyWith(color: Theme.of(context).colorScheme.onSurface),
+              ),
+              backgroundColor: Theme.of(context).colorScheme.surface,
+              foregroundColor: Theme.of(context).colorScheme.onSurface,
+              automaticallyImplyLeading: false,
+              actions: [
+                IconButton(
+                  onPressed: isSaving ? null : () => context.pop(),
+                  tooltip: 'Close',
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ],
             ),
             body: SafeArea(
               child: SingleChildScrollView(
@@ -123,7 +136,7 @@ class _EditProfileViewState extends State<EditProfileView> {
                       const Gap(AppSpacing.xl),
                       FilledButton(
                         onPressed: isSaving ? null : _saveProfile,
-                        child: Text(isSaving ? 'Saving...' : 'Save changes'),
+                        child: Text(isSaving ? 'Saving...' : 'Save'),
                       ),
                     ],
                   ),

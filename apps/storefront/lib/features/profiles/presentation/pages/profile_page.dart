@@ -4,7 +4,6 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:storefront/app/app_routing.dart';
 import 'package:storefront/app/session/session_cubit.dart';
-import 'package:storefront/features/profiles/domain/user_profile.dart';
 import 'package:storefront/features/profiles/presentation/profile_failure_message_mapper.dart';
 import 'package:storefront/features/profiles/presentation/widgets/profile_tile.dart';
 import 'package:storefront/shared/widgets/curved_background.dart';
@@ -75,8 +74,9 @@ class ProfilePage extends StatelessWidget {
                     Text('Settings', style: sectionTitleStyle),
                     const Gap(_headerSpacing),
                     ProfileTile(
-                      title: 'Account settings',
-                      onPressed: () => _editProfile(context),
+                      title: 'Account details',
+                      onPressed: () =>
+                          context.pushNamed(AppRoute.accountDetails.name),
                     ),
                     const Gap(_tileSpacing),
                     const ProfileTile(title: 'App settings'),
@@ -165,15 +165,5 @@ class ProfilePage extends StatelessWidget {
     }
 
     return Center(child: CircularProgressIndicator(color: foregroundColor));
-  }
-
-  Future<void> _editProfile(BuildContext context) async {
-    final sessionCubit = context.read<SessionCubit>();
-    final updatedProfile = await context.pushNamed<UserProfile>(
-      AppRoute.editProfile.name,
-    );
-    if (!context.mounted || updatedProfile == null) return;
-
-    sessionCubit.profileUpdated(updatedProfile);
   }
 }

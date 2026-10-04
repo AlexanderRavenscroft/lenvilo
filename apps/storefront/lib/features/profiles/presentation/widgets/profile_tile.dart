@@ -10,6 +10,7 @@ class ProfileTile extends StatelessWidget {
   final IconData? icon;
   final bool emphasized;
   final VoidCallback? onPressed;
+  final String? trailingLabel;
 
   const ProfileTile({
     super.key,
@@ -18,6 +19,7 @@ class ProfileTile extends StatelessWidget {
     this.icon,
     this.emphasized = false,
     this.onPressed,
+    this.trailingLabel,
   });
 
   @override
@@ -26,6 +28,7 @@ class ProfileTile extends StatelessWidget {
     final colors = theme.colorScheme;
     final tileIcon = icon;
     final tileSubtitle = subtitle;
+    final tileTrailingLabel = trailingLabel;
 
     return Material(
       color: colors.surfaceContainer,
@@ -70,6 +73,7 @@ class ProfileTile extends StatelessWidget {
                       style: theme.textTheme.titleSmall?.copyWith(
                         color: emphasized ? colors.primary : colors.onSurface,
                         fontWeight: FontWeight.w700,
+                        height: 0.8,
                       ),
                     ),
                     if (tileSubtitle != null) ...[
@@ -85,11 +89,20 @@ class ProfileTile extends StatelessWidget {
                 ),
               ),
               const Gap(AppSpacing.md),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: colors.onSurface,
-                size: AppIconSizes.large,
-              ),
+              if (tileTrailingLabel != null)
+                Text(
+                  tileTrailingLabel,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: colors.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                )
+              else
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: colors.onSurface,
+                  size: AppIconSizes.large,
+                ),
             ],
           ),
         ),

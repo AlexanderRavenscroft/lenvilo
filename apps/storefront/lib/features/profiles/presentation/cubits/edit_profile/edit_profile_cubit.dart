@@ -22,7 +22,7 @@ class EditProfileCubit extends Cubit<EditProfileState> {
     emit(const EditProfileSaving());
 
     try {
-      final profile = await _profileRepository.updateProfile(
+      final profile = await _profileRepository.updateFullName(
         userId: _userId,
         fullName: fullName,
       );
@@ -32,6 +32,33 @@ class EditProfileCubit extends Cubit<EditProfileState> {
     } catch (error, stackTrace) {
       log.e(
         'Unexpected profile save failure',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      if (!isClosed) {
+        emit(const EditProfileFailure(ProfileExceptionCode.unknown));
+      }
+    }
+  }
+
+  Future<void> saveGender({required ProfileGender gender}) async {
+    if (isClosed || state is EditProfileSaving || state is EditProfileSuccess) {
+      return;
+    }
+
+    emit(const EditProfileSaving());
+
+    try {
+      final profile = await _profileRepository.updateGender(
+        userId: _userId,
+        gender: gender,
+      );
+      if (!isClosed) emit(EditProfileSuccess(profile));
+    } on ProfileException catch (exception) {
+      if (!isClosed) emit(EditProfileFailure(exception.code));
+    } catch (error, stackTrace) {
+      log.e(
+        'Unexpected gender save failure',
         error: error,
         stackTrace: stackTrace,
       );
