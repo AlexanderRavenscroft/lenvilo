@@ -65,13 +65,12 @@ class LoginView extends StatelessWidget {
             maskType: EasyLoadingMaskType.black,
           );
         }
-        if (state is LoginSuccess) {
+        if (state is LoginSuccess || state is LoginInitial) {
           EasyLoading.dismiss();
         }
       },
       builder: (context, state) {
-        final isInProgress =
-            state is LoginSubmitting || state is LoginAwaitingOAuthRedirect;
+        final isInProgress = state is LoginSubmitting;
 
         return Scaffold(
           body: SafeArea(
@@ -100,7 +99,9 @@ class LoginView extends StatelessWidget {
                       color: Color(0xFF0866FF),
                       size: AppIconSizes.medium,
                     ),
-                    onPressed: isInProgress ? null : () {},
+                    onPressed: isInProgress
+                        ? null
+                        : () => context.read<LoginCubit>().signInWithFacebook(),
                   ),
                 ],
               ),

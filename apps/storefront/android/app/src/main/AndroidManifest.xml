@@ -1,5 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
     <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:label="Lenvilo"
         android:name="${applicationName}"
@@ -15,14 +17,29 @@
             android:hardwareAccelerated="true"
             android:windowSoftInputMode="adjustResize"
         >
-            <!-- Specifies an Android theme to apply to this Activity as soon as
-                 the Android process has started. This theme is visible to the user
-                 while the Flutter UI initializes. After that, this theme continues
-                 to determine the Window background behind the Flutter UI. -->
+
+            <!-- Required for facebook deeplinking -->
+            <meta-data
+                android:name="flutter_deeplinking_enabled"
+                android:value="false"
+            />
+
             <meta-data
                 android:name="io.flutter.embedding.android.NormalTheme"
                 android:resource="@style/NormalTheme"
             />
+
+            <intent-filter>
+               	<action android:name="android.intent.action.VIEW" />
+               	<category android:name="android.intent.category.DEFAULT" />
+               	<category android:name="android.intent.category.BROWSABLE" />
+
+               	<data
+                    android:scheme="com.alexanderavenscroft.lenvilo"
+                    android:host="login-callback"
+                />
+            </intent-filter>
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

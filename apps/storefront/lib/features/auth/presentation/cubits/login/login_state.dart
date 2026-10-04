@@ -13,10 +13,6 @@ final class LoginSubmitting extends LoginState {
   const LoginSubmitting();
 }
 
-final class LoginAwaitingOAuthRedirect extends LoginState {
-  const LoginAwaitingOAuthRedirect();
-}
-
 final class LoginSuccess extends LoginState {
   const LoginSuccess();
 }
