@@ -23,7 +23,7 @@ class MainShell extends StatelessWidget {
           ),
         ),
         child: BottomAppBar(
-          height: 74,
+          height: 72,
           padding: EdgeInsets.zero,
           child: Row(
             children: [
@@ -100,7 +100,7 @@ class _BottomNavigationDestination extends StatelessWidget {
     return Expanded(
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
+          horizontal: AppSpacing.lg,
           vertical: AppSpacing.md,
         ),
         child: InkWell(
@@ -111,7 +111,7 @@ class _BottomNavigationDestination extends StatelessWidget {
             children: [
               Icon(
                 isSelected ? selectedIcon : icon,
-                size: AppIconSizes.large,
+                size: AppIconSizes.medium,
                 color: iconColor,
               ),
               const Gap(AppSpacing.xs),

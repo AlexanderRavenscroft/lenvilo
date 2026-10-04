@@ -109,8 +109,8 @@ abstract final class AppSnackBar {
       case SnackBarType.info:
         return (
           icon: Icons.info_outline,
-          backgroundColor: scheme.primary,
-          foregroundColor: scheme.onPrimary,
+          backgroundColor: scheme.secondary,
+          foregroundColor: scheme.onSecondary,
         );
       case SnackBarType.error:
         return (

@@ -43,14 +43,17 @@ abstract final class AppTheme {
   static final ThemeData darkTheme = _buildTheme(_darkColors);
 
   static ThemeData _buildTheme(ColorScheme colors) {
-    return ThemeData(
-      colorScheme: colors,
+    final theme = ThemeData(colorScheme: colors);
 
-      scaffoldBackgroundColor: colors.surface,
-
+    return theme.copyWith(
       appBarTheme: AppBarThemeData(
-        backgroundColor: colors.surface,
-        foregroundColor: colors.onSurface,
+        backgroundColor: colors.primary,
+        foregroundColor: colors.onPrimary,
+        titleTextStyle: theme.textTheme.titleSmall?.copyWith(
+          color: colors.onPrimary,
+          fontWeight: FontWeight.w600,
+        ),
+        centerTitle: true,
         elevation: 0,
         scrolledUnderElevation: 0,
       ),

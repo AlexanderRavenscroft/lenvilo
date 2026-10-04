@@ -4,9 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:go_router/go_router.dart';
 import 'package:storefront/app/app_routing.dart';
+import 'package:storefront/app/session/session_cubit.dart';
 import 'package:storefront/features/auth/data/auth_repository_impl.dart';
 import 'package:storefront/features/auth/domain/auth_repository.dart';
-import 'package:storefront/features/auth/presentation/cubits/auth/auth_cubit.dart';
+import 'package:storefront/features/profiles/data/profile_repository_impl.dart';
+import 'package:storefront/features/profiles/domain/profile_repository.dart';
 import 'package:storefront/theme/app_theme.dart';
 
 class LenviloApp extends StatefulWidget {
@@ -18,31 +20,39 @@ class LenviloApp extends StatefulWidget {
 
 class _LenviloAppState extends State<LenviloApp> {
   late final AuthRepository _authRepository;
-  late final AuthCubit _authCubit;
+  late final ProfileRepository _profileRepository;
+  late final SessionCubit _sessionCubit;
   late final GoRouter _router;
 
   @override
   void initState() {
     super.initState();
     _authRepository = AuthRepositoryImpl();
-    _authCubit = AuthCubit(authRepository: _authRepository);
-    _router = createAppRouter(_authCubit);
+    _profileRepository = ProfileRepositoryImpl();
+    _sessionCubit = SessionCubit(
+      authRepository: _authRepository,
+      profileRepository: _profileRepository,
+    );
+    _router = createAppRouter(_sessionCubit);
   }
 
   @override
   void dispose() {
     _router.dispose();
-    _authCubit.close();
+    _sessionCubit.close();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return RepositoryProvider.value(
-      value: _authRepository,
+    return MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider<AuthRepository>.value(value: _authRepository),
+        RepositoryProvider<ProfileRepository>.value(value: _profileRepository),
+      ],
       child: BlocProvider.value(
-        value: _authCubit,
-        child: BlocListener<AuthCubit, AuthState>(
+        value: _sessionCubit,
+        child: BlocListener<SessionCubit, SessionState>(
           listener: (context, state) => _router.refresh(),
           child: MaterialApp.router(
             debugShowCheckedModeBanner: false,
