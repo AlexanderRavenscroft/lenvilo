@@ -15,7 +15,7 @@ class CurvedBackground extends StatelessWidget {
         height: height,
         child: ClipPath(
           clipBehavior: Clip.hardEdge,
-          clipper: const _CurvedBackgroundClipper(),
+          clipper: const CurvedBackgroundClipper(),
           child: ColoredBox(
             color: color ?? Theme.of(context).colorScheme.primary,
           ),
@@ -25,8 +25,8 @@ class CurvedBackground extends StatelessWidget {
   }
 }
 
-class _CurvedBackgroundClipper extends CustomClipper<Path> {
-  const _CurvedBackgroundClipper();
+class CurvedBackgroundClipper extends CustomClipper<Path> {
+  const CurvedBackgroundClipper();
 
   @override
   Path getClip(Size size) {
@@ -41,5 +41,5 @@ class _CurvedBackgroundClipper extends CustomClipper<Path> {
   }
 
   @override
-  bool shouldReclip(_CurvedBackgroundClipper oldClipper) => false;
+  bool shouldReclip(CurvedBackgroundClipper oldClipper) => false;
 }

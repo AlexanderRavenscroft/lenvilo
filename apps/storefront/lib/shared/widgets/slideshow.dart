@@ -3,29 +3,35 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:gap/gap.dart';
 import 'package:lottie/lottie.dart';
+import 'package:storefront/shared/widgets/curved_background.dart';
 import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 @immutable
 sealed class SlideshowItem {
-  const SlideshowItem();
+  final String title;
+  final String description;
+
+  const SlideshowItem({required this.title, required this.description});
 }
 
 class SlideshowSlide extends SlideshowItem {
   final ImageProvider<Object> image;
 
-  const SlideshowSlide({required this.image});
+  const SlideshowSlide({
+    required this.image,
+    required super.title,
+    required super.description,
+  });
 }
 
 class SlideshowLottieSlide extends SlideshowItem {
   final LottieProvider animation;
-  final String title;
-  final String description;
 
   const SlideshowLottieSlide({
     required this.animation,
-    required this.title,
-    required this.description,
+    required super.title,
+    required super.description,
   });
 }
 
@@ -164,11 +170,8 @@ class _SlideshowState extends State<Slideshow>
             isActive: index == _currentIndex,
             mediaPlayback: _mediaPlayback,
             indicators: SizedBox(
-              width: 200,
-              child: _buildIndicators(
-                context,
-                onImage: widget.slides[index] is SlideshowSlide,
-              ),
+              width: AppSpacing.xxxl * 2,
+              child: _buildIndicators(context),
             ),
             onMediaReady: () {
               _readySlides.add(index);
@@ -185,37 +188,42 @@ class _SlideshowState extends State<Slideshow>
       },
       onPointerUp: _onPointerReleased,
       onPointerCancel: _onPointerReleased,
-      child: widget.slides.first is SlideshowLottieSlide
-          ? Stack(
+      child: Stack(
+        children: [
+          Visibility(
+            visible: false,
+            maintainSize: true,
+            maintainState: true,
+            maintainAnimation: true,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Visibility(
-                  visible: false,
-                  maintainSize: true,
-                  maintainState: true,
-                  maintainAnimation: true,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Gap(widget.height),
-                      const Gap(AppSpacing.xxl),
-                      Stack(
-                        children: [
-                          for (final slide in widget.slides)
-                            if (slide is SlideshowLottieSlide)
-                              _SlideshowCaption(
-                                slide: slide,
-                                indicators: const Gap(AppSpacing.xs),
-                              ),
-                        ],
+                Gap(widget.height),
+                if (widget.slides.first is SlideshowLottieSlide)
+                  const Gap(AppSpacing.xxl),
+                Stack(
+                  children: [
+                    for (final slide in widget.slides)
+                      _SlideshowCaption(
+                        slide: slide,
+                        indicators: const Gap(AppSpacing.xs),
                       ),
-                    ],
-                  ),
+                  ],
                 ),
-                Positioned.fill(child: viewport),
               ],
-            )
-          : SizedBox(height: widget.height, child: viewport),
+            ),
+          ),
+          Positioned.fill(
+            child: widget.slides.first is SlideshowSlide
+                ? ClipPath(
+                    clipper: const CurvedBackgroundClipper(),
+                    child: viewport,
+                  )
+                : viewport,
+          ),
+        ],
+      ),
     );
   }
 
@@ -327,7 +335,7 @@ class _SlideshowState extends State<Slideshow>
     _syncPlayback();
   }
 
-  Widget _buildIndicators(BuildContext context, {required bool onImage}) {
+  Widget _buildIndicators(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return AnimatedBuilder(
       animation: _progressController,
@@ -343,10 +351,8 @@ class _SlideshowState extends State<Slideshow>
                   value: _progressForSlide(index),
                   minHeight: AppSpacing.xs,
                   borderRadius: BorderRadius.circular(AppRadius.full),
-                  backgroundColor: onImage
-                      ? Colors.white.withValues(alpha: 0.35)
-                      : colors.outlineVariant,
-                  color: onImage ? Colors.white : colors.onSurface,
+                  backgroundColor: colors.outlineVariant,
+                  color: colors.onSurface,
                   stopIndicatorRadius: 0,
                   trackGap: 0,
                 ),
@@ -393,30 +399,16 @@ class _SlideshowPageState extends State<_SlideshowPage> {
   Widget build(BuildContext context) {
     final media = _buildMedia(context);
     return switch (widget.slide) {
-      SlideshowSlide() => Stack(
-        fit: StackFit.expand,
+      SlideshowSlide slide => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          media,
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: DecoratedBox(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Colors.transparent, Color(0x88000000)],
-                ),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
-                  AppSpacing.xxl,
-                  AppSpacing.lg,
-                  AppSpacing.lg,
-                ),
-                child: Center(child: widget.indicators),
+          SizedBox(height: widget.mediaHeight, child: media),
+          Expanded(
+            child: ColoredBox(
+              color: Theme.of(context).colorScheme.surfaceContainer,
+              child: _SlideshowCaption(
+                slide: slide,
+                indicators: widget.indicators,
               ),
             ),
           ),
@@ -439,7 +431,7 @@ class _SlideshowPageState extends State<_SlideshowPage> {
         return Image(
           image: image,
           width: double.infinity,
-          fit: BoxFit.cover,
+          fit: BoxFit.fill,
           frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
             if (wasSynchronouslyLoaded || frame != null) {
               _reportMediaReady();
@@ -494,7 +486,7 @@ class _SlideshowPageState extends State<_SlideshowPage> {
 }
 
 class _SlideshowCaption extends StatelessWidget {
-  final SlideshowLottieSlide slide;
+  final SlideshowItem slide;
   final Widget indicators;
 
   const _SlideshowCaption({required this.slide, required this.indicators});
@@ -502,27 +494,59 @@ class _SlideshowCaption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isImage = slide is SlideshowSlide;
+    final titleStyle = theme.textTheme.titleLarge;
+    final descriptionStyle = theme.textTheme.bodyMedium;
+    final descriptionMetrics = TextPainter(
+      text: TextSpan(
+        text: 'Ag\nAg',
+        style: DefaultTextStyle.of(context).style.merge(descriptionStyle),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      locale: Localizations.maybeLocaleOf(context),
+    )..layout();
+    final descriptionHeight = descriptionMetrics.height;
+    descriptionMetrics.dispose();
+
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
+      padding: EdgeInsets.only(
+        left: isImage ? AppSpacing.lg : AppSpacing.xxl,
+        right: isImage ? AppSpacing.lg : AppSpacing.xxl,
+        top: isImage ? AppSpacing.lg : 0,
+        bottom: isImage ? AppSpacing.xl : 0,
+      ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: isImage
+            ? CrossAxisAlignment.stretch
+            : CrossAxisAlignment.center,
         children: [
           Text(
             slide.title,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.titleLarge?.copyWith(
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: isImage ? TextAlign.left : TextAlign.center,
+            style: titleStyle?.copyWith(
               fontWeight: FontWeight.w700,
+              color: theme.colorScheme.onSurface,
             ),
           ),
-          const Gap(AppSpacing.sm),
-          Text(
-            slide.description,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+          Gap(AppSpacing.sm),
+          SizedBox(
+            height: descriptionHeight,
+            child: Text(
+              slide.description,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: isImage ? TextAlign.left : TextAlign.center,
+              style: descriptionStyle?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
-          const Gap(AppSpacing.xxl),
-          indicators,
+          Gap(AppSpacing.xxl),
+          Center(child: indicators),
         ],
       ),
     );
