@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:storefront/app/app_routing.dart';
 import 'package:storefront/app/session/session_cubit.dart';
 import 'package:storefront/features/profiles/presentation/profile_failure_message_mapper.dart';
-import 'package:storefront/features/profiles/presentation/widgets/profile_tile.dart';
+import 'package:storefront/shared/widgets/app_tile.dart';
 import 'package:storefront/shared/widgets/curved_background.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
@@ -57,14 +57,14 @@ class ProfilePage extends StatelessWidget {
                           _buildProfileHeader(context, state),
                     ),
                     const Gap(AppSpacing.xxxl),
-                    const ProfileTile(
+                    const AppTile(
                       title: 'Your points',
                       subtitle: '3544 points',
                       icon: Icons.stars_rounded,
                       emphasized: true,
                     ),
                     const Gap(_tileSpacing),
-                    const ProfileTile(
+                    const AppTile(
                       title: 'Your coupons and rewards',
                       icon: Icons.local_activity_rounded,
                       emphasized: true,
@@ -73,31 +73,35 @@ class ProfilePage extends StatelessWidget {
 
                     Text('Settings', style: sectionTitleStyle),
                     const Gap(_headerSpacing),
-                    ProfileTile(
+                    AppTile(
                       title: 'Account details',
                       onPressed: () =>
                           context.pushNamed(AppRoute.accountDetails.name),
                     ),
                     const Gap(_tileSpacing),
-                    const ProfileTile(title: 'App settings'),
+                    AppTile(
+                      title: 'App settings',
+                      onPressed: () =>
+                          context.pushNamed(AppRoute.editSettings.name),
+                    ),
                     const Gap(AppSpacing.xxl),
 
                     Text('Shortcuts', style: sectionTitleStyle),
                     const Gap(_headerSpacing),
-                    const ProfileTile(title: 'Find a store'),
+                    const AppTile(title: 'Find a store'),
                     const Gap(_tileSpacing),
-                    const ProfileTile(title: 'Redeem a code'),
+                    const AppTile(title: 'Redeem a code'),
                     const Gap(_tileSpacing),
-                    const ProfileTile(title: 'Invite friends'),
+                    const AppTile(title: 'Invite friends'),
                     const Gap(AppSpacing.xxl),
 
                     Text('Your payments', style: sectionTitleStyle),
                     const Gap(_headerSpacing),
-                    const ProfileTile(title: 'Payment methods'),
+                    const AppTile(title: 'Payment methods'),
                     const Gap(_tileSpacing),
-                    const ProfileTile(title: 'Redeem a code'),
+                    const AppTile(title: 'Redeem a code'),
                     const Gap(_tileSpacing),
-                    const ProfileTile(title: 'Invite friends'),
+                    const AppTile(title: 'Invite friends'),
                     const Gap(AppSpacing.lg),
 
                     Align(

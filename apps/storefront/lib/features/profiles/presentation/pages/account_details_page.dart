@@ -6,7 +6,7 @@ import 'package:storefront/app/app_routing.dart';
 import 'package:storefront/app/session/session_cubit.dart';
 import 'package:storefront/features/profiles/domain/user_profile.dart';
 import 'package:storefront/features/profiles/presentation/profile_gender_label.dart';
-import 'package:storefront/features/profiles/presentation/widgets/profile_tile.dart';
+import 'package:storefront/shared/widgets/app_tile.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 class AccountDetailsPage extends StatelessWidget {
@@ -35,14 +35,14 @@ class AccountDetailsPage extends StatelessWidget {
             return ListView(
               padding: const EdgeInsets.all(AppSpacing.lg),
               children: [
-                ProfileTile(
+                AppTile(
                   title: 'Full name',
                   subtitle: profile.fullName,
                   trailingLabel: 'Edit',
                   onPressed: () => _edit(context, AppRoute.editName),
                 ),
                 const Gap(AppSpacing.sm),
-                ProfileTile(
+                AppTile(
                   title: 'Gender',
                   subtitle: profile.gender?.label ?? 'Not set',
                   trailingLabel: 'Edit',

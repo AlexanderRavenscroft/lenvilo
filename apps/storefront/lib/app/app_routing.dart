@@ -9,6 +9,7 @@ import 'package:storefront/features/profiles/presentation/pages/account_details_
 import 'package:storefront/features/profiles/presentation/pages/edit_gender_page.dart';
 import 'package:storefront/features/profiles/presentation/pages/edit_name_page.dart';
 import 'package:storefront/features/profiles/presentation/pages/profile_page.dart';
+import 'package:storefront/features/settings/presentation/pages/edit_settings_page.dart';
 import 'package:storefront/pages/home_page.dart';
 import 'package:storefront/pages/store_page.dart';
 import 'package:storefront/pages/wishlist_page.dart';
@@ -21,6 +22,7 @@ enum AppRoute {
   wishlist,
   profile,
   accountDetails,
+  editSettings,
   editName,
   editGender,
 }
@@ -111,6 +113,12 @@ GoRouter createAppRouter(SessionCubit sessionCubit) {
                 name: AppRoute.profile.name,
                 builder: (context, state) => const ProfilePage(),
                 routes: [
+                  GoRoute(
+                    path: 'edit-settings',
+                    name: AppRoute.editSettings.name,
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (context, state) => const EditSettingsPage(),
+                  ),
                   GoRoute(
                     path: 'account-details',
                     name: AppRoute.accountDetails.name,

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:storefront/app/lenvilo_app.dart';
+import 'package:storefront/features/settings/data/settings_repository_impl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() async {
@@ -32,5 +34,8 @@ void main() async {
     publishableKey: dotenv.get('SUPABASE_PUBLISHABLE_KEY'),
   );
 
-  runApp(const LenviloApp());
+  final prefs = await SharedPreferences.getInstance();
+  final settingsRepository = SettingsRepositoryImpl(prefs);
+
+  runApp(LenviloApp(settingsRepository: settingsRepository));
 }

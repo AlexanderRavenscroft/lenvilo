@@ -64,3 +64,5 @@ app.*.map.json
 **/android/app/debug/
 **/android/app/profile/
 **/android/app/release/
+apps/storefront/assets/android/local.properties
+apps/storefront/assets/android/

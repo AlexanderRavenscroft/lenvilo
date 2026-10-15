@@ -9,10 +9,15 @@ import 'package:storefront/features/auth/data/auth_repository_impl.dart';
 import 'package:storefront/features/auth/domain/auth_repository.dart';
 import 'package:storefront/features/profiles/data/profile_repository_impl.dart';
 import 'package:storefront/features/profiles/domain/profile_repository.dart';
+import 'package:storefront/features/settings/domain/settings_repository.dart';
+import 'package:storefront/features/settings/domain/user_settings.dart';
+import 'package:storefront/features/settings/presentation/cubits/settings_cubit/settings_cubit.dart';
 import 'package:storefront/theme/app_theme.dart';
 
 class LenviloApp extends StatefulWidget {
-  const LenviloApp({super.key});
+  final SettingsRepository settingsRepository;
+
+  const LenviloApp({super.key, required this.settingsRepository});
 
   @override
   State<LenviloApp> createState() => _LenviloAppState();
@@ -23,6 +28,7 @@ class _LenviloAppState extends State<LenviloApp> {
   late final ProfileRepository _profileRepository;
   late final SessionCubit _sessionCubit;
   late final GoRouter _router;
+  late final SettingsCubit _settingsCubit;
 
   @override
   void initState() {
@@ -34,12 +40,16 @@ class _LenviloAppState extends State<LenviloApp> {
       profileRepository: _profileRepository,
     );
     _router = createAppRouter(_sessionCubit);
+    _settingsCubit = SettingsCubit(
+      settingsRepository: widget.settingsRepository,
+    )..loadSettings();
   }
 
   @override
   void dispose() {
     _router.dispose();
     _sessionCubit.close();
+    _settingsCubit.close();
     super.dispose();
   }
 
@@ -49,19 +59,31 @@ class _LenviloAppState extends State<LenviloApp> {
       providers: [
         RepositoryProvider<AuthRepository>.value(value: _authRepository),
         RepositoryProvider<ProfileRepository>.value(value: _profileRepository),
+        RepositoryProvider<SettingsRepository>.value(
+          value: widget.settingsRepository,
+        ),
       ],
-      child: BlocProvider.value(
-        value: _sessionCubit,
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider<SessionCubit>.value(value: _sessionCubit),
+          BlocProvider<SettingsCubit>.value(value: _settingsCubit),
+        ],
         child: BlocListener<SessionCubit, SessionState>(
           listener: (context, state) => _router.refresh(),
-          child: MaterialApp.router(
-            debugShowCheckedModeBanner: false,
-            title: 'Lenvilo',
-            theme: AppTheme.lightTheme,
-            darkTheme: AppTheme.darkTheme,
-            themeMode: ThemeMode.system,
-            routerConfig: _router,
-            builder: EasyLoading.init(builder: BotToastInit()),
+          child: BlocBuilder<SettingsCubit, SettingsState>(
+            builder: (context, state) => MaterialApp.router(
+              debugShowCheckedModeBanner: false,
+              title: 'Lenvilo',
+              theme: AppTheme.lightTheme,
+              darkTheme: AppTheme.darkTheme,
+              themeMode: switch (state.settings.theme) {
+                UserTheme.light => ThemeMode.light,
+                UserTheme.dark => ThemeMode.dark,
+                UserTheme.system => ThemeMode.system,
+              },
+              routerConfig: _router,
+              builder: EasyLoading.init(builder: BotToastInit()),
+            ),
           ),
         ),
       ),
