@@ -1,11 +1,4 @@
-enum SettingsExceptionCode {
-  network,
-  unauthenticated,
-  permissionDenied,
-  notFound,
-  invalidFullName,
-  unknown,
-}
+enum SettingsExceptionCode { persistenceFailed, unknown }
 
 final class SettingsException implements Exception {
   final SettingsExceptionCode code;

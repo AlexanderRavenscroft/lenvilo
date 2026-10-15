@@ -42,7 +42,7 @@ class _LenviloAppState extends State<LenviloApp> {
     _router = createAppRouter(_sessionCubit);
     _settingsCubit = SettingsCubit(
       settingsRepository: widget.settingsRepository,
-    )..loadSettings();
+    );
   }
 
   @override
@@ -70,13 +70,14 @@ class _LenviloAppState extends State<LenviloApp> {
         ],
         child: BlocListener<SessionCubit, SessionState>(
           listener: (context, state) => _router.refresh(),
-          child: BlocBuilder<SettingsCubit, SettingsState>(
-            builder: (context, state) => MaterialApp.router(
+          child: BlocSelector<SettingsCubit, SettingsState, UserTheme>(
+            selector: (state) => state.settings.theme,
+            builder: (context, theme) => MaterialApp.router(
               debugShowCheckedModeBanner: false,
               title: 'Lenvilo',
               theme: AppTheme.lightTheme,
               darkTheme: AppTheme.darkTheme,
-              themeMode: switch (state.settings.theme) {
+              themeMode: switch (theme) {
                 UserTheme.light => ThemeMode.light,
                 UserTheme.dark => ThemeMode.dark,
                 UserTheme.system => ThemeMode.system,

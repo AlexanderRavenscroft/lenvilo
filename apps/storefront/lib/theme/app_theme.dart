@@ -67,6 +67,14 @@ abstract final class AppTheme {
           ),
         ),
       ),
+
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          foregroundColor: colors.onSurface,
+          selectedBackgroundColor: colors.primary,
+          selectedForegroundColor: colors.onPrimary,
+        ),
+      ),
     );
   }
 }

@@ -13,15 +13,16 @@ class SettingsRepositoryImpl implements SettingsRepository {
     final theme = _prefs.getString('theme');
     final language = _prefs.getString('language');
 
-    //TODO: Move deafults to one place
+    const defaults = UserSettings();
+
     return UserSettings(
       theme: UserTheme.values.firstWhere(
         (value) => value.name == theme,
-        orElse: () => UserTheme.system,
+        orElse: () => defaults.theme,
       ),
       language: UserLanguage.values.firstWhere(
         (value) => value.name == language,
-        orElse: () => UserLanguage.english,
+        orElse: () => defaults.language,
       ),
     );
   }
@@ -29,7 +30,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
   @override
   Future<UserSettings> setTheme(UserSettings settings, UserTheme theme) async {
     if (!await _prefs.setString('theme', theme.name)) {
-      throw const SettingsException(SettingsExceptionCode.unknown);
+      throw const SettingsException(SettingsExceptionCode.persistenceFailed);
     }
     return settings.copyWith(theme: theme);
   }
@@ -40,7 +41,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
     UserLanguage language,
   ) async {
     if (!await _prefs.setString('language', language.name)) {
-      throw const SettingsException(SettingsExceptionCode.unknown);
+      throw const SettingsException(SettingsExceptionCode.persistenceFailed);
     }
     return settings.copyWith(language: language);
   }

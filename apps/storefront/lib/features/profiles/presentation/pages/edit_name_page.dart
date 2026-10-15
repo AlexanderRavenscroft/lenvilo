@@ -9,6 +9,7 @@ import 'package:storefront/features/profiles/domain/user_profile.dart';
 import 'package:storefront/features/profiles/presentation/cubits/edit_profile/edit_profile_cubit.dart';
 import 'package:storefront/features/profiles/presentation/profile_failure_message_mapper.dart';
 import 'package:storefront/shared/widgets/app_snack_bar.dart';
+import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 class EditNamePage extends StatelessWidget {
@@ -59,6 +60,9 @@ class _EditNameViewState extends State<EditNameView> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return BlocConsumer<EditProfileCubit, EditProfileState>(
       listener: (context, state) {
         if (state is EditProfileSuccess) {
@@ -94,11 +98,12 @@ class _EditNameViewState extends State<EditNameView> {
             appBar: AppBar(
               title: Text(
                 'Edit full name',
-                style: Theme.of(context).appBarTheme.titleTextStyle
-                    ?.copyWith(color: Theme.of(context).colorScheme.onSurface),
+                style: theme.appBarTheme.titleTextStyle?.copyWith(
+                  color: colors.onSurface,
+                ),
               ),
-              backgroundColor: Theme.of(context).colorScheme.surface,
-              foregroundColor: Theme.of(context).colorScheme.onSurface,
+              backgroundColor: colors.surface,
+              foregroundColor: colors.onSurface,
               automaticallyImplyLeading: false,
               actions: [
                 IconButton(
@@ -117,15 +122,49 @@ class _EditNameViewState extends State<EditNameView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      const Gap(AppSpacing.sm),
+                      Text(
+                        'Full name',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const Gap(AppSpacing.md),
                       TextFormField(
                         controller: _fullNameController,
                         enabled: !isSaving,
                         textCapitalization: TextCapitalization.words,
                         textInputAction: TextInputAction.done,
                         autofillHints: const [AutofillHints.name],
-                        decoration: const InputDecoration(
-                          labelText: 'Full name',
-                          border: OutlineInputBorder(),
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          color: colors.onSurface,
+                        ),
+                        cursorColor: colors.primary,
+                        decoration: InputDecoration(
+                          hintText: 'Enter your full name',
+                          hintStyle: TextStyle(color: colors.onSurfaceVariant),
+                          filled: true,
+                          fillColor: colors.surfaceContainer,
+                          contentPadding: const EdgeInsets.all(AppSpacing.lg),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(AppRadius.md),
+                            borderSide: BorderSide(
+                              color: colors.outlineVariant,
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(AppRadius.md),
+                            borderSide: BorderSide(
+                              color: colors.outlineVariant,
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(AppRadius.md),
+                            borderSide: BorderSide(
+                              color: colors.primary,
+                              width: 2,
+                            ),
+                          ),
                         ),
                         validator: (value) =>
                             value == null || value.trim().isEmpty
@@ -135,6 +174,9 @@ class _EditNameViewState extends State<EditNameView> {
                       ),
                       const Gap(AppSpacing.xl),
                       FilledButton(
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.all(AppSpacing.lg),
+                        ),
                         onPressed: isSaving ? null : _saveProfile,
                         child: Text(isSaving ? 'Saving...' : 'Save'),
                       ),

@@ -116,10 +116,10 @@ class _EditGenderViewState extends State<EditGenderView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Gap(AppSpacing.xl),
+                    const Gap(AppSpacing.sm),
                     Text(
                       'Edit gender',
-                      style: theme.textTheme.titleLarge?.copyWith(
+                      style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -182,15 +182,12 @@ class _EditGenderViewState extends State<EditGenderView> {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.xl,
-        ),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Row(
           children: [
             Container(
-              width: AppIconSizes.large,
-              height: AppIconSizes.large,
+              width: 24,
+              height: 24,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: isSelected ? colors.primary : null,
@@ -209,7 +206,7 @@ class _EditGenderViewState extends State<EditGenderView> {
             ),
             const Gap(AppSpacing.lg),
             Expanded(
-              child: Text(gender.label, style: theme.textTheme.titleMedium),
+              child: Text(gender.label, style: theme.textTheme.titleSmall),
             ),
           ],
         ),

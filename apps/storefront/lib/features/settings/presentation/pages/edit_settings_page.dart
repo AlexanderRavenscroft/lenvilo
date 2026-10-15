@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:gap/gap.dart';
+import 'package:storefront/features/settings/domain/settings_exception.dart';
 import 'package:storefront/features/settings/domain/user_settings.dart';
 import 'package:storefront/features/settings/presentation/cubits/settings_cubit/settings_cubit.dart';
+import 'package:storefront/features/settings/presentation/settings_failure_message_mapper.dart';
 import 'package:storefront/shared/widgets/app_tile.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
@@ -19,8 +21,12 @@ class EditSettingsPage extends StatelessWidget {
         if (state.status == SettingsStatus.failure) {
           EasyLoading.dismiss();
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Could not update settings. Try again.'),
+            SnackBar(
+              content: Text(
+                SettingsFailureMessageMapper.forSave(
+                  state.error ?? SettingsExceptionCode.unknown,
+                ),
+              ),
             ),
           );
         }
@@ -101,7 +107,6 @@ class EditSettingsPage extends StatelessWidget {
                             .setLanguage(selection.single),
                 ),
               ),
-              Gap(AppSpacing.lg),
             ],
           ),
         ),
