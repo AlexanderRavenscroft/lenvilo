@@ -80,9 +80,8 @@ class SessionCubit extends Cubit<SessionState> {
 
   void _onAuthError(Object error, StackTrace stackTrace) {
     log.e('Session auth stream failed', error: error, stackTrace: stackTrace);
-    if (_user != null) {
-      return;
-    }
+
+    if (_user != null) return;
 
     emit(
       SessionFailure(

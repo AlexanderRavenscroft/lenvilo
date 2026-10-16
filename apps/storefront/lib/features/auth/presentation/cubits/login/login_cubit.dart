@@ -20,16 +20,17 @@ class LoginCubit extends Cubit<LoginState> {
 
     try {
       await _authRepository.signInWithGoogle();
-      emit(const LoginSuccess());
+
+      if (!isClosed) emit(const LoginInitial());
     } on AuthException catch (exception) {
-      emit(LoginFailure(exception.code));
+      if (!isClosed) emit(LoginFailure(exception.code));
     } catch (error, stackTrace) {
       log.e(
         'Unexpected Google sign-in failure',
         error: error,
         stackTrace: stackTrace,
       );
-      emit(const LoginFailure(AuthExceptionCode.unknown));
+      if (!isClosed) emit(const LoginFailure(AuthExceptionCode.unknown));
     }
   }
 
@@ -43,14 +44,14 @@ class LoginCubit extends Cubit<LoginState> {
 
       if (!isClosed) emit(const LoginInitial());
     } on AuthException catch (exception) {
-      emit(LoginFailure(exception.code));
+      if (!isClosed) emit(LoginFailure(exception.code));
     } catch (error, stackTrace) {
       log.e(
         'Unexpected Facebook sign-in failure',
         error: error,
         stackTrace: stackTrace,
       );
-      emit(const LoginFailure(AuthExceptionCode.unknown));
+      if (!isClosed) emit(const LoginFailure(AuthExceptionCode.unknown));
     }
   }
 }

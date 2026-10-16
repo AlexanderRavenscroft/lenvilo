@@ -101,7 +101,7 @@ class _BottomNavigationDestination extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
+          vertical: AppSpacing.sm,
         ),
         child: InkWell(
           onTap: onTap,

@@ -50,25 +50,25 @@ class LoginView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocConsumer<LoginCubit, LoginState>(
       listener: (context, state) {
-        if (state is LoginFailure) {
-          EasyLoading.dismiss();
-          AppSnackBar.showSnackBar(
-            context,
-            AuthFailureMessageMapper.forSocialSignIn(state.code),
-            type: SnackBarType.error,
-            replacePrevious: true,
-          );
-        }
-        if (state is LoginSubmitting) {
-          EasyLoading.show(
-            status: 'Loading...',
-            maskType: EasyLoadingMaskType.black,
-          );
-        }
-        if (state is LoginSuccess || state is LoginInitial) {
-          EasyLoading.dismiss();
+        switch (state) {
+          case LoginFailure():
+            EasyLoading.dismiss();
+            AppSnackBar.showSnackBar(
+              context,
+              AuthFailureMessageMapper.forSocialSignIn(state.code),
+              type: SnackBarType.error,
+              replacePrevious: true,
+            );
+          case LoginSubmitting():
+            EasyLoading.show(
+              status: 'Loading...',
+              maskType: EasyLoadingMaskType.black,
+            );
+          case LoginInitial():
+            EasyLoading.dismiss();
         }
       },
+
       builder: (context, state) {
         final isInProgress = state is LoginSubmitting;
 

@@ -9,6 +9,12 @@ import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 class AuthRepositoryImpl implements AuthRepository {
   final supabaseInstance = supabase.Supabase.instance.client;
 
+  late final Future<void> _googleInitialization = GoogleSignIn.instance
+      .initialize(
+        clientId: dotenv.get('GOOGLE_IOS_CLIENT_ID'),
+        serverClientId: dotenv.get('GOOGLE_WEB_CLIENT_ID'),
+      );
+
   @override
   Stream<AuthUser?> watchUser() {
     return supabaseInstance.auth.onAuthStateChange.map(
@@ -30,18 +36,11 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> signInWithGoogle() async {
-    final webClientId = dotenv.get('GOOGLE_WEB_CLIENT_ID');
-    final iosClientId = dotenv.get('GOOGLE_IOS_CLIENT_ID');
-
     try {
-      final signIn = GoogleSignIn.instance;
-      await signIn.initialize(
-        clientId: iosClientId,
-        serverClientId: webClientId,
-      );
+      await _googleInitialization;
 
-      final googleAccount = await signIn.authenticate();
-      final idToken = googleAccount.authentication.idToken;
+      final account = await GoogleSignIn.instance.authenticate();
+      final idToken = account.authentication.idToken;
 
       if (idToken == null) {
         throw StateError('Google Sign-In returned no ID token.');

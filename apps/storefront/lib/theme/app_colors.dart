@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppColors {
-  // Light palette
   static const lightPrimary = Color(0xFF2856C8);
   static const lightOnPrimary = Color(0xFFFFFFFF);
   static const lightSecondary = Color(0xFF006B65);
@@ -16,7 +15,6 @@ abstract final class AppColors {
   static const lightOutline = Color(0xFF707D6B);
   static const lightOutlineVariant = Color(0xFFD1D8CE);
 
-  // Dark palette
   static const darkPrimary = Color(0xFF9BB8FF);
   static const darkOnPrimary = Color(0xFF112957);
   static const darkSecondary = Color(0xFF71D5C7);

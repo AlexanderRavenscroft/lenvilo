@@ -68,7 +68,6 @@ class _SlideshowState extends State<Slideshow>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   final Set<int> _activePointers = {};
   final Set<int> _readySlides = {};
-  final ValueNotifier<bool> _mediaPlayback = ValueNotifier(false);
   late final PageController _pageController;
   late final AnimationController _progressController;
   int _currentIndex = 0;
@@ -104,7 +103,7 @@ class _SlideshowState extends State<Slideshow>
     _isVisible =
         TickerMode.valuesOf(context).enabled &&
         (ModalRoute.of(context)?.isCurrent ?? true);
-    _syncPlayback();
+    _syncProgress();
   }
 
   @override
@@ -125,7 +124,7 @@ class _SlideshowState extends State<Slideshow>
         }
         _isScrolling = false;
         _isResetting = false;
-        _syncPlayback();
+        _syncProgress();
       });
     }
     if (slidesChanged ||
@@ -134,14 +133,14 @@ class _SlideshowState extends State<Slideshow>
       _progressController.duration = widget.slideDuration;
       _progressController.reset();
     }
-    _syncPlayback();
+    _syncProgress();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _isAppActive = state == AppLifecycleState.resumed;
     if (!_isAppActive) _activePointers.clear();
-    _syncPlayback();
+    _syncProgress();
   }
 
   @override
@@ -149,7 +148,6 @@ class _SlideshowState extends State<Slideshow>
     WidgetsBinding.instance.removeObserver(this);
     _progressController.dispose();
     _pageController.dispose();
-    _mediaPlayback.dispose();
     super.dispose();
   }
 
@@ -167,15 +165,13 @@ class _SlideshowState extends State<Slideshow>
             key: ValueKey((_slidesRevision, page)),
             slide: widget.slides[index],
             mediaHeight: widget.height,
-            isActive: index == _currentIndex,
-            mediaPlayback: _mediaPlayback,
             indicators: SizedBox(
               width: AppSpacing.xxxl * 2,
               child: _buildIndicators(context),
             ),
             onMediaReady: () {
               _readySlides.add(index);
-              _syncPlayback();
+              _syncProgress();
             },
           );
         },
@@ -184,7 +180,7 @@ class _SlideshowState extends State<Slideshow>
     return Listener(
       onPointerDown: (event) {
         _activePointers.add(event.pointer);
-        _syncPlayback();
+        _syncProgress();
       },
       onPointerUp: _onPointerReleased,
       onPointerCancel: _onPointerReleased,
@@ -227,23 +223,22 @@ class _SlideshowState extends State<Slideshow>
     );
   }
 
-  void _syncPlayback() {
+  void _syncProgress() {
     if (SchedulerBinding.instance.schedulerPhase ==
         SchedulerPhase.persistentCallbacks) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _syncPlayback();
+        if (mounted) _syncProgress();
       });
       return;
     }
-    final canPlayMedia =
+    final canAdvance =
         _isAppActive &&
         _isVisible &&
         !_isScrolling &&
         !_isResetting &&
         _activePointers.isEmpty &&
         _readySlides.contains(_currentIndex);
-    _mediaPlayback.value = canPlayMedia;
-    if (!widget.autoPlay || !canPlayMedia) {
+    if (!widget.autoPlay || !canAdvance) {
       _progressController.stop();
     } else if (!_progressController.isAnimating &&
         _progressController.value < 1) {
@@ -290,13 +285,13 @@ class _SlideshowState extends State<Slideshow>
     }
     if (notification is ScrollStartNotification) {
       _isScrolling = true;
-      _syncPlayback();
+      _syncProgress();
     } else if (notification is ScrollEndNotification) {
       _isScrolling = false;
       if (!_isResetting) {
         _recenterLoop();
       }
-      _syncPlayback();
+      _syncProgress();
     }
     return false;
   }
@@ -320,7 +315,7 @@ class _SlideshowState extends State<Slideshow>
         _pageController.jumpToPage(targetPage);
       }
       _isResetting = false;
-      _syncPlayback();
+      _syncProgress();
     });
     WidgetsBinding.instance.ensureVisualUpdate();
   }
@@ -332,7 +327,7 @@ class _SlideshowState extends State<Slideshow>
 
   void _onPointerReleased(PointerEvent event) {
     _activePointers.remove(event.pointer);
-    _syncPlayback();
+    _syncProgress();
   }
 
   Widget _buildIndicators(BuildContext context) {
@@ -374,8 +369,6 @@ class _SlideshowPage extends StatefulWidget {
   final SlideshowItem slide;
   final double mediaHeight;
   final Widget indicators;
-  final bool isActive;
-  final ValueListenable<bool> mediaPlayback;
   final VoidCallback onMediaReady;
 
   const _SlideshowPage({
@@ -383,8 +376,6 @@ class _SlideshowPage extends StatefulWidget {
     required this.slide,
     required this.mediaHeight,
     required this.indicators,
-    required this.isActive,
-    required this.mediaPlayback,
     required this.onMediaReady,
   });
 
@@ -397,35 +388,34 @@ class _SlideshowPageState extends State<_SlideshowPage> {
 
   @override
   Widget build(BuildContext context) {
-    final media = _buildMedia(context);
-    return switch (widget.slide) {
-      SlideshowSlide slide => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(height: widget.mediaHeight, child: media),
+    final isImage = widget.slide is SlideshowSlide;
+    final caption = _SlideshowCaption(
+      slide: widget.slide,
+      indicators: widget.indicators,
+    );
+    return Column(
+      mainAxisSize: isImage ? MainAxisSize.max : MainAxisSize.min,
+      crossAxisAlignment: isImage
+          ? CrossAxisAlignment.stretch
+          : CrossAxisAlignment.center,
+      children: [
+        SizedBox(height: widget.mediaHeight, child: _buildMedia()),
+        if (isImage)
           Expanded(
             child: ColoredBox(
               color: Theme.of(context).colorScheme.surfaceContainer,
-              child: _SlideshowCaption(
-                slide: slide,
-                indicators: widget.indicators,
-              ),
+              child: caption,
             ),
-          ),
-        ],
-      ),
-      SlideshowLottieSlide slide => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(height: widget.mediaHeight, child: media),
+          )
+        else ...[
           const Gap(AppSpacing.xxl),
-          _SlideshowCaption(slide: slide, indicators: widget.indicators),
+          caption,
         ],
-      ),
-    };
+      ],
+    );
   }
 
-  Widget _buildMedia(BuildContext context) {
+  Widget _buildMedia() {
     switch (widget.slide) {
       case SlideshowSlide(:final image):
         return Image(
@@ -442,21 +432,18 @@ class _SlideshowPageState extends State<_SlideshowPage> {
           errorBuilder: _buildMediaError,
         );
       case SlideshowLottieSlide(:final animation):
-        return ValueListenableBuilder<bool>(
-          valueListenable: widget.mediaPlayback,
-          builder: (context, isPlaying, child) => LottieBuilder(
-            lottie: animation,
-            fit: BoxFit.contain,
-            repeat: true,
-            frameBuilder: (context, child, composition) {
-              if (composition != null) {
-                _reportMediaReady();
-                return child;
-              }
-              return const Center(child: CircularProgressIndicator());
-            },
-            errorBuilder: _buildMediaError,
-          ),
+        return LottieBuilder(
+          lottie: animation,
+          fit: BoxFit.contain,
+          repeat: true,
+          frameBuilder: (context, child, composition) {
+            if (composition != null) {
+              _reportMediaReady();
+              return child;
+            }
+            return const Center(child: CircularProgressIndicator());
+          },
+          errorBuilder: _buildMediaError,
         );
     }
   }
@@ -532,7 +519,7 @@ class _SlideshowCaption extends StatelessWidget {
               color: theme.colorScheme.onSurface,
             ),
           ),
-          Gap(AppSpacing.sm),
+          const Gap(AppSpacing.sm),
           SizedBox(
             height: descriptionHeight,
             child: Text(
@@ -545,7 +532,7 @@ class _SlideshowCaption extends StatelessWidget {
               ),
             ),
           ),
-          Gap(AppSpacing.xxl),
+          const Gap(AppSpacing.xxl),
           Center(child: indicators),
         ],
       ),

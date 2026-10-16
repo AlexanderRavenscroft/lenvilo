@@ -78,23 +78,7 @@ GoRouter createAppRouter(SessionCubit sessionCubit) {
         name: AppRoute.login.name,
         builder: (context, state) => const LoginPage(),
       ),
-      GoRoute(
-        path: '/products/:productId',
-        name: AppRoute.productDetails.name,
-        builder: (context, state) {
-          final productId = int.tryParse(
-            state.pathParameters['productId'] ?? '',
-          );
-          final extra = state.extra;
-          return ProductDetailsPage(
-            key: ValueKey(productId),
-            productId: productId,
-            initialProduct: extra is Product && extra.id == productId
-                ? extra
-                : null,
-          );
-        },
-      ),
+
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             MainShell(navigationShell: navigationShell),
@@ -134,12 +118,6 @@ GoRouter createAppRouter(SessionCubit sessionCubit) {
                 builder: (context, state) => const ProfilePage(),
                 routes: [
                   GoRoute(
-                    path: 'edit-settings',
-                    name: AppRoute.editSettings.name,
-                    parentNavigatorKey: rootNavigatorKey,
-                    builder: (context, state) => const EditSettingsPage(),
-                  ),
-                  GoRoute(
                     path: 'account-details',
                     name: AppRoute.accountDetails.name,
                     parentNavigatorKey: rootNavigatorKey,
@@ -159,11 +137,35 @@ GoRouter createAppRouter(SessionCubit sessionCubit) {
                       ),
                     ],
                   ),
+                  GoRoute(
+                    path: 'edit-settings',
+                    name: AppRoute.editSettings.name,
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (context, state) => const EditSettingsPage(),
+                  ),
                 ],
               ),
             ],
           ),
         ],
+      ),
+
+      GoRoute(
+        path: '/products/:productId',
+        name: AppRoute.productDetails.name,
+        builder: (context, state) {
+          final productId = int.tryParse(
+            state.pathParameters['productId'] ?? '',
+          );
+          final extra = state.extra;
+          return ProductDetailsPage(
+            key: ValueKey(productId),
+            productId: productId,
+            initialProduct: extra is Product && extra.id == productId
+                ? extra
+                : null,
+          );
+        },
       ),
     ],
   );
