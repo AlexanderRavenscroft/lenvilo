@@ -1,0 +1,93 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:storefront/features/store/domain/brand.dart';
+import 'package:storefront/features/store/domain/product.dart';
+import 'package:storefront/features/store/domain/store_exception.dart';
+import 'package:storefront/features/store/domain/store_repository.dart';
+import 'package:storefront/utils/app_logger.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+class StoreRepositoryImpl implements StoreRepository {
+  final SupabaseClient _supabaseClient;
+
+  StoreRepositoryImpl({SupabaseClient? supabaseClient})
+    : _supabaseClient = supabaseClient ?? Supabase.instance.client;
+
+  @override
+  Future<List<Product>> getProducts({int limit = 6}) async {
+    try {
+      final rows = await _supabaseClient
+          .from('products')
+          .select('*, brand:brands(*)')
+          .order('id')
+          .limit(limit);
+
+      return List<Product>.unmodifiable(rows.map(_mapProduct));
+    } catch (error, stackTrace) {
+      Error.throwWithStackTrace(_mapException(error, stackTrace), stackTrace);
+    }
+  }
+
+  @override
+  Future<Product?> getProduct(int id) async {
+    try {
+      final row = await _supabaseClient
+          .from('products')
+          .select('*, brand:brands(*)')
+          .eq('id', id)
+          .maybeSingle();
+
+      return row == null ? null : _mapProduct(row);
+    } catch (error, stackTrace) {
+      Error.throwWithStackTrace(_mapException(error, stackTrace), stackTrace);
+    }
+  }
+
+  Product _mapProduct(Map<String, dynamic> row) {
+    return Product(
+      id: row['id'] as int,
+      createdAt: DateTime.parse(row['created_at'] as String),
+      name: row['name'] as String,
+      description: row['description'] as String,
+      brand: _mapBrand(row['brand'] as Map<String, dynamic>),
+      imageUrls: List<String>.unmodifiable(
+        (row['image_urls'] as List).cast<String>(),
+      ),
+      category: row['category'] as String,
+      stockQuantity: row['stock_quantity'] as int,
+      priceMinor: row['price_minor'] as int,
+      originalPriceMinor: row['original_price_minor'] as int?,
+    );
+  }
+
+  Brand _mapBrand(Map<String, dynamic> row) {
+    return Brand(
+      id: row['id'] as int,
+      name: row['name'] as String,
+      logoUrl: row['logo_path'] as String?,
+      isVerified: row['is_verified'] as bool,
+    );
+  }
+
+  StoreException _mapException(Object error, StackTrace stackTrace) {
+    if (error is SocketException ||
+        error is HttpException ||
+        error is TimeoutException) {
+      return const StoreException(StoreExceptionCode.network);
+    }
+
+    log.e('Store request failed', error: error, stackTrace: stackTrace);
+    if (error is PostgrestException) {
+      return StoreException(switch (error.code) {
+        '401' ||
+        'PGRST301' ||
+        'PGRST302' ||
+        'PGRST303' => StoreExceptionCode.unauthenticated,
+        '403' || '42501' => StoreExceptionCode.permissionDenied,
+        _ => StoreExceptionCode.unknown,
+      });
+    }
+    return const StoreException(StoreExceptionCode.unknown);
+  }
+}

@@ -10,10 +10,10 @@ import 'package:storefront/features/profiles/presentation/pages/edit_gender_page
 import 'package:storefront/features/profiles/presentation/pages/edit_name_page.dart';
 import 'package:storefront/features/profiles/presentation/pages/profile_page.dart';
 import 'package:storefront/features/settings/presentation/pages/edit_settings_page.dart';
+import 'package:storefront/features/store/domain/product.dart';
 import 'package:storefront/features/store/presentation/pages/home_page.dart';
 import 'package:storefront/features/store/presentation/pages/product_details_page.dart';
 import 'package:storefront/features/store/presentation/pages/store_page.dart';
-import 'package:storefront/features/store/presentation/products_catalog.dart';
 import 'package:storefront/pages/wishlist_page.dart';
 
 enum AppRoute {
@@ -82,12 +82,17 @@ GoRouter createAppRouter(SessionCubit sessionCubit) {
         path: '/products/:productId',
         name: AppRoute.productDetails.name,
         builder: (context, state) {
-          for (final product in productsCatalog) {
-            if (product.id == state.pathParameters['productId']) {
-              return ProductDetailsPage(product: product);
-            }
-          }
-          return const ProductDetailsPage(product: null);
+          final productId = int.tryParse(
+            state.pathParameters['productId'] ?? '',
+          );
+          final extra = state.extra;
+          return ProductDetailsPage(
+            key: ValueKey(productId),
+            productId: productId,
+            initialProduct: extra is Product && extra.id == productId
+                ? extra
+                : null,
+          );
         },
       ),
       StatefulShellRoute.indexedStack(

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
-import 'package:storefront/features/store/presentation/models/product_model.dart';
+import 'package:storefront/features/store/domain/product.dart';
 import 'package:storefront/features/store/presentation/widgets/brand_label.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 class ProductCard extends StatelessWidget {
-  final ProductModel product;
+  final Product product;
   final bool isFavorite;
   final VoidCallback? onFavoritePressed;
   final VoidCallback? onTap;
@@ -25,6 +25,7 @@ class ProductCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final discount = product.discountPercentage;
+    final imageUrls = product.imageUrls;
 
     return Material(
       color: colors.surfaceContainer,
@@ -40,22 +41,31 @@ class ProductCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.network(
-                    product.imageUrl,
-                    fit: BoxFit.cover,
-                    semanticLabel: product.name,
-                    loadingBuilder: (context, child, progress) =>
-                        progress == null
-                        ? child
-                        : const Center(child: CircularProgressIndicator()),
-                    errorBuilder: (context, error, stackTrace) => Center(
+                  if (imageUrls.isEmpty)
+                    Center(
                       child: Icon(
                         Icons.image_not_supported_outlined,
                         size: AppIconSizes.xLarge,
                         color: colors.onSurfaceVariant,
                       ),
+                    )
+                  else
+                    Image.network(
+                      imageUrls.first,
+                      fit: BoxFit.cover,
+                      semanticLabel: product.name,
+                      loadingBuilder: (context, child, progress) =>
+                          progress == null
+                          ? child
+                          : const Center(child: CircularProgressIndicator()),
+                      errorBuilder: (context, error, stackTrace) => Center(
+                        child: Icon(
+                          Icons.image_not_supported_outlined,
+                          size: AppIconSizes.xLarge,
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
                     ),
-                  ),
 
                   if (discount != null)
                     PositionedDirectional(
@@ -127,7 +137,7 @@ class ProductCard extends StatelessWidget {
                       children: [
                         Flexible(
                           child: Text(
-                            _formatPrice(product.price),
+                            _formatPrice(product.priceMinor),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.titleMedium?.copyWith(
@@ -136,7 +146,7 @@ class ProductCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (product.originalPrice
+                        if (product.originalPriceMinor
                             case final originalPrice?) ...[
                           const Gap(AppSpacing.sm),
                           Flexible(
@@ -163,5 +173,6 @@ class ProductCard extends StatelessWidget {
     );
   }
 
-  String _formatPrice(double price) => '\$${price.toStringAsFixed(2)}';
+  String _formatPrice(int priceMinor) =>
+      '\$${(priceMinor / 100).toStringAsFixed(2)}';
 }

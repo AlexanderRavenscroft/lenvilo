@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
-import 'package:storefront/features/store/presentation/models/brand_model.dart';
+import 'package:storefront/features/store/domain/brand.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 class BrandLabel extends StatelessWidget {
-  final BrandModel brand;
+  final Brand brand;
   final bool showLogo;
   final TextStyle? style;
   final double iconSize;
@@ -21,6 +21,7 @@ class BrandLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final logoUrl = brand.logoUrl;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -28,14 +29,19 @@ class BrandLabel extends StatelessWidget {
         if (showLogo) ...[
           SizedBox.square(
             dimension: AppIconSizes.xLarge,
-            child: Image.network(
-              brand.logoUrl,
-              fit: BoxFit.contain,
-              errorBuilder: (context, error, stackTrace) => Icon(
-                Icons.storefront_outlined,
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
+            child: logoUrl == null || logoUrl.isEmpty
+                ? Icon(
+                    Icons.storefront_outlined,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  )
+                : Image.network(
+                    logoUrl,
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) => Icon(
+                      Icons.storefront_outlined,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
           ),
           const Gap(AppSpacing.sm),
         ],

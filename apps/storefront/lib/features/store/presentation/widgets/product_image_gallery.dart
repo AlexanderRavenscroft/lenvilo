@@ -29,6 +29,14 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
       child: Stack(
         fit: StackFit.expand,
         children: [
+          if (widget.imageUrls.isEmpty)
+            Center(
+              child: Icon(
+                Icons.image_not_supported_outlined,
+                size: AppIconSizes.xLarge,
+                color: colors.onSurfaceVariant,
+              ),
+            ),
           PageView.builder(
             itemCount: widget.imageUrls.length,
             onPageChanged: (index) => setState(() => _selectedIndex = index),

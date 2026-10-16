@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:storefront/app/app_routing.dart';
-import 'package:storefront/features/store/presentation/models/product_model.dart';
+import 'package:storefront/features/store/domain/product.dart';
+import 'package:storefront/features/store/domain/store_exception.dart';
+import 'package:storefront/features/store/domain/store_repository.dart';
+import 'package:storefront/features/store/presentation/store_failure_message_mapper.dart';
 import 'package:storefront/features/store/presentation/widgets/brand_label.dart';
 import 'package:storefront/features/store/presentation/widgets/product_image_gallery.dart';
 import 'package:storefront/theme/app_icons.dart';
@@ -10,21 +14,88 @@ import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 class ProductDetailsPage extends StatefulWidget {
-  final ProductModel? product;
+  final int? productId;
+  final Product? initialProduct;
 
-  const ProductDetailsPage({super.key, required this.product});
+  const ProductDetailsPage({
+    super.key,
+    required this.productId,
+    this.initialProduct,
+  });
 
   @override
   State<ProductDetailsPage> createState() => _ProductDetailsPageState();
 }
 
 class _ProductDetailsPageState extends State<ProductDetailsPage> {
+  late Future<Product?> _productFuture;
   bool _isFavorite = false;
   int _quantity = 0;
 
   @override
+  void initState() {
+    super.initState();
+    _productFuture = _loadProduct();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final product = widget.product;
+    return FutureBuilder<Product?>(
+      future: _productFuture,
+      initialData: widget.initialProduct,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done &&
+            !snapshot.hasData) {
+          return _buildStatus(context);
+        }
+        if (snapshot.hasError) {
+          final error = snapshot.error;
+          return _buildStatus(
+            context,
+            message: StoreFailureMessageMapper.forLoad(
+              error is StoreException ? error.code : StoreExceptionCode.unknown,
+            ),
+          );
+        }
+        return _buildProduct(context, snapshot.data);
+      },
+    );
+  }
+
+  Future<Product?> _loadProduct() {
+    final initialProduct = widget.initialProduct;
+    if (initialProduct != null) return Future<Product?>.value(initialProduct);
+    final id = widget.productId;
+    if (id == null) return Future<Product?>.value(null);
+    return context.read<StoreRepository>().getProduct(id);
+  }
+
+  Widget _buildStatus(BuildContext context, {String? message}) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Product')),
+      body: Center(
+        child: message == null
+            ? const CircularProgressIndicator()
+            : Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(message, textAlign: TextAlign.center),
+                    const Gap(AppSpacing.md),
+                    TextButton(
+                      onPressed: () =>
+                          setState(() => _productFuture = _loadProduct()),
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              ),
+      ),
+    );
+  }
+
+  Widget _buildProduct(BuildContext context, Product? product) {
     if (product == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Product not found')),
@@ -118,12 +189,13 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                             ),
                           ),
                         Text(
-                          _formatPrice(product.price),
+                          _formatPrice(product.priceMinor),
                           style: theme.textTheme.headlineSmall?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        if (product.originalPrice case final originalPrice?)
+                        if (product.originalPriceMinor
+                            case final originalPrice?)
                           Text(
                             _formatPrice(originalPrice),
                             style: theme.textTheme.bodyMedium?.copyWith(
@@ -184,7 +256,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     );
   }
 
-  Widget _buildPurchaseBar(BuildContext context, ProductModel product) {
+  Widget _buildPurchaseBar(BuildContext context, Product product) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
@@ -251,5 +323,6 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     );
   }
 
-  String _formatPrice(double price) => '\$${price.toStringAsFixed(2)}';
+  String _formatPrice(int priceMinor) =>
+      '\$${(priceMinor / 100).toStringAsFixed(2)}';
 }
