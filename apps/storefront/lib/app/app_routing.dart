@@ -10,8 +10,8 @@ import 'package:storefront/features/profiles/presentation/pages/edit_gender_page
 import 'package:storefront/features/profiles/presentation/pages/edit_name_page.dart';
 import 'package:storefront/features/profiles/presentation/pages/profile_page.dart';
 import 'package:storefront/features/settings/presentation/pages/edit_settings_page.dart';
-import 'package:storefront/pages/home_page.dart';
-import 'package:storefront/pages/store_page.dart';
+import 'package:storefront/features/store/presentation/pages/home_page.dart';
+import 'package:storefront/features/store/presentation/pages/store_page.dart';
 import 'package:storefront/pages/wishlist_page.dart';
 
 enum AppRoute {
