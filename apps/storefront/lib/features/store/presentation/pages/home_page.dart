@@ -116,6 +116,10 @@ class _HomePageState extends State<HomePage> {
                   return ProductCard(
                     key: ValueKey(product.id),
                     product: product,
+                    onTap: () => context.pushNamed(
+                      AppRoute.productDetails.name,
+                      pathParameters: {'productId': product.id},
+                    ),
                     isFavorite: _favoriteProductIds.contains(product.id),
                     onFavoritePressed: () => _toggleFavorite(product.id),
                   );

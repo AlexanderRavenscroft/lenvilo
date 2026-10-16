@@ -11,7 +11,9 @@ import 'package:storefront/features/profiles/presentation/pages/edit_name_page.d
 import 'package:storefront/features/profiles/presentation/pages/profile_page.dart';
 import 'package:storefront/features/settings/presentation/pages/edit_settings_page.dart';
 import 'package:storefront/features/store/presentation/pages/home_page.dart';
+import 'package:storefront/features/store/presentation/pages/product_details_page.dart';
 import 'package:storefront/features/store/presentation/pages/store_page.dart';
+import 'package:storefront/features/store/presentation/products_catalog.dart';
 import 'package:storefront/pages/wishlist_page.dart';
 
 enum AppRoute {
@@ -19,6 +21,7 @@ enum AppRoute {
   login,
   home,
   store,
+  productDetails,
   wishlist,
   profile,
   accountDetails,
@@ -74,6 +77,18 @@ GoRouter createAppRouter(SessionCubit sessionCubit) {
         path: '/login',
         name: AppRoute.login.name,
         builder: (context, state) => const LoginPage(),
+      ),
+      GoRoute(
+        path: '/products/:productId',
+        name: AppRoute.productDetails.name,
+        builder: (context, state) {
+          for (final product in productsCatalog) {
+            if (product.id == state.pathParameters['productId']) {
+              return ProductDetailsPage(product: product);
+            }
+          }
+          return const ProductDetailsPage(product: null);
+        },
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
