@@ -25,7 +25,7 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
     final colors = Theme.of(context).colorScheme;
 
     return AspectRatio(
-      aspectRatio: 1.2,
+      aspectRatio: 1,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -40,12 +40,8 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
           PageView.builder(
             itemCount: widget.imageUrls.length,
             onPageChanged: (index) => setState(() => _selectedIndex = index),
-            itemBuilder: (context, index) => _buildImage(
-              context,
-              widget.imageUrls[index],
-              fit: BoxFit.cover,
-              label: '${widget.productName}, image ${index + 1}',
-            ),
+            itemBuilder: (context, index) =>
+                _buildImage(context, widget.imageUrls[index], fit: BoxFit.fill),
           ),
           if (widget.imageUrls.length > 1)
             Positioned(
@@ -92,17 +88,10 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
     );
   }
 
-  Widget _buildImage(
-    BuildContext context,
-    String url, {
-    required BoxFit fit,
-    String? label,
-  }) {
+  Widget _buildImage(BuildContext context, String url, {required BoxFit fit}) {
     return Image.network(
       url,
       fit: fit,
-      semanticLabel: label,
-      excludeFromSemantics: label == null,
       loadingBuilder: (context, child, progress) => progress == null
           ? child
           : const Center(child: CircularProgressIndicator()),

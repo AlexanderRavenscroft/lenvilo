@@ -3,20 +3,34 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:storefront/app/app_routing.dart';
+import 'package:storefront/features/store/domain/store_repository.dart';
 import 'package:storefront/features/store/presentation/cubits/product_list/product_list_cubit.dart';
 import 'package:storefront/features/store/presentation/store_failure_message_mapper.dart';
 import 'package:storefront/features/store/presentation/widgets/product_card.dart';
 import 'package:storefront/shared/widgets/slideshow.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
-class HomePage extends StatefulWidget {
+class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
   @override
-  State<HomePage> createState() => _HomePageState();
+  Widget build(BuildContext context) {
+    return BlocProvider<ProductListCubit>(
+      create: (context) =>
+          ProductListCubit(storeRepository: context.read<StoreRepository>()),
+      child: const _HomeView(),
+    );
+  }
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomeView extends StatefulWidget {
+  const _HomeView();
+
+  @override
+  State<_HomeView> createState() => _HomeViewState();
+}
+
+class _HomeViewState extends State<_HomeView> {
   final Set<int> _favoriteProductIds = {};
 
   @override

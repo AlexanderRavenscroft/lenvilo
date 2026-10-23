@@ -9,28 +9,40 @@ part 'product_list_state.dart';
 
 class ProductListCubit extends Cubit<ProductListState> {
   final StoreRepository _storeRepository;
+  final int _limit;
 
-  ProductListCubit({required this._storeRepository})
+  ProductListCubit({required this._storeRepository, this._limit = 6})
     : super(const ProductListInitial()) {
     loadProducts();
   }
 
-  Future<void> loadProducts() async {
-    if (isClosed || state is ProductListLoading) return;
-    emit(const ProductListLoading());
+  Future<void> loadProducts() => _loadProducts(state.selectedCategoryId);
+
+  Future<void> selectCategory(int? categoryId) async {
+    if (isClosed || categoryId == state.selectedCategoryId) return;
+    await _loadProducts(categoryId);
+  }
+
+  Future<void> _loadProducts(int? categoryId) async {
+    if (isClosed) return;
+    emit(ProductListLoading(selectedCategoryId: categoryId));
 
     try {
-      final products = await _storeRepository.getProducts();
+      final products = await _storeRepository.getProducts(
+        limit: _limit,
+        categoryId: categoryId,
+      );
       if (isClosed) return;
-      emit(ProductListLoaded(products));
+      emit(ProductListLoaded(products, selectedCategoryId: categoryId));
     } catch (error, stackTrace) {
+      if (isClosed) return;
       if (error is! StoreException) {
         log.e('Product list load failed', error: error, stackTrace: stackTrace);
       }
-      if (isClosed) return;
       emit(
         ProductListFailure(
           error is StoreException ? error.code : StoreExceptionCode.unknown,
+          selectedCategoryId: categoryId,
         ),
       );
     }

@@ -14,7 +14,6 @@ import 'package:storefront/features/settings/domain/user_settings.dart';
 import 'package:storefront/features/settings/presentation/cubits/settings_cubit/settings_cubit.dart';
 import 'package:storefront/features/store/data/store_repository_impl.dart';
 import 'package:storefront/features/store/domain/store_repository.dart';
-import 'package:storefront/features/store/presentation/cubits/product_list/product_list_cubit.dart';
 import 'package:storefront/theme/app_theme.dart';
 
 class LenviloApp extends StatefulWidget {
@@ -73,11 +72,6 @@ class _LenviloAppState extends State<LenviloApp> {
         providers: [
           BlocProvider<SessionCubit>.value(value: _sessionCubit),
           BlocProvider<SettingsCubit>.value(value: _settingsCubit),
-          BlocProvider<ProductListCubit>(
-            create: (context) => ProductListCubit(
-              storeRepository: context.read<StoreRepository>(),
-            ),
-          ),
         ],
         child: BlocListener<SessionCubit, SessionState>(
           listener: (context, state) => _router.refresh(),
