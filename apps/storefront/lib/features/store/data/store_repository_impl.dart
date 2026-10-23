@@ -13,20 +13,11 @@ class StoreRepositoryImpl implements StoreRepository {
   final _supabaseClient = Supabase.instance.client;
 
   @override
-  Future<List<Category>> getCategories() async {
-    try {
-      final rows = await _supabaseClient
-          .from('categories')
-          .select('id, name, icon_path')
-          .order('name');
-      return List<Category>.unmodifiable(rows.map(_mapCategory));
-    } catch (error, stackTrace) {
-      Error.throwWithStackTrace(_mapException(error, stackTrace), stackTrace);
-    }
-  }
-
-  @override
-  Future<List<Product>> getProducts({int limit = 6, int? categoryId}) async {
+  Future<List<Product>> getProducts({
+    int limit = 6,
+    int? categoryId,
+    String searchQuery = '',
+  }) async {
     try {
       var query = _supabaseClient
           .from('products')
@@ -35,6 +26,16 @@ class StoreRepositoryImpl implements StoreRepository {
       if (categoryId != null) {
         query = query.eq('category.id', categoryId);
       }
+
+      final search = searchQuery.trim();
+      if (search.isNotEmpty) {
+        final pattern = search
+            .replaceAll('\\', '\\\\')
+            .replaceAll('%', r'\%')
+            .replaceAll('_', r'\_');
+        query = query.ilike('name', '%$pattern%');
+      }
+
       final rows = await query.order('id').limit(limit);
 
       return List<Product>.unmodifiable(rows.map(_mapProduct));
@@ -53,6 +54,19 @@ class StoreRepositoryImpl implements StoreRepository {
           .maybeSingle();
 
       return row == null ? null : _mapProduct(row);
+    } catch (error, stackTrace) {
+      Error.throwWithStackTrace(_mapException(error, stackTrace), stackTrace);
+    }
+  }
+
+  @override
+  Future<List<Category>> getCategories() async {
+    try {
+      final rows = await _supabaseClient
+          .from('categories')
+          .select('id, name, icon_url')
+          .order('name');
+      return List<Category>.unmodifiable(rows.map(_mapCategory));
     } catch (error, stackTrace) {
       Error.throwWithStackTrace(_mapException(error, stackTrace), stackTrace);
     }
@@ -79,7 +93,7 @@ class StoreRepositoryImpl implements StoreRepository {
     return Brand(
       id: row['id'] as int,
       name: row['name'] as String,
-      logoUrl: row['logo_path'] as String?,
+      logoUrl: row['logo_url'] as String?,
       isVerified: row['is_verified'] as bool,
     );
   }
@@ -88,7 +102,7 @@ class StoreRepositoryImpl implements StoreRepository {
     return Category(
       id: row['id'] as int,
       name: row['name'] as String,
-      iconUrl: row['icon_path'] as String?,
+      iconUrl: row['icon_url'] as String?,
     );
   }
 

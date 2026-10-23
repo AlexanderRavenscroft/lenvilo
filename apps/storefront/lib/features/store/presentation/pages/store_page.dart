@@ -59,7 +59,12 @@ class _StoreView extends StatelessWidget {
                 },
                 child: BlocBuilder<ProductListCubit, ProductListState>(
                   builder: (context, state) => CustomScrollView(
-                    key: ValueKey(state.selectedCategoryId),
+										key: ValueKey((
+											state.selectedCategoryId,
+											state.searchQuery,
+										)),
+										keyboardDismissBehavior:
+											ScrollViewKeyboardDismissBehavior.onDrag,
                     physics: const AlwaysScrollableScrollPhysics(),
                     slivers: [_buildProducts(context, state)],
                   ),
@@ -90,9 +95,11 @@ class _StoreView extends StatelessWidget {
     if (products.isEmpty) {
       return _buildMessage(
         context,
-        state.selectedCategoryId == null
-            ? 'No products available yet.'
-            : 'No products in this category yet.',
+				state.searchQuery.isNotEmpty
+						? 'No products match your search.'
+						: state.selectedCategoryId == null
+								? 'No products available yet.'
+								: 'No products in this category yet.',
       );
     }
     return SliverPadding(
