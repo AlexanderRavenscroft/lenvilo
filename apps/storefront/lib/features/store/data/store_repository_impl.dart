@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:storefront/features/store/domain/brand.dart';
+import 'package:storefront/features/store/domain/category.dart';
 import 'package:storefront/features/store/domain/product.dart';
 import 'package:storefront/features/store/domain/store_exception.dart';
 import 'package:storefront/features/store/domain/store_repository.dart';
@@ -9,17 +10,14 @@ import 'package:storefront/utils/app_logger.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class StoreRepositoryImpl implements StoreRepository {
-  final SupabaseClient _supabaseClient;
-
-  StoreRepositoryImpl({SupabaseClient? supabaseClient})
-    : _supabaseClient = supabaseClient ?? Supabase.instance.client;
+  final _supabaseClient = Supabase.instance.client;
 
   @override
   Future<List<Product>> getProducts({int limit = 6}) async {
     try {
       final rows = await _supabaseClient
           .from('products')
-          .select('*, brand:brands(*)')
+          .select('*, brand:brands(*), category:categories(*)')
           .order('id')
           .limit(limit);
 
@@ -34,7 +32,7 @@ class StoreRepositoryImpl implements StoreRepository {
     try {
       final row = await _supabaseClient
           .from('products')
-          .select('*, brand:brands(*)')
+          .select('*, brand:brands(*), category:categories(*)')
           .eq('id', id)
           .maybeSingle();
 
@@ -51,10 +49,10 @@ class StoreRepositoryImpl implements StoreRepository {
       name: row['name'] as String,
       description: row['description'] as String,
       brand: _mapBrand(row['brand'] as Map<String, dynamic>),
+      category: _mapCategory(row['category'] as Map<String, dynamic>),
       imageUrls: List<String>.unmodifiable(
         (row['image_urls'] as List).cast<String>(),
       ),
-      category: row['category'] as String,
       stockQuantity: row['stock_quantity'] as int,
       priceMinor: row['price_minor'] as int,
       originalPriceMinor: row['original_price_minor'] as int?,
@@ -67,6 +65,14 @@ class StoreRepositoryImpl implements StoreRepository {
       name: row['name'] as String,
       logoUrl: row['logo_path'] as String?,
       isVerified: row['is_verified'] as bool,
+    );
+  }
+
+  Category _mapCategory(Map<String, dynamic> row) {
+    return Category(
+      id: row['id'] as int,
+      name: row['name'] as String,
+      iconUrl: row['icon_path'] as String?,
     );
   }
 

@@ -41,7 +41,7 @@ class AccountDetailsPage extends StatelessWidget {
                   trailingLabel: 'Edit',
                   onPressed: () => _edit(context, AppRoute.editName),
                 ),
-                const Gap(AppSpacing.sm),
+                Gap(AppSpacing.lg),
                 AppTile(
                   title: 'Gender',
                   subtitle: profile.gender?.label ?? 'Not set',

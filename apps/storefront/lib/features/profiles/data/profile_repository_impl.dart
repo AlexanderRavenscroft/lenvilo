@@ -8,10 +8,7 @@ import 'package:storefront/utils/app_logger.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 class ProfileRepositoryImpl implements ProfileRepository {
-  final supabase.SupabaseClient _supabaseClient;
-
-  ProfileRepositoryImpl({supabase.SupabaseClient? supabaseClient})
-    : _supabaseClient = supabaseClient ?? supabase.Supabase.instance.client;
+  final _supabaseClient = supabase.Supabase.instance.client;
 
   @override
   Future<UserProfile?> getProfile(String userId) async {

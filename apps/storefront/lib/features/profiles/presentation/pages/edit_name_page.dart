@@ -195,7 +195,7 @@ class _EditNameViewState extends State<EditNameView> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     FocusScope.of(context).unfocus();
-    context.read<EditProfileCubit>().saveProfile(
+    context.read<EditProfileCubit>().editFullName(
       fullName: _fullNameController.text,
     );
   }

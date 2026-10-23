@@ -1,4 +1,5 @@
 import 'package:storefront/features/store/domain/brand.dart';
+import 'package:storefront/features/store/domain/category.dart';
 
 class Product {
   final int id;
@@ -7,7 +8,7 @@ class Product {
   final String description;
   final Brand brand;
   final List<String> imageUrls;
-  final String category;
+  final Category category;
   final int stockQuantity;
   final int priceMinor;
   final int? originalPriceMinor;

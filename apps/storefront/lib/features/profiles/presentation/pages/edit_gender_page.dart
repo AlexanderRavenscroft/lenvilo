@@ -218,6 +218,6 @@ class _EditGenderViewState extends State<EditGenderView> {
     final gender = _selectedGender;
     if (gender == null || gender == widget.profile.gender) return;
 
-    context.read<EditProfileCubit>().saveGender(gender: gender);
+    context.read<EditProfileCubit>().editGender(gender: gender);
   }
 }

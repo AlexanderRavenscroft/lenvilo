@@ -7,7 +7,7 @@ import 'package:storefront/utils/app_logger.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 class AuthRepositoryImpl implements AuthRepository {
-  final supabaseInstance = supabase.Supabase.instance.client;
+  final _supabaseClient = supabase.Supabase.instance.client;
 
   late final Future<void> _googleInitialization = GoogleSignIn.instance
       .initialize(
@@ -17,7 +17,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Stream<AuthUser?> watchUser() {
-    return supabaseInstance.auth.onAuthStateChange.map(
+    return _supabaseClient.auth.onAuthStateChange.map(
       (data) => _mapUser(data.session?.user),
     );
   }
@@ -46,7 +46,7 @@ class AuthRepositoryImpl implements AuthRepository {
         throw StateError('Google Sign-In returned no ID token.');
       }
 
-      await supabaseInstance.auth.signInWithIdToken(
+      await _supabaseClient.auth.signInWithIdToken(
         provider: supabase.OAuthProvider.google,
         idToken: idToken,
       );
@@ -61,7 +61,7 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> signInWithFacebook() async {
     try {
-      await supabaseInstance.auth.signInWithOAuth(
+      await _supabaseClient.auth.signInWithOAuth(
         supabase.OAuthProvider.facebook,
         redirectTo: dotenv.get('AUTH_REDIRECT_URL'),
         authScreenLaunchMode: supabase.LaunchMode.externalApplication,
@@ -107,7 +107,7 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> signOut() async {
     try {
-      await supabaseInstance.auth.signOut();
+      await _supabaseClient.auth.signOut();
     } on supabase.AuthException catch (exception, stackTrace) {
       Error.throwWithStackTrace(
         _mapException(exception, stackTrace),

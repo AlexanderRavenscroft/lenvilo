@@ -14,7 +14,7 @@ class EditProfileCubit extends Cubit<EditProfileState> {
   EditProfileCubit({required this._profileRepository, required this._userId})
     : super(const EditProfileInitial());
 
-  Future<void> saveProfile({required String fullName}) async {
+  Future<void> editFullName({required String fullName}) async {
     if (isClosed || state is EditProfileSaving || state is EditProfileSuccess) {
       return;
     }
@@ -41,7 +41,7 @@ class EditProfileCubit extends Cubit<EditProfileState> {
     }
   }
 
-  Future<void> saveGender({required ProfileGender gender}) async {
+  Future<void> editGender({required ProfileGender gender}) async {
     if (isClosed || state is EditProfileSaving || state is EditProfileSuccess) {
       return;
     }
