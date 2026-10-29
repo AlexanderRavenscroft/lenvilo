@@ -13,6 +13,22 @@ class StoreRepositoryImpl implements StoreRepository {
   final _supabaseClient = Supabase.instance.client;
 
   @override
+  Future<List<Product>> getLatestProducts({int limit = 6}) async {
+    try {
+      var rows = await _supabaseClient
+          .from('products')
+          .select('*, brand:brands(*), category:categories(*)')
+          .order('created_at', ascending: false)
+          .order('id', ascending: false)
+          .limit(limit);
+
+      return List<Product>.unmodifiable(rows.map(_mapProduct));
+    } catch (error, stackTrace) {
+      Error.throwWithStackTrace(_mapException(error, stackTrace), stackTrace);
+    }
+  }
+
+  @override
   Future<List<Product>> getProducts({
     int limit = 6,
     int? categoryId,

@@ -15,9 +15,7 @@ class ProductListCubit extends Cubit<ProductListState> {
   Timer? _searchDebounce;
 
   ProductListCubit({required this._storeRepository, this._limit = 6})
-    : super(const ProductListInitial()) {
-    loadProducts();
-  }
+    : super(const ProductListInitial());
 
   Future<void> loadProducts() => _loadProducts(state.selectedCategoryId);
 
@@ -41,6 +39,28 @@ class ProductListCubit extends Cubit<ProductListState> {
       return;
     }
     _searchDebounce = Timer(const Duration(milliseconds: 300), loadProducts);
+  }
+
+  Future<void> loadLatestProducts() async {
+    if (isClosed) return;
+    _searchDebounce?.cancel();
+    emit(const ProductListLoading());
+
+    try {
+      final products = await _storeRepository.getLatestProducts(limit: _limit);
+      if (isClosed) return;
+      emit(ProductListLoaded(products));
+    } catch (error, stackTrace) {
+      if (isClosed) return;
+      if (error is! StoreException) {
+        log.e('Product list load failed', error: error, stackTrace: stackTrace);
+      }
+      emit(
+        ProductListFailure(
+          error is StoreException ? error.code : StoreExceptionCode.unknown,
+        ),
+      );
+    }
   }
 
   Future<void> _loadProducts(int? categoryId) async {

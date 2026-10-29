@@ -50,12 +50,6 @@ class CategoryFilters extends StatelessWidget {
                 ),
               ),
             ),
-            if (categoriesState is CategoriesInitial ||
-                categoriesState is CategoriesLoading)
-              const Padding(
-                padding: EdgeInsets.all(AppSpacing.lg),
-                child: LinearProgressIndicator(),
-              ),
             if (categoriesState is CategoriesFailure)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),

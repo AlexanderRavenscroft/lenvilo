@@ -17,7 +17,8 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider<ProductListCubit>(
       create: (context) =>
-          ProductListCubit(storeRepository: context.read<StoreRepository>()),
+          ProductListCubit(storeRepository: context.read<StoreRepository>())
+            ..loadLatestProducts(),
       child: const _HomeView(),
     );
   }
@@ -49,7 +50,8 @@ class _HomeViewState extends State<_HomeView> {
       body: SafeArea(
         top: false,
         child: RefreshIndicator(
-          onRefresh: () => context.read<ProductListCubit>().loadProducts(),
+          onRefresh: () =>
+              context.read<ProductListCubit>().loadLatestProducts(),
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
@@ -101,7 +103,7 @@ class _HomeViewState extends State<_HomeView> {
                     children: [
                       Expanded(
                         child: Text(
-                          'Popular Products',
+                          'Latest Products',
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
@@ -193,7 +195,7 @@ class _HomeViewState extends State<_HomeView> {
                 const Gap(AppSpacing.md),
                 TextButton(
                   onPressed: () =>
-                      context.read<ProductListCubit>().loadProducts(),
+                      context.read<ProductListCubit>().loadLatestProducts(),
                   child: const Text('Retry'),
                 ),
               ],
