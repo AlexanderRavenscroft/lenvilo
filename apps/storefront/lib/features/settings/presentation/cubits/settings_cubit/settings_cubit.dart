@@ -11,34 +11,29 @@ class SettingsCubit extends Cubit<SettingsState> {
   final SettingsRepository _settingsRepository;
 
   SettingsCubit({required this._settingsRepository})
-    : super(const SettingsState()) {
-    _loadSettings();
+    : super(const SettingsLoading()) {
+    _complete(_settingsRepository.loadSettings);
   }
 
   Future<void> setTheme(UserTheme theme) async {
     if (state.isBusy || state.settings.theme == theme) return;
-    emit(state.copyWith(status: SettingsStatus.saving));
+    emit(SettingsSaving(settings: state.settings));
     await _complete(() => _settingsRepository.setTheme(state.settings, theme));
   }
 
   Future<void> setLanguage(UserLanguage language) async {
     if (state.isBusy || state.settings.language == language) return;
-    emit(state.copyWith(status: SettingsStatus.saving));
+    emit(SettingsSaving(settings: state.settings));
     await _complete(
       () => _settingsRepository.setLanguage(state.settings, language),
     );
-  }
-
-  Future<void> _loadSettings() async {
-    emit(state.copyWith(status: SettingsStatus.loading));
-    await _complete(_settingsRepository.loadSettings);
   }
 
   Future<void> _complete(Future<UserSettings> Function() operation) async {
     try {
       final settings = await operation();
       if (isClosed) return;
-      emit(state.copyWith(settings: settings, status: SettingsStatus.ready));
+      emit(SettingsReady(settings: settings));
     } catch (error, stackTrace) {
       if (error is! SettingsException) {
         log.e(
@@ -49,11 +44,11 @@ class SettingsCubit extends Cubit<SettingsState> {
       }
       if (isClosed) return;
       emit(
-        state.copyWith(
-          status: SettingsStatus.failure,
-          error: error is SettingsException
+        SettingsFailure(
+          error is SettingsException
               ? error.code
               : SettingsExceptionCode.unknown,
+          settings: state.settings,
         ),
       );
     }

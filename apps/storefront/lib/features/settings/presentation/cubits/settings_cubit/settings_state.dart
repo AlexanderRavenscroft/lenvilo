@@ -1,31 +1,28 @@
 part of 'settings_cubit.dart';
 
-enum SettingsStatus { initial, loading, ready, saving, failure }
-
 @immutable
-final class SettingsState {
+sealed class SettingsState {
   final UserSettings settings;
-  final SettingsStatus status;
-  final SettingsExceptionCode? error;
 
-  const SettingsState({
-    this.settings = const UserSettings(),
-    this.status = SettingsStatus.initial,
-    this.error,
-  });
+  const SettingsState({required this.settings});
 
-  bool get isBusy =>
-      status == SettingsStatus.loading || status == SettingsStatus.saving;
+  bool get isBusy => this is SettingsLoading || this is SettingsSaving;
+}
 
-  SettingsState copyWith({
-    UserSettings? settings,
-    SettingsStatus? status,
-    SettingsExceptionCode? error,
-  }) {
-    return SettingsState(
-      settings: settings ?? this.settings,
-      status: status ?? this.status,
-      error: error,
-    );
-  }
+final class SettingsLoading extends SettingsState {
+  const SettingsLoading({super.settings = const UserSettings()});
+}
+
+final class SettingsReady extends SettingsState {
+  const SettingsReady({required super.settings});
+}
+
+final class SettingsSaving extends SettingsState {
+  const SettingsSaving({required super.settings});
+}
+
+final class SettingsFailure extends SettingsState {
+  final SettingsExceptionCode code;
+
+  const SettingsFailure(this.code, {required super.settings});
 }

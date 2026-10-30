@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:gap/gap.dart';
-import 'package:storefront/features/settings/domain/settings_exception.dart';
 import 'package:storefront/features/settings/domain/user_settings.dart';
 import 'package:storefront/features/settings/presentation/cubits/settings_cubit/settings_cubit.dart';
 import 'package:storefront/features/settings/presentation/settings_failure_message_mapper.dart';
@@ -16,32 +15,26 @@ class EditSettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocConsumer<SettingsCubit, SettingsState>(
       listener: (context, state) {
-        if (state.status == SettingsStatus.failure) {
+        if (state is SettingsFailure) {
           EasyLoading.dismiss();
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(
-                SettingsFailureMessageMapper.forSave(
-                  state.error ?? SettingsExceptionCode.unknown,
-                ),
-              ),
+              content: Text(SettingsFailureMessageMapper.forSave(state.code)),
             ),
           );
         }
-        if (state.status == SettingsStatus.saving) {
+        if (state is SettingsSaving) {
           EasyLoading.show(
             status: 'Loading...',
             maskType: EasyLoadingMaskType.black,
           );
         }
-        if (state.status == SettingsStatus.ready) {
+        if (state is SettingsReady) {
           EasyLoading.dismiss();
         }
       },
       builder: (context, state) => Scaffold(
-        appBar: AppBar(
-          title: Text('App settings'),
-        ),
+        appBar: AppBar(title: Text('App settings')),
         body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.lg),
