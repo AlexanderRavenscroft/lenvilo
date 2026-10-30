@@ -94,11 +94,7 @@ class _EditGenderViewState extends State<EditGenderView> {
           canPop: !isSaving,
           child: Scaffold(
             appBar: AppBar(
-              title: Text(
-                'Edit gender',
-                style: Theme.of(context).appBarTheme.titleTextStyle
-                    ?.copyWith(color: Theme.of(context).colorScheme.onSurface),
-              ),
+              title: Text('Edit gender'),
               backgroundColor: Theme.of(context).colorScheme.surface,
               foregroundColor: Theme.of(context).colorScheme.onSurface,
               automaticallyImplyLeading: false,

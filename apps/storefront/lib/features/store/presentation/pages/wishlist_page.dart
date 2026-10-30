@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:storefront/features/store/presentation/cubits/wishlist/wishlist_cubit.dart';
 import 'package:storefront/features/store/presentation/store_failure_message_mapper.dart';
+import 'package:storefront/features/store/presentation/widgets/cart_button.dart';
 import 'package:storefront/features/store/presentation/widgets/product_grid.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
@@ -12,45 +13,44 @@ class WishlistPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Wishlist')),
-      body: SafeArea(
-        top: false,
-        child: RefreshIndicator(
-          onRefresh: context.read<WishlistCubit>().loadProducts,
-          child: BlocBuilder<WishlistCubit, WishlistState>(
-            builder: (context, state) {
-              final products = switch (state) {
-                WishlistLoaded(:final products) => products,
-                WishlistSaving(:final products) => products,
-                WishlistFailure(:final products) => products,
-                WishlistLoading() => null,
-              };
-              return CustomScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                slivers: [
-                  const SliverToBoxAdapter(child: Gap(AppSpacing.md)),
-                  if (state is WishlistLoading)
-                    const SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Center(child: CircularProgressIndicator()),
-                    )
-                  else if (state is WishlistFailure && products == null)
-                    _buildMessage(
-                      context,
-                      StoreFailureMessageMapper.forWishlistLoad(state.error),
-                      canRetry: true,
-                    )
-                  else if (products == null || products.isEmpty)
-                    _buildMessage(
-                      context,
-                      'Your wishlist is empty. Tap a heart to save a product.',
-                    )
-                  else
-                    ProductGrid(products: products),
-                ],
-              );
-            },
-          ),
+      appBar: AppBar(
+        title: const Text('Wishlist'),
+        actions: [CartButton(onPressed: () {})],
+      ),
+      body: RefreshIndicator(
+        onRefresh: context.read<WishlistCubit>().loadProducts,
+        child: BlocBuilder<WishlistCubit, WishlistState>(
+          builder: (context, state) {
+            final products = switch (state) {
+              WishlistLoaded(:final products) => products,
+              WishlistSaving(:final products) => products,
+              WishlistFailure(:final products) => products,
+              WishlistLoading() => null,
+            };
+            return CustomScrollView(
+              slivers: [
+                const SliverToBoxAdapter(child: Gap(AppSpacing.md)),
+                if (state is WishlistLoading)
+                  const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (state is WishlistFailure && products == null)
+                  _buildMessage(
+                    context,
+                    StoreFailureMessageMapper.forWishlistLoad(state.error),
+                    canRetry: true,
+                  )
+                else if (products == null || products.isEmpty)
+                  _buildMessage(
+                    context,
+                    'Your wishlist is empty. Tap a heart to save a product.',
+                  )
+                else
+                  ProductGrid(products: products),
+              ],
+            );
+          },
         ),
       ),
     );

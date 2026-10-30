@@ -5,9 +5,11 @@ import 'package:storefront/features/store/domain/store_repository.dart';
 import 'package:storefront/features/store/presentation/cubits/categories/categories_cubit.dart';
 import 'package:storefront/features/store/presentation/cubits/product_list/product_list_cubit.dart';
 import 'package:storefront/features/store/presentation/store_failure_message_mapper.dart';
+import 'package:storefront/features/store/presentation/widgets/cart_button.dart';
 import 'package:storefront/features/store/presentation/widgets/category_filters.dart';
 import 'package:storefront/features/store/presentation/widgets/product_grid.dart';
-import 'package:storefront/features/store/presentation/widgets/store_app_bar.dart';
+import 'package:storefront/theme/app_icons.dart';
+import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 class StorePage extends StatelessWidget {
@@ -22,10 +24,9 @@ class StorePage extends StatelessWidget {
               CategoriesCubit(storeRepository: context.read<StoreRepository>()),
         ),
         BlocProvider<ProductListCubit>(
-          create: (context) => ProductListCubit(
-            storeRepository: context.read<StoreRepository>(),
-            limit: 30,
-          )..loadProducts(),
+          create: (context) =>
+              ProductListCubit(storeRepository: context.read<StoreRepository>())
+                ..loadProducts(),
         ),
       ],
       child: const _StoreView(),
@@ -33,43 +34,105 @@ class StorePage extends StatelessWidget {
   }
 }
 
-class _StoreView extends StatelessWidget {
+class _StoreView extends StatefulWidget {
   const _StoreView();
 
   @override
+  State<_StoreView> createState() => _StoreViewState();
+}
+
+class _StoreViewState extends State<_StoreView> {
+  final _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final borderRadius = BorderRadius.circular(AppRadius.md);
+
     return Scaffold(
-      appBar: const StoreAppBar(),
-      body: SafeArea(
-        top: false,
-        child: Column(
-          children: [
-            const Gap(AppSpacing.xs),
-            const CategoryFilters(),
-            const Gap(AppSpacing.md),
-            Expanded(
-              child: RefreshIndicator(
-                onRefresh: () async {
-                  await Future.wait([
-                    context.read<CategoriesCubit>().loadCategories(),
-                    context.read<ProductListCubit>().loadProducts(),
-                  ]);
-                },
-                child: BlocBuilder<ProductListCubit, ProductListState>(
-                  builder: (context, state) => CustomScrollView(
-                    key: ValueKey((
-                      state.selectedCategoryId,
-                      state.searchQuery,
-                    )),
-                    slivers: [_buildProducts(context, state)],
-                  ),
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        title: Container(
+          decoration: BoxDecoration(
+            color: colors.surfaceContainer,
+            borderRadius: borderRadius,
+          ),
+          child: TextField(
+            controller: _searchController,
+            onChanged: _searchProducts,
+            onSubmitted: (_) => context.read<ProductListCubit>().loadProducts(),
+            textInputAction: TextInputAction.search,
+            style: theme.textTheme.bodyLarge,
+            textAlignVertical: TextAlignVertical.center,
+            decoration: InputDecoration(
+              hintText: 'Search products',
+              hintStyle: theme.textTheme.bodyLarge?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+              ),
+              prefixIcon: Icon(
+                Icons.search_rounded,
+                color: colors.primary,
+                size: AppIconSizes.medium,
+              ),
+              suffixIcon: _searchController.text.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: 'Clear search',
+                      onPressed: () {
+                        _searchController.clear();
+                        _searchProducts('');
+                      },
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+            ),
+          ),
+        ),
+        actions: [CartButton(onPressed: () {})],
+      ),
+      body: Column(
+        children: [
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: CategoryFilters(),
+          ),
+          const Gap(AppSpacing.lg),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () async {
+                await Future.wait([
+                  context.read<CategoriesCubit>().loadCategories(),
+                  context.read<ProductListCubit>().loadProducts(),
+                ]);
+              },
+              child: BlocBuilder<ProductListCubit, ProductListState>(
+                builder: (context, state) => CustomScrollView(
+                  key: ValueKey((state.selectedCategoryId, state.searchQuery)),
+                  slivers: [_buildProducts(context, state)],
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
+  }
+
+  void _searchProducts(String value) {
+    context.read<ProductListCubit>().searchProducts(value);
+    setState(() {});
   }
 
   Widget _buildProducts(BuildContext context, ProductListState state) {

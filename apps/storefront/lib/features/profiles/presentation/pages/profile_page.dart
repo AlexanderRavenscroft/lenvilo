@@ -23,7 +23,16 @@ class ProfilePage extends StatelessWidget {
       fontWeight: FontWeight.w700,
     );
 
-    final appBar = AppBar(title: const Text('Profile'));
+    final appBar = AppBar(
+      title: Text(
+        'Profile',
+        style: theme.appBarTheme.titleTextStyle?.copyWith(
+          color: theme.colorScheme.onPrimary,
+        ),
+      ),
+      backgroundColor: theme.colorScheme.primary,
+      foregroundColor: theme.colorScheme.onPrimary,
+    );
     final topInset =
         MediaQuery.paddingOf(context).top +
         AppBar.preferredHeightFor(context, appBar.preferredSize);

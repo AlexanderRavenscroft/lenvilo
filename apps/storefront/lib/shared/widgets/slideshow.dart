@@ -190,8 +190,6 @@ class _SlideshowState extends State<Slideshow>
       onPointerCancel: _onPointerReleased,
       child: Stack(
         children: [
-          // PageView needs a bounded height. Measure captions without painting
-          // them so every page fits, including with larger accessibility text.
           Visibility(
             visible: false,
             maintainSize: true,
@@ -519,7 +517,7 @@ class _SlideshowCaption extends StatelessWidget {
               ),
             ),
           ),
-          const Gap(AppSpacing.xxl),
+          const Gap(AppSpacing.lg),
           Center(child: indicators),
         ],
       ),

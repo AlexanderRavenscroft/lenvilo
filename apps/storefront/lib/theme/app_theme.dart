@@ -47,15 +47,16 @@ abstract final class AppTheme {
 
     return theme.copyWith(
       appBarTheme: AppBarThemeData(
-        backgroundColor: colors.primary,
-        foregroundColor: colors.onPrimary,
+        foregroundColor: colors.onSurface,
+        backgroundColor: colors.surface,
         titleTextStyle: theme.textTheme.titleSmall?.copyWith(
-          color: colors.onPrimary,
+          color: colors.onSurface,
           fontWeight: FontWeight.w600,
         ),
         centerTitle: true,
         elevation: 0,
         scrolledUnderElevation: 0,
+        actionsPadding: EdgeInsets.only(right: AppSpacing.sm),
       ),
 
       outlinedButtonTheme: OutlinedButtonThemeData(

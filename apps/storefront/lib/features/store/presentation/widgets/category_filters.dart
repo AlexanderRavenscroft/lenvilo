@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gap/gap.dart';
 import 'package:storefront/features/store/presentation/cubits/categories/categories_cubit.dart';
 import 'package:storefront/features/store/presentation/cubits/product_list/product_list_cubit.dart';
 import 'package:storefront/features/store/presentation/store_failure_message_mapper.dart';
-import 'package:storefront/theme/app_icons.dart';
+import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 class CategoryFilters extends StatelessWidget {
@@ -12,82 +11,82 @@ class CategoryFilters extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return BlocBuilder<CategoriesCubit, CategoriesState>(
       builder: (context, categoriesState) {
+        final categoryIds = <int?>[
+          null,
+          if (categoriesState is CategoriesLoaded)
+            for (final category in categoriesState.categories) category.id,
+        ];
+        final selectedIndex = categoryIds.indexOf(
+          context.read<ProductListCubit>().state.selectedCategoryId,
+        );
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            BlocSelector<ProductListCubit, ProductListState, int?>(
-              selector: (state) => state.selectedCategoryId,
-              builder: (context, selectedId) => SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                child: Row(
-                  children: [
-                    ChoiceChip(
-                      label: const Text('All'),
-                      avatar: const Icon(Icons.apps_rounded),
-                      showCheckmark: false,
-                      selected: selectedId == null,
-                      onSelected: (_) =>
-                          context.read<ProductListCubit>().selectCategory(null),
-                    ),
+            DefaultTabController(
+              key: ValueKey(categoryIds.join(',')),
+              length: categoryIds.length,
+              initialIndex: selectedIndex < 0 ? 0 : selectedIndex,
+              child: BlocListener<ProductListCubit, ProductListState>(
+                listenWhen: (previous, current) =>
+                    previous.selectedCategoryId != current.selectedCategoryId,
+                listener: (context, state) {
+                  final index = categoryIds.indexOf(state.selectedCategoryId);
+                  DefaultTabController.of(context)
+                      .animateTo(index < 0 ? 0 : index);
+                },
+                child: TabBar(
+                  isScrollable: true,
+                  tabAlignment: TabAlignment.start,
+                  labelColor: colors.primary,
+                  unselectedLabelColor: colors.onSurfaceVariant,
+                  labelStyle: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
+                  labelPadding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                  ),
+                  indicatorColor: colors.primary,
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  dividerColor: colors.outlineVariant,
+                  splashBorderRadius: BorderRadius.circular(AppRadius.md),
+                  onTap: (index) => context
+                      .read<ProductListCubit>()
+                      .selectCategory(categoryIds[index]),
+                  tabs: [
+                    const Tab(text: 'All'),
                     if (categoriesState is CategoriesLoaded)
-                      for (final category in categoriesState.categories) ...[
-                        const Gap(AppSpacing.sm),
-                        ChoiceChip(
-                          key: ValueKey(category.id),
-                          label: Text(category.name),
-                          avatar: _buildIcon(category.iconUrl),
-                          showCheckmark: false,
-                          selected: selectedId == category.id,
-                          onSelected: (_) => context
-                              .read<ProductListCubit>()
-                              .selectCategory(category.id),
-                        ),
-                      ],
+                      for (final category in categoriesState.categories)
+                        Tab(key: ValueKey(category.id), text: category.name),
                   ],
                 ),
               ),
             ),
             if (categoriesState is CategoriesFailure)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        StoreFailureMessageMapper.forCategories(
-                          categoriesState.code,
-                        ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      StoreFailureMessageMapper.forCategories(
+                        categoriesState.code,
                       ),
                     ),
-                    TextButton(
-                      onPressed: () =>
-                          context.read<CategoriesCubit>().loadCategories(),
-                      child: const Text('Retry'),
-                    ),
-                  ],
-                ),
+                  ),
+                  TextButton(
+                    onPressed: () =>
+                        context.read<CategoriesCubit>().loadCategories(),
+                    child: const Text('Retry'),
+                  ),
+                ],
               ),
           ],
         );
       },
-    );
-  }
-
-  Widget _buildIcon(String? url) {
-    const fallback = Icon(Icons.category_outlined, size: AppIconSizes.medium);
-    if (url == null || url.isEmpty) return fallback;
-    return Image.network(
-      url,
-      width: AppIconSizes.medium,
-      height: AppIconSizes.medium,
-      fit: BoxFit.contain,
-      excludeFromSemantics: true,
-      errorBuilder: (context, error, stackTrace) => fallback,
-      loadingBuilder: (context, child, progress) =>
-          progress == null ? child : fallback,
     );
   }
 }

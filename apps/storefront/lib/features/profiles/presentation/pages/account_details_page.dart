@@ -16,13 +16,7 @@ class AccountDetailsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          'Account details',
-          style: Theme.of(context).appBarTheme.titleTextStyle
-              ?.copyWith(color: Theme.of(context).colorScheme.onSurface),
-        ),
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        foregroundColor: Theme.of(context).colorScheme.onSurface,
+        title: Text('Account details'),
       ),
       body: SafeArea(
         child: BlocBuilder<SessionCubit, SessionState>(

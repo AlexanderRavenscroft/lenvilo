@@ -11,10 +11,9 @@ part 'product_list_state.dart';
 
 class ProductListCubit extends Cubit<ProductListState> {
   final StoreRepository _storeRepository;
-  final int _limit;
   Timer? _searchDebounce;
 
-  ProductListCubit({required this._storeRepository, this._limit = 6})
+  ProductListCubit({required this._storeRepository})
     : super(const ProductListInitial());
 
   Future<void> loadProducts() => _loadProducts(state.selectedCategoryId);
@@ -47,7 +46,7 @@ class ProductListCubit extends Cubit<ProductListState> {
     emit(const ProductListLoading());
 
     try {
-      final products = await _storeRepository.getLatestProducts(limit: _limit);
+      final products = await _storeRepository.getLatestProducts();
       if (isClosed) return;
       emit(ProductListLoaded(products));
     } catch (error, stackTrace) {
@@ -73,7 +72,6 @@ class ProductListCubit extends Cubit<ProductListState> {
 
     try {
       final products = await _storeRepository.getProducts(
-        limit: _limit,
         categoryId: categoryId,
         searchQuery: query,
       );

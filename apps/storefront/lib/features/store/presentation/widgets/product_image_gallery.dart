@@ -25,7 +25,7 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
     final colors = Theme.of(context).colorScheme;
 
     return AspectRatio(
-      aspectRatio: 1,
+      aspectRatio: 1.2,
       child: Stack(
         fit: StackFit.expand,
         children: [

@@ -14,8 +14,6 @@ class EditSettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return BlocConsumer<SettingsCubit, SettingsState>(
       listener: (context, state) {
         if (state.status == SettingsStatus.failure) {
@@ -42,14 +40,7 @@ class EditSettingsPage extends StatelessWidget {
       },
       builder: (context, state) => Scaffold(
         appBar: AppBar(
-          title: Text(
-            'App settings',
-            style: theme.appBarTheme.titleTextStyle?.copyWith(
-              color: theme.colorScheme.onSurface,
-            ),
-          ),
-          backgroundColor: theme.colorScheme.surface,
-          foregroundColor: theme.colorScheme.onSurface,
+          title: Text('App settings'),
         ),
         body: SafeArea(
           child: ListView(

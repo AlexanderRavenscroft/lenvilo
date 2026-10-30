@@ -30,7 +30,7 @@ class StoreRepositoryImpl implements StoreRepository {
 
   @override
   Future<List<Product>> getProducts({
-    int limit = 6,
+    int limit = 30,
     int? categoryId,
     String searchQuery = '',
   }) async {
@@ -80,7 +80,7 @@ class StoreRepositoryImpl implements StoreRepository {
     try {
       final rows = await _supabaseClient
           .from('categories')
-          .select('id, name, icon_url')
+          .select('id, name')
           .order('name');
       return List<Category>.unmodifiable(rows.map(_mapCategory));
     } catch (error, stackTrace) {
@@ -163,11 +163,7 @@ class StoreRepositoryImpl implements StoreRepository {
   }
 
   Category _mapCategory(Map<String, dynamic> row) {
-    return Category(
-      id: row['id'] as int,
-      name: row['name'] as String,
-      iconUrl: row['icon_url'] as String?,
-    );
+    return Category(id: row['id'] as int, name: row['name'] as String);
   }
 
   StoreException _mapException(Object error, StackTrace stackTrace) {
