@@ -13,4 +13,10 @@ abstract interface class StoreRepository {
   Future<List<Category>> getCategories();
 
   Future<Product?> getProduct(int id);
+
+  Future<List<Product>> getWishlistProducts(String userId);
+
+  Future<void> addToWishlist(String userId, int productId);
+
+  Future<void> removeFromWishlist(String userId, int productId);
 }

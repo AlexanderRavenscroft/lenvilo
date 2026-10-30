@@ -88,6 +88,54 @@ class StoreRepositoryImpl implements StoreRepository {
     }
   }
 
+  @override
+  Future<List<Product>> getWishlistProducts(String userId) async {
+    try {
+      final rows = await _supabaseClient
+          .from('wishlist_items')
+          .select(
+            'product:products!inner(*, brand:brands(*), category:categories(*))',
+          )
+          .eq('user_id', userId)
+          .order('created_at', ascending: false)
+          .order('product_id');
+
+      return List<Product>.unmodifiable(
+        rows.map((row) => _mapProduct(row['product'] as Map<String, dynamic>)),
+      );
+    } catch (error, stackTrace) {
+      Error.throwWithStackTrace(_mapException(error, stackTrace), stackTrace);
+    }
+  }
+
+  @override
+  Future<void> addToWishlist(String userId, int productId) async {
+    try {
+      await _supabaseClient
+          .from('wishlist_items')
+          .upsert(
+            {'user_id': userId, 'product_id': productId},
+            onConflict: 'user_id,product_id',
+            ignoreDuplicates: true,
+          );
+    } catch (error, stackTrace) {
+      Error.throwWithStackTrace(_mapException(error, stackTrace), stackTrace);
+    }
+  }
+
+  @override
+  Future<void> removeFromWishlist(String userId, int productId) async {
+    try {
+      await _supabaseClient
+          .from('wishlist_items')
+          .delete()
+          .eq('user_id', userId)
+          .eq('product_id', productId);
+    } catch (error, stackTrace) {
+      Error.throwWithStackTrace(_mapException(error, stackTrace), stackTrace);
+    }
+  }
+
   Product _mapProduct(Map<String, dynamic> row) {
     return Product(
       id: row['id'] as int,

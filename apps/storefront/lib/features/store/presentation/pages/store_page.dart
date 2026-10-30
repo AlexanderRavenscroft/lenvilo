@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
-import 'package:go_router/go_router.dart';
-import 'package:storefront/app/app_routing.dart';
 import 'package:storefront/features/store/domain/store_repository.dart';
 import 'package:storefront/features/store/presentation/cubits/categories/categories_cubit.dart';
 import 'package:storefront/features/store/presentation/cubits/product_list/product_list_cubit.dart';
 import 'package:storefront/features/store/presentation/store_failure_message_mapper.dart';
 import 'package:storefront/features/store/presentation/widgets/category_filters.dart';
-import 'package:storefront/features/store/presentation/widgets/product_card.dart';
+import 'package:storefront/features/store/presentation/widgets/product_grid.dart';
 import 'package:storefront/features/store/presentation/widgets/store_app_bar.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
@@ -99,35 +97,7 @@ class _StoreView extends StatelessWidget {
             : 'No products in this category yet.',
       );
     }
-    return SliverPadding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        0,
-        AppSpacing.lg,
-        AppSpacing.xl,
-      ),
-      sliver: SliverGrid.builder(
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          crossAxisSpacing: AppSpacing.md,
-          mainAxisSpacing: AppSpacing.lg,
-          childAspectRatio: 0.6,
-        ),
-        itemCount: products.length,
-        itemBuilder: (context, index) {
-          final product = products[index];
-          return ProductCard(
-            key: ValueKey(product.id),
-            product: product,
-            onTap: () => context.pushNamed(
-              AppRoute.productDetails.name,
-              extra: product,
-              pathParameters: {'productId': product.id.toString()},
-            ),
-          );
-        },
-      ),
-    );
+    return ProductGrid(products: products);
   }
 
   Widget _buildMessage(

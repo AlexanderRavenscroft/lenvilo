@@ -6,7 +6,7 @@ import 'package:storefront/app/app_routing.dart';
 import 'package:storefront/features/store/domain/store_repository.dart';
 import 'package:storefront/features/store/presentation/cubits/product_list/product_list_cubit.dart';
 import 'package:storefront/features/store/presentation/store_failure_message_mapper.dart';
-import 'package:storefront/features/store/presentation/widgets/product_card.dart';
+import 'package:storefront/features/store/presentation/widgets/product_grid.dart';
 import 'package:storefront/shared/widgets/slideshow.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
@@ -24,15 +24,8 @@ class HomePage extends StatelessWidget {
   }
 }
 
-class _HomeView extends StatefulWidget {
+class _HomeView extends StatelessWidget {
   const _HomeView();
-
-  @override
-  State<_HomeView> createState() => _HomeViewState();
-}
-
-class _HomeViewState extends State<_HomeView> {
-  final Set<int> _favoriteProductIds = {};
 
   @override
   Widget build(BuildContext context) {
@@ -128,6 +121,7 @@ class _HomeViewState extends State<_HomeView> {
                   }
                   if (state is ProductListFailure) {
                     return _buildProductsMessage(
+                      context,
                       StoreFailureMessageMapper.forLoad(state.code),
                       canRetry: true,
                     );
@@ -135,43 +129,13 @@ class _HomeViewState extends State<_HomeView> {
 
                   final products = (state as ProductListLoaded).products;
                   if (products.isEmpty) {
-                    return _buildProductsMessage('No products available yet.');
+                    return _buildProductsMessage(
+                      context,
+                      'No products available yet.',
+                    );
                   }
 
-                  return SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.lg,
-                      0,
-                      AppSpacing.lg,
-                      AppSpacing.xl,
-                    ),
-                    sliver: SliverGrid.builder(
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            crossAxisSpacing: AppSpacing.md,
-                            mainAxisSpacing: AppSpacing.lg,
-                            childAspectRatio: 0.6,
-                          ),
-                      itemCount: products.length,
-                      itemBuilder: (context, index) {
-                        final product = products[index];
-                        return ProductCard(
-                          key: ValueKey(product.id),
-                          product: product,
-                          onTap: () => context.pushNamed(
-                            AppRoute.productDetails.name,
-                            extra: product,
-                            pathParameters: {
-                              'productId': product.id.toString(),
-                            },
-                          ),
-                          isFavorite: _favoriteProductIds.contains(product.id),
-                          onFavoritePressed: () => _toggleFavorite(product.id),
-                        );
-                      },
-                    ),
-                  );
+                  return ProductGrid(products: products);
                 },
               ),
             ],
@@ -181,7 +145,11 @@ class _HomeViewState extends State<_HomeView> {
     );
   }
 
-  Widget _buildProductsMessage(String message, {bool canRetry = false}) {
+  Widget _buildProductsMessage(
+    BuildContext context,
+    String message, {
+    bool canRetry = false,
+  }) {
     return SliverFillRemaining(
       hasScrollBody: false,
       child: Center(
@@ -204,13 +172,5 @@ class _HomeViewState extends State<_HomeView> {
         ),
       ),
     );
-  }
-
-  void _toggleFavorite(int productId) {
-    setState(() {
-      if (!_favoriteProductIds.remove(productId)) {
-        _favoriteProductIds.add(productId);
-      }
-    });
   }
 }

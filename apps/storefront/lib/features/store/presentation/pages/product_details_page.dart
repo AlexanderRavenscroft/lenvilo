@@ -9,6 +9,7 @@ import 'package:storefront/features/store/domain/store_repository.dart';
 import 'package:storefront/features/store/presentation/store_failure_message_mapper.dart';
 import 'package:storefront/features/store/presentation/widgets/brand_label.dart';
 import 'package:storefront/features/store/presentation/widgets/product_image_gallery.dart';
+import 'package:storefront/features/wishlist/presentation/widgets/wishlist_button.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';
@@ -29,7 +30,6 @@ class ProductDetailsPage extends StatefulWidget {
 
 class _ProductDetailsPageState extends State<ProductDetailsPage> {
   late Future<Product?> _productFuture;
-  bool _isFavorite = false;
   int _quantity = 0;
 
   @override
@@ -141,22 +141,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                   PositionedDirectional(
                     top: AppSpacing.sm,
                     end: AppSpacing.sm,
-                    child: IconButton.filledTonal(
-                      onPressed: () =>
-                          setState(() => _isFavorite = !_isFavorite),
-                      isSelected: _isFavorite,
-                      tooltip: _isFavorite
-                          ? 'Remove from favorites'
-                          : 'Favorite product',
-                      style: IconButton.styleFrom(
-                        backgroundColor: colors.surface,
-                        foregroundColor: _isFavorite
-                            ? colors.primary
-                            : colors.onSurface,
-                      ),
-                      icon: const Icon(Icons.favorite_border_rounded),
-                      selectedIcon: const Icon(Icons.favorite_rounded),
-                    ),
+                    child: WishlistButton(product: product),
                   ),
                 ],
               ),

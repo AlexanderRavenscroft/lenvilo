@@ -1,24 +1,58 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:go_router/go_router.dart';
+import 'package:storefront/app/app_routing.dart';
 import 'package:storefront/features/store/domain/product.dart';
 import 'package:storefront/features/store/presentation/widgets/brand_label.dart';
+import 'package:storefront/features/wishlist/presentation/widgets/wishlist_button.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
-class ProductCard extends StatelessWidget {
+class ProductGrid extends StatelessWidget {
+  final List<Product> products;
+
+  const ProductGrid({super.key, required this.products});
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        0,
+        AppSpacing.lg,
+        AppSpacing.xl,
+      ),
+      sliver: SliverGrid.builder(
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          crossAxisSpacing: AppSpacing.md,
+          mainAxisSpacing: AppSpacing.lg,
+          childAspectRatio: 0.6,
+        ),
+        itemCount: products.length,
+        itemBuilder: (context, index) {
+          final product = products[index];
+          return _ProductCard(
+            key: ValueKey(product.id),
+            product: product,
+            onTap: () => context.pushNamed(
+              AppRoute.productDetails.name,
+              extra: product,
+              pathParameters: {'productId': product.id.toString()},
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ProductCard extends StatelessWidget {
   final Product product;
-  final bool isFavorite;
-  final VoidCallback? onFavoritePressed;
   final VoidCallback? onTap;
 
-  const ProductCard({
-    super.key,
-    required this.product,
-    this.isFavorite = false,
-    this.onFavoritePressed,
-    this.onTap,
-  });
+  const _ProductCard({super.key, required this.product, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -89,23 +123,11 @@ class ProductCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                  if (onFavoritePressed != null)
-                    PositionedDirectional(
-                      top: AppSpacing.xs,
-                      end: AppSpacing.xs,
-                      child: IconButton.filledTonal(
-                        onPressed: onFavoritePressed,
-                        isSelected: isFavorite,
-                        style: IconButton.styleFrom(
-                          backgroundColor: colors.surface,
-                          foregroundColor: isFavorite
-                              ? colors.primary
-                              : colors.onSurface,
-                        ),
-                        icon: const Icon(Icons.favorite_border_rounded),
-                        selectedIcon: const Icon(Icons.favorite_rounded),
-                      ),
-                    ),
+                  PositionedDirectional(
+                    top: AppSpacing.xs,
+                    end: AppSpacing.xs,
+                    child: WishlistButton(product: product),
+                  ),
                 ],
               ),
             ),
