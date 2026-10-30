@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:storefront/features/store/domain/product.dart';
-import 'package:storefront/features/wishlist/presentation/cubits/wishlist/wishlist_cubit.dart';
-import 'package:storefront/features/wishlist/presentation/wishlist_failure_message_mapper.dart';
+import 'package:storefront/features/store/presentation/cubits/wishlist/wishlist_cubit.dart';
+import 'package:storefront/features/store/presentation/store_failure_message_mapper.dart';
 import 'package:storefront/shared/widgets/app_snack_bar.dart';
 
 class WishlistButton extends StatelessWidget {
@@ -41,7 +41,7 @@ class WishlistButton extends StatelessWidget {
                     if (error != null && context.mounted) {
                       AppSnackBar.showSnackBar(
                         context,
-                        WishlistFailureMessageMapper.forUpdate(error),
+                        StoreFailureMessageMapper.forWishlistUpdate(error),
                         type: SnackBarType.error,
                         replacePrevious: true,
                       );

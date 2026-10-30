@@ -5,6 +5,8 @@ import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 class AppTile extends StatelessWidget {
+  static const double _minHeight = 68;
+
   final String title;
   final String? subtitle;
   final IconData? icon;
@@ -42,11 +44,7 @@ class AppTile extends StatelessWidget {
       child: InkWell(
         onTap: onPressed,
         child: Container(
-          constraints: BoxConstraints(
-            minHeight: tileIcon == null
-                ? AppSpacing.xxxl + AppSpacing.xs
-                : AppSpacing.xxxl + AppSpacing.lg + AppSpacing.xs,
-          ),
+          constraints: const BoxConstraints(minHeight: _minHeight),
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
             mainAxisSize: MainAxisSize.min,

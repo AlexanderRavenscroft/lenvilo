@@ -4,6 +4,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:gap/gap.dart';
 import 'package:lottie/lottie.dart';
 import 'package:storefront/shared/widgets/curved_background.dart';
+import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
@@ -112,13 +113,15 @@ class _SlideshowState extends State<Slideshow>
     final slidesChanged = !listEquals(oldWidget.slides, widget.slides);
     final loopChanged = oldWidget.loop != widget.loop;
     if (slidesChanged || loopChanged) {
-      _slidesRevision++;
+      final revision = ++_slidesRevision;
       _readySlides.clear();
-      _currentIndex = _currentIndex.clamp(0, widget.slides.length - 1).toInt();
+      _currentIndex = widget.slides.isEmpty
+          ? 0
+          : _currentIndex.clamp(0, widget.slides.length - 1).toInt();
       _currentPage = _pageForSlide(_currentIndex);
       _isResetting = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
+        if (!mounted || revision != _slidesRevision) return;
         if (_pageController.hasClients) {
           _pageController.jumpToPage(_currentPage);
         }
@@ -153,6 +156,8 @@ class _SlideshowState extends State<Slideshow>
 
   @override
   Widget build(BuildContext context) {
+    if (widget.slides.isEmpty) return const SizedBox.shrink();
+
     final viewport = NotificationListener<ScrollNotification>(
       onNotification: _onScrollNotification,
       child: PageView.builder(
@@ -170,8 +175,7 @@ class _SlideshowState extends State<Slideshow>
               child: _buildIndicators(context),
             ),
             onMediaReady: () {
-              _readySlides.add(index);
-              _syncProgress();
+              if (_readySlides.add(index)) _syncProgress();
             },
           );
         },
@@ -186,6 +190,8 @@ class _SlideshowState extends State<Slideshow>
       onPointerCancel: _onPointerReleased,
       child: Stack(
         children: [
+          // PageView needs a bounded height. Measure captions without painting
+          // them so every page fits, including with larger accessibility text.
           Visibility(
             visible: false,
             maintainSize: true,
@@ -365,7 +371,7 @@ class _SlideshowState extends State<Slideshow>
   }
 }
 
-class _SlideshowPage extends StatefulWidget {
+class _SlideshowPage extends StatelessWidget {
   final SlideshowItem slide;
   final double mediaHeight;
   final Widget indicators;
@@ -380,26 +386,15 @@ class _SlideshowPage extends StatefulWidget {
   });
 
   @override
-  State<_SlideshowPage> createState() => _SlideshowPageState();
-}
-
-class _SlideshowPageState extends State<_SlideshowPage> {
-  bool _mediaReadyReported = false;
-
-  @override
   Widget build(BuildContext context) {
-    final isImage = widget.slide is SlideshowSlide;
-    final caption = _SlideshowCaption(
-      slide: widget.slide,
-      indicators: widget.indicators,
-    );
+    final isImage = slide is SlideshowSlide;
+    final caption = _SlideshowCaption(slide: slide, indicators: indicators);
     return Column(
-      mainAxisSize: isImage ? MainAxisSize.max : MainAxisSize.min,
       crossAxisAlignment: isImage
           ? CrossAxisAlignment.stretch
           : CrossAxisAlignment.center,
       children: [
-        SizedBox(height: widget.mediaHeight, child: _buildMedia()),
+        SizedBox(height: mediaHeight, child: _buildMedia()),
         if (isImage)
           Expanded(
             child: ColoredBox(
@@ -416,7 +411,7 @@ class _SlideshowPageState extends State<_SlideshowPage> {
   }
 
   Widget _buildMedia() {
-    switch (widget.slide) {
+    switch (slide) {
       case SlideshowSlide(:final image):
         return Image(
           image: image,
@@ -424,7 +419,7 @@ class _SlideshowPageState extends State<_SlideshowPage> {
           fit: BoxFit.fill,
           frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
             if (wasSynchronouslyLoaded || frame != null) {
-              _reportMediaReady();
+              onMediaReady();
               return child;
             }
             return const Center(child: CircularProgressIndicator());
@@ -438,7 +433,7 @@ class _SlideshowPageState extends State<_SlideshowPage> {
           repeat: true,
           frameBuilder: (context, child, composition) {
             if (composition != null) {
-              _reportMediaReady();
+              onMediaReady();
               return child;
             }
             return const Center(child: CircularProgressIndicator());
@@ -453,22 +448,14 @@ class _SlideshowPageState extends State<_SlideshowPage> {
     Object error,
     StackTrace? stackTrace,
   ) {
-    _reportMediaReady();
+    onMediaReady();
     return Center(
       child: Icon(
         Icons.image_not_supported_outlined,
-        size: AppSpacing.xxxl,
+        size: AppIconSizes.hero,
         color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
     );
-  }
-
-  void _reportMediaReady() {
-    if (_mediaReadyReported) return;
-    _mediaReadyReported = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) widget.onMediaReady();
-    });
   }
 }
 

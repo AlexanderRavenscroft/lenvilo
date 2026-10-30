@@ -9,7 +9,7 @@ import 'package:storefront/features/store/domain/store_repository.dart';
 import 'package:storefront/features/store/presentation/store_failure_message_mapper.dart';
 import 'package:storefront/features/store/presentation/widgets/brand_label.dart';
 import 'package:storefront/features/store/presentation/widgets/product_image_gallery.dart';
-import 'package:storefront/features/wishlist/presentation/widgets/wishlist_button.dart';
+import 'package:storefront/features/store/presentation/widgets/wishlist_button.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';

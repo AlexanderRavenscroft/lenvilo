@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
+import 'package:storefront/features/store/presentation/cubits/wishlist/wishlist_cubit.dart';
+import 'package:storefront/features/store/presentation/store_failure_message_mapper.dart';
 import 'package:storefront/features/store/presentation/widgets/product_grid.dart';
-import 'package:storefront/features/wishlist/presentation/cubits/wishlist/wishlist_cubit.dart';
-import 'package:storefront/features/wishlist/presentation/wishlist_failure_message_mapper.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 class WishlistPage extends StatelessWidget {
@@ -37,7 +37,7 @@ class WishlistPage extends StatelessWidget {
                   else if (state is WishlistFailure && products == null)
                     _buildMessage(
                       context,
-                      WishlistFailureMessageMapper.forLoad(state.error),
+                      StoreFailureMessageMapper.forWishlistLoad(state.error),
                       canRetry: true,
                     )
                   else if (products == null || products.isEmpty)

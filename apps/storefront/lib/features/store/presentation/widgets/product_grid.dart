@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:storefront/app/app_routing.dart';
 import 'package:storefront/features/store/domain/product.dart';
 import 'package:storefront/features/store/presentation/widgets/brand_label.dart';
-import 'package:storefront/features/wishlist/presentation/widgets/wishlist_button.dart';
+import 'package:storefront/features/store/presentation/widgets/wishlist_button.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';

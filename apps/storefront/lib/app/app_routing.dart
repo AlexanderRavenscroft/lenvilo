@@ -14,7 +14,7 @@ import 'package:storefront/features/store/domain/product.dart';
 import 'package:storefront/features/store/presentation/pages/home_page.dart';
 import 'package:storefront/features/store/presentation/pages/product_details_page.dart';
 import 'package:storefront/features/store/presentation/pages/store_page.dart';
-import 'package:storefront/features/wishlist/presentation/pages/wishlist_page.dart';
+import 'package:storefront/features/store/presentation/pages/wishlist_page.dart';
 
 enum AppRoute {
   splash,
