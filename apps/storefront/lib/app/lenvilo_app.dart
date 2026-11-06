@@ -7,6 +7,9 @@ import 'package:storefront/app/app_routing.dart';
 import 'package:storefront/app/session/session_cubit.dart';
 import 'package:storefront/features/auth/data/auth_repository_impl.dart';
 import 'package:storefront/features/auth/domain/auth_repository.dart';
+import 'package:storefront/features/cart/data/cart_repository_impl.dart';
+import 'package:storefront/features/cart/domain/cart_repository.dart';
+import 'package:storefront/features/cart/presentation/cubits/cart/cart_cubit.dart';
 import 'package:storefront/features/profiles/data/profile_repository_impl.dart';
 import 'package:storefront/features/profiles/domain/profile_repository.dart';
 import 'package:storefront/features/settings/domain/settings_repository.dart';
@@ -68,11 +71,18 @@ class _LenviloAppState extends State<LenviloApp> {
         RepositoryProvider<StoreRepository>(
           create: (_) => StoreRepositoryImpl(),
         ),
+        RepositoryProvider<CartRepository>(create: (_) => CartRepositoryImpl()),
       ],
       child: MultiBlocProvider(
         providers: [
           BlocProvider<SessionCubit>.value(value: _sessionCubit),
           BlocProvider<SettingsCubit>.value(value: _settingsCubit),
+          BlocProvider<CartCubit>(
+            create: (context) => CartCubit(
+              cartRepository: context.read<CartRepository>(),
+              authRepository: _authRepository,
+            ),
+          ),
           BlocProvider<WishlistCubit>(
             create: (context) => WishlistCubit(
               storeRepository: context.read<StoreRepository>(),

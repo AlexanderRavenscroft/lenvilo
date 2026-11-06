@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:storefront/features/store/domain/brand.dart';
+import 'package:storefront/features/store/data/product_mapper.dart';
 import 'package:storefront/features/store/domain/category.dart';
 import 'package:storefront/features/store/domain/home_banner.dart';
 import 'package:storefront/features/store/domain/product.dart';
@@ -23,7 +23,7 @@ class StoreRepositoryImpl implements StoreRepository {
           .order('id', ascending: false)
           .limit(limit);
 
-      return List<Product>.unmodifiable(rows.map(_mapProduct));
+      return List<Product>.unmodifiable(rows.map(ProductMapper.fromJson));
     } catch (error, stackTrace) {
       Error.throwWithStackTrace(_mapException(error, stackTrace), stackTrace);
     }
@@ -55,7 +55,7 @@ class StoreRepositoryImpl implements StoreRepository {
 
       final rows = await query.order('id').limit(limit);
 
-      return List<Product>.unmodifiable(rows.map(_mapProduct));
+      return List<Product>.unmodifiable(rows.map(ProductMapper.fromJson));
     } catch (error, stackTrace) {
       Error.throwWithStackTrace(_mapException(error, stackTrace), stackTrace);
     }
@@ -70,7 +70,7 @@ class StoreRepositoryImpl implements StoreRepository {
           .eq('id', id)
           .maybeSingle();
 
-      return row == null ? null : _mapProduct(row);
+      return row == null ? null : ProductMapper.fromJson(row);
     } catch (error, stackTrace) {
       Error.throwWithStackTrace(_mapException(error, stackTrace), stackTrace);
     }
@@ -115,7 +115,10 @@ class StoreRepositoryImpl implements StoreRepository {
           .order('product_id');
 
       return List<Product>.unmodifiable(
-        rows.map((row) => _mapProduct(row['product'] as Map<String, dynamic>)),
+        rows.map(
+          (row) =>
+              ProductMapper.fromJson(row['product'] as Map<String, dynamic>),
+        ),
       );
     } catch (error, stackTrace) {
       Error.throwWithStackTrace(_mapException(error, stackTrace), stackTrace);
@@ -148,32 +151,6 @@ class StoreRepositoryImpl implements StoreRepository {
     } catch (error, stackTrace) {
       Error.throwWithStackTrace(_mapException(error, stackTrace), stackTrace);
     }
-  }
-
-  Product _mapProduct(Map<String, dynamic> row) {
-    return Product(
-      id: row['id'] as int,
-      createdAt: DateTime.parse(row['created_at'] as String),
-      name: row['name'] as String,
-      description: row['description'] as String,
-      brand: _mapBrand(row['brand'] as Map<String, dynamic>),
-      category: _mapCategory(row['category'] as Map<String, dynamic>),
-      imageUrls: List<String>.unmodifiable(
-        (row['image_urls'] as List).cast<String>(),
-      ),
-      stockQuantity: row['stock_quantity'] as int,
-      priceMinor: row['price_minor'] as int,
-      originalPriceMinor: row['original_price_minor'] as int?,
-    );
-  }
-
-  Brand _mapBrand(Map<String, dynamic> row) {
-    return Brand(
-      id: row['id'] as int,
-      name: row['name'] as String,
-      logoUrl: row['logo_url'] as String?,
-      isVerified: row['is_verified'] as bool,
-    );
   }
 
   Category _mapCategory(Map<String, dynamic> row) {

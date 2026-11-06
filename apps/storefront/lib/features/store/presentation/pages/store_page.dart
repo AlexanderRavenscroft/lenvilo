@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
+import 'package:storefront/features/cart/presentation/widgets/cart_button.dart';
 import 'package:storefront/features/store/domain/store_repository.dart';
 import 'package:storefront/features/store/presentation/cubits/categories/categories_cubit.dart';
 import 'package:storefront/features/store/presentation/cubits/product_list/product_list_cubit.dart';
 import 'package:storefront/features/store/presentation/store_failure_message_mapper.dart';
-import 'package:storefront/features/store/presentation/widgets/cart_button.dart';
 import 'package:storefront/features/store/presentation/widgets/category_filters.dart';
 import 'package:storefront/features/store/presentation/widgets/product_grid.dart';
 import 'package:storefront/theme/app_icons.dart';
@@ -59,48 +59,56 @@ class _StoreViewState extends State<_StoreView> {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: Container(
-          decoration: BoxDecoration(
-            color: colors.surfaceContainer,
-            borderRadius: borderRadius,
+        titleSpacing: 0,
+        title: Padding(
+          padding: const EdgeInsetsDirectional.only(
+            start: AppSpacing.lg,
+            end: 0,
           ),
-          child: TextField(
-            controller: _searchController,
-            onChanged: _searchProducts,
-            onSubmitted: (_) => context.read<ProductListCubit>().loadProducts(),
-            textInputAction: TextInputAction.search,
-            style: theme.textTheme.bodyLarge,
-            textAlignVertical: TextAlignVertical.center,
-            decoration: InputDecoration(
-              hintText: 'Search products',
-              hintStyle: theme.textTheme.bodyLarge?.copyWith(
-                color: colors.onSurfaceVariant,
+          child: Container(
+            decoration: BoxDecoration(
+              color: colors.surfaceContainer,
+              borderRadius: borderRadius,
+            ),
+            child: TextField(
+              controller: _searchController,
+              onChanged: _searchProducts,
+              onSubmitted: (_) =>
+                  context.read<ProductListCubit>().loadProducts(),
+              textInputAction: TextInputAction.search,
+              style: theme.textTheme.bodyLarge,
+              textAlignVertical: TextAlignVertical.center,
+              decoration: InputDecoration(
+                hintText: 'Search products',
+                hintStyle: theme.textTheme.bodyLarge?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
+                ),
+                prefixIcon: Icon(
+                  Icons.search_rounded,
+                  color: colors.primary,
+                  size: AppIconSizes.medium,
+                ),
+                suffixIcon: _searchController.text.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Clear search',
+                        onPressed: () {
+                          _searchController.clear();
+                          _searchProducts('');
+                        },
+                        icon: const Icon(Icons.close_rounded),
+                      ),
               ),
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
-              ),
-              prefixIcon: Icon(
-                Icons.search_rounded,
-                color: colors.primary,
-                size: AppIconSizes.medium,
-              ),
-              suffixIcon: _searchController.text.isEmpty
-                  ? null
-                  : IconButton(
-                      tooltip: 'Clear search',
-                      onPressed: () {
-                        _searchController.clear();
-                        _searchProducts('');
-                      },
-                      icon: const Icon(Icons.close_rounded),
-                    ),
             ),
           ),
         ),
-        actions: [CartButton(onPressed: () {})],
+        actions: const [CartButton()],
       ),
       body: Column(
         children: [

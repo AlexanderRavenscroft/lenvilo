@@ -5,6 +5,8 @@ import 'package:storefront/app/main_shell.dart';
 import 'package:storefront/app/session/session_cubit.dart';
 import 'package:storefront/features/auth/presentation/pages/login_page.dart';
 import 'package:storefront/features/auth/presentation/pages/splash_page.dart';
+import 'package:storefront/features/cart/presentation/pages/cart_page.dart';
+import 'package:storefront/features/cart/presentation/pages/checkout_page.dart';
 import 'package:storefront/features/profiles/presentation/pages/account_details_page.dart';
 import 'package:storefront/features/profiles/presentation/pages/edit_gender_page.dart';
 import 'package:storefront/features/profiles/presentation/pages/edit_name_page.dart';
@@ -22,6 +24,8 @@ enum AppRoute {
   home,
   store,
   productDetails,
+  cart,
+  checkout,
   wishlist,
   profile,
   accountDetails,
@@ -149,7 +153,6 @@ GoRouter createAppRouter(SessionCubit sessionCubit) {
           ),
         ],
       ),
-
       GoRoute(
         path: '/products/:productId',
         name: AppRoute.productDetails.name,
@@ -166,6 +169,18 @@ GoRouter createAppRouter(SessionCubit sessionCubit) {
                 : null,
           );
         },
+      ),
+      GoRoute(
+        path: '/cart',
+        name: AppRoute.cart.name,
+        builder: (context, state) => const CartPage(),
+        routes: [
+          GoRoute(
+            path: '/checkout',
+            name: AppRoute.checkout.name,
+            builder: (context, state) => const CheckoutPage(),
+          ),
+        ],
       ),
     ],
   );

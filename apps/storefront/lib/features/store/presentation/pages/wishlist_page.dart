@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
+import 'package:storefront/features/cart/presentation/widgets/cart_button.dart';
 import 'package:storefront/features/store/presentation/cubits/wishlist/wishlist_cubit.dart';
 import 'package:storefront/features/store/presentation/store_failure_message_mapper.dart';
-import 'package:storefront/features/store/presentation/widgets/cart_button.dart';
 import 'package:storefront/features/store/presentation/widgets/product_grid.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
@@ -15,7 +15,7 @@ class WishlistPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Wishlist'),
-        actions: [CartButton(onPressed: () {})],
+        actions: const [CartButton()],
       ),
       body: RefreshIndicator(
         onRefresh: context.read<WishlistCubit>().loadProducts,

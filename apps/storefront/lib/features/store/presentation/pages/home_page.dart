@@ -3,12 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:storefront/app/app_routing.dart';
+import 'package:storefront/features/cart/presentation/widgets/cart_button.dart';
 import 'package:storefront/features/store/domain/home_banner.dart';
 import 'package:storefront/features/store/domain/store_repository.dart';
 import 'package:storefront/features/store/presentation/cubits/home_banners/home_banners_cubit.dart';
 import 'package:storefront/features/store/presentation/cubits/product_list/product_list_cubit.dart';
 import 'package:storefront/features/store/presentation/store_failure_message_mapper.dart';
-import 'package:storefront/features/store/presentation/widgets/cart_button.dart';
 import 'package:storefront/features/store/presentation/widgets/product_grid.dart';
 import 'package:storefront/shared/widgets/slideshow.dart';
 import 'package:storefront/theme/app_spacing.dart';
@@ -44,10 +44,7 @@ class _HomeView extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Home'),
-        actions: [CartButton(onPressed: () {})],
-      ),
+      appBar: AppBar(title: const Text('Home'), actions: const [CartButton()]),
       body: RefreshIndicator(
         onRefresh: () async {
           await Future.wait([

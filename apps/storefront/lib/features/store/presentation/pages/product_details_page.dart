@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:storefront/app/app_routing.dart';
+import 'package:storefront/features/cart/presentation/cart_failure_message_mapper.dart';
+import 'package:storefront/features/cart/presentation/cubits/cart/cart_cubit.dart';
 import 'package:storefront/features/store/domain/product.dart';
 import 'package:storefront/features/store/domain/store_exception.dart';
 import 'package:storefront/features/store/domain/store_repository.dart';
@@ -10,6 +12,7 @@ import 'package:storefront/features/store/presentation/store_failure_message_map
 import 'package:storefront/features/store/presentation/widgets/brand_label.dart';
 import 'package:storefront/features/store/presentation/widgets/product_image_gallery.dart';
 import 'package:storefront/features/store/presentation/widgets/wishlist_button.dart';
+import 'package:storefront/shared/widgets/app_snack_bar.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';
@@ -30,7 +33,7 @@ class ProductDetailsPage extends StatefulWidget {
 
 class _ProductDetailsPageState extends State<ProductDetailsPage> {
   late Future<Product?> _productFuture;
-  int _quantity = 0;
+  int _quantity = 1;
 
   @override
   void initState() {
@@ -237,13 +240,26 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
           ),
         ),
       ),
-      bottomNavigationBar: _buildPurchaseBar(context, product),
+			bottomNavigationBar: BlocBuilder<CartCubit, CartState>(
+				builder: (context, cartState) =>
+					_buildPurchaseBar(context, product, cartState),
+      ),
     );
   }
 
-  Widget _buildPurchaseBar(BuildContext context, Product product) {
+  Widget _buildPurchaseBar(
+    BuildContext context,
+    Product product,
+		CartState cartState,
+  ) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+		final availableQuantity = product.stockQuantity - cartState.quantityOf(product.id);
+		final isBusy = cartState is CartLoading || cartState is CartSaving;
+		final canRetry = cartState is CartFailure && cartState.previousItems == null;
+    final selectedQuantity = availableQuantity > 0
+        ? _quantity.clamp(1, availableQuantity).toInt()
+        : 0;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -267,18 +283,18 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton.filledTonal(
-                    onPressed: _quantity > 0
-                        ? () => setState(() => _quantity--)
+                    onPressed: selectedQuantity > 1
+                        ? () => setState(() => _quantity = selectedQuantity - 1)
                         : null,
                     tooltip: 'Decrease quantity',
                     icon: const Icon(Icons.remove_rounded),
                   ),
                   const Gap(AppSpacing.sm),
-                  Text('$_quantity', style: theme.textTheme.titleMedium),
+                  Text('$selectedQuantity', style: theme.textTheme.titleMedium),
                   const Gap(AppSpacing.sm),
                   IconButton.filledTonal(
-                    onPressed: product.isInStock
-                        ? () => setState(() => _quantity++)
+                    onPressed: selectedQuantity < availableQuantity
+                        ? () => setState(() => _quantity = selectedQuantity + 1)
                         : null,
                     tooltip: 'Increase quantity',
                     icon: const Icon(Icons.add_rounded),
@@ -286,9 +302,13 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                 ],
               ),
               FilledButton.icon(
-                onPressed: product.isInStock && _quantity > 0
-                    ? () => context.pop()
-                    : null,
+								onPressed: isBusy
+									? null
+									: canRetry
+										? () => context.read<CartCubit>().loadItems()
+										: selectedQuantity > 0
+											? () => _addToCart(product, selectedQuantity)
+											: null,
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.md,
@@ -299,13 +319,41 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                   ),
                 ),
                 icon: const Icon(Icons.shopping_bag_outlined),
-                label: const Text('Add to bag'),
+								label: Text(switch (cartState) {
+									CartSaving() => 'Adding...',
+									CartLoading() => 'Loading cart...',
+									CartFailure(previousItems: null) => 'Retry loading cart',
+									_ => 'Add to bag',
+								}),
               ),
             ],
           ),
         ),
       ),
     );
+  }
+
+	Future<void> _addToCart(Product product, int quantity) async {
+		final cubit = context.read<CartCubit>();
+		final saved = await cubit.addProduct(product, quantity: quantity);
+		if (!mounted) return;
+		if (!saved) {
+			final cartState = cubit.state;
+			if (cartState is CartFailure) {
+				AppSnackBar.showSnackBar(
+					context,
+					CartFailureMessageMapper.forUpdate(cartState.error),
+					type: SnackBarType.error,
+					replacePrevious: true,
+				);
+			}
+			return;
+		}
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.goNamed(AppRoute.home.name);
+    }
   }
 
   String _formatPrice(int priceMinor) =>
