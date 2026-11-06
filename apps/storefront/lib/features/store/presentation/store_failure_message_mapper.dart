@@ -1,6 +1,12 @@
 import 'package:storefront/features/store/domain/store_exception.dart';
 
 abstract final class StoreFailureMessageMapper {
+  static String forBanners(StoreExceptionCode code) => _message(
+    code,
+    permissionDenied: 'You do not have permission to view these banners.',
+    fallback: 'Could not load banners. Please try again.',
+  );
+
   static String forCategories(StoreExceptionCode code) => _message(
     code,
     permissionDenied: 'You do not have permission to view these categories.',

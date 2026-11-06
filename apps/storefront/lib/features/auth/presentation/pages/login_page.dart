@@ -79,8 +79,11 @@ class LoginView extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
               child: Column(
                 children: [
-                  Slideshow.lottie(
+                  Slideshow<SlideshowLottieSlide>.lottie(
                     slides: _slides,
+                    titleBuilder: (slide) => slide.title,
+                    descriptionBuilder: (slide) => slide.description,
+                    animationBuilder: (slide) => slide.animation,
                     height: MediaQuery.of(context).size.height * 0.5,
                   ),
                   const Gap(AppSpacing.xxxl),

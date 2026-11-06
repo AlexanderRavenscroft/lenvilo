@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:storefront/app/app_routing.dart';
+import 'package:storefront/features/store/domain/home_banner.dart';
 import 'package:storefront/features/store/domain/store_repository.dart';
+import 'package:storefront/features/store/presentation/cubits/home_banners/home_banners_cubit.dart';
 import 'package:storefront/features/store/presentation/cubits/product_list/product_list_cubit.dart';
 import 'package:storefront/features/store/presentation/store_failure_message_mapper.dart';
 import 'package:storefront/features/store/presentation/widgets/cart_button.dart';
@@ -16,10 +18,19 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<ProductListCubit>(
-      create: (context) =>
-          ProductListCubit(storeRepository: context.read<StoreRepository>())
-            ..loadLatestProducts(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<ProductListCubit>(
+          create: (context) =>
+              ProductListCubit(storeRepository: context.read<StoreRepository>())
+                ..loadLatestProducts(),
+        ),
+        BlocProvider<HomeBannersCubit>(
+          create: (context) =>
+              HomeBannersCubit(storeRepository: context.read<StoreRepository>())
+                ..loadBanners(),
+        ),
+      ],
       child: const _HomeView(),
     );
   }
@@ -38,46 +49,16 @@ class _HomeView extends StatelessWidget {
         actions: [CartButton(onPressed: () {})],
       ),
       body: RefreshIndicator(
-        onRefresh: () => context.read<ProductListCubit>().loadLatestProducts(),
+        onRefresh: () async {
+          await Future.wait([
+            context.read<ProductListCubit>().loadLatestProducts(),
+            context.read<HomeBannersCubit>().loadBanners(),
+          ]);
+        },
         child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            const SliverToBoxAdapter(
-              child: Slideshow(
-                height: 200,
-                slides: [
-                  SlideshowSlide(
-                    image: NetworkImage(
-                      'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80',
-                    ),
-                    title: 'Discover your next favorite',
-                    description: 'Fresh finds and everyday essentials, all in one place.',
-                  ),
-                  SlideshowSlide(
-                    image: NetworkImage(
-                      'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1200&q=80',
-                    ),
-                    title: 'Step into something new',
-                    description:
-                        'Find a fresh pair for wherever the day takes you.',
-                  ),
-                  SlideshowSlide(
-                    image: NetworkImage(
-                      'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1200&q=80',
-                    ),
-                    title: 'Make every day sound better',
-                    description: 'Turn up your favorite playlists with our latest picks.',
-                  ),
-                  SlideshowSlide(
-                    image: NetworkImage(
-                      'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=80',
-                    ),
-                    title: 'A little detail, a big difference',
-                    description:
-                        'Finish your look with timeless everyday accessories.',
-                  ),
-                ],
-              ),
-            ),
+            const SliverToBoxAdapter(child: _HomeBanners()),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
@@ -166,6 +147,52 @@ class _HomeView extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _HomeBanners extends StatelessWidget {
+  const _HomeBanners();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<HomeBannersCubit, HomeBannersState>(
+      builder: (context, state) {
+        if (state is HomeBannersInitial || state is HomeBannersLoading) {
+          return const Padding(
+            padding: EdgeInsets.all(AppSpacing.xxl),
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+        if (state is HomeBannersFailure) {
+          return Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  StoreFailureMessageMapper.forBanners(state.code),
+                  textAlign: TextAlign.center,
+                ),
+                const Gap(AppSpacing.md),
+                TextButton(
+                  onPressed: () =>
+                      context.read<HomeBannersCubit>().loadBanners(),
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
+          );
+        }
+
+        final banners = (state as HomeBannersLoaded).banners;
+        return Slideshow<HomeBanner>(
+          slides: banners,
+          titleBuilder: (banner) => banner.title,
+          descriptionBuilder: (banner) => banner.description,
+          imageBuilder: (banner) => NetworkImage(banner.imageUrl),
+        );
+      },
     );
   }
 }

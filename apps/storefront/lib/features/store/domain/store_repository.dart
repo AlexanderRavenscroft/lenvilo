@@ -1,4 +1,5 @@
 import 'package:storefront/features/store/domain/category.dart';
+import 'package:storefront/features/store/domain/home_banner.dart';
 import 'package:storefront/features/store/domain/product.dart';
 
 abstract interface class StoreRepository {
@@ -11,6 +12,8 @@ abstract interface class StoreRepository {
   });
 
   Future<List<Category>> getCategories();
+
+  Future<List<HomeBanner>> getHomeBanners();
 
   Future<Product?> getProduct(int id);
 

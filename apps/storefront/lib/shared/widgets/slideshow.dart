@@ -8,36 +8,24 @@ import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
-@immutable
-sealed class SlideshowItem {
+class SlideshowLottieSlide {
   final String title;
   final String description;
-
-  const SlideshowItem({required this.title, required this.description});
-}
-
-class SlideshowSlide extends SlideshowItem {
-  final ImageProvider<Object> image;
-
-  const SlideshowSlide({
-    required this.image,
-    required super.title,
-    required super.description,
-  });
-}
-
-class SlideshowLottieSlide extends SlideshowItem {
   final LottieProvider animation;
 
   const SlideshowLottieSlide({
     required this.animation,
-    required super.title,
-    required super.description,
+    required this.title,
+    required this.description,
   });
 }
 
-class Slideshow extends StatefulWidget {
-  final List<SlideshowItem> slides;
+class Slideshow<T> extends StatefulWidget {
+  final List<T> slides;
+  final String Function(T) titleBuilder;
+  final String Function(T) descriptionBuilder;
+  final ImageProvider<Object> Function(T)? imageBuilder;
+  final LottieProvider Function(T)? animationBuilder;
   final Duration slideDuration;
   final bool autoPlay;
   final bool loop;
@@ -45,27 +33,33 @@ class Slideshow extends StatefulWidget {
 
   const Slideshow({
     super.key,
-    required List<SlideshowSlide> this.slides,
+    required this.slides,
+    required this.titleBuilder,
+    required this.descriptionBuilder,
+    required ImageProvider<Object> Function(T) this.imageBuilder,
     this.slideDuration = const Duration(seconds: 5),
     this.autoPlay = true,
     this.loop = true,
     this.height = 200,
-  });
+  }) : animationBuilder = null;
 
   const Slideshow.lottie({
     super.key,
-    required List<SlideshowLottieSlide> this.slides,
+    required this.slides,
+    required this.titleBuilder,
+    required this.descriptionBuilder,
+    required LottieProvider Function(T) this.animationBuilder,
     this.slideDuration = const Duration(seconds: 5),
     this.autoPlay = true,
     this.loop = true,
     this.height = 440,
-  });
+  }) : imageBuilder = null;
 
   @override
-  State<Slideshow> createState() => _SlideshowState();
+  State<Slideshow<T>> createState() => _SlideshowState<T>();
 }
 
-class _SlideshowState extends State<Slideshow>
+class _SlideshowState<T> extends State<Slideshow<T>>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   final Set<int> _activePointers = {};
   final Set<int> _readySlides = {};
@@ -108,9 +102,11 @@ class _SlideshowState extends State<Slideshow>
   }
 
   @override
-  void didUpdateWidget(covariant Slideshow oldWidget) {
+  void didUpdateWidget(covariant Slideshow<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final slidesChanged = !listEquals(oldWidget.slides, widget.slides);
+    final slidesChanged =
+        !listEquals(oldWidget.slides, widget.slides) ||
+        (oldWidget.imageBuilder == null) != (widget.imageBuilder == null);
     final loopChanged = oldWidget.loop != widget.loop;
     if (slidesChanged || loopChanged) {
       final revision = ++_slidesRevision;
@@ -166,9 +162,13 @@ class _SlideshowState extends State<Slideshow>
         onPageChanged: _onPageChanged,
         itemBuilder: (context, page) {
           final index = _slideForPage(page);
+          final slide = widget.slides[index];
           return _SlideshowPage(
             key: ValueKey((_slidesRevision, page)),
-            slide: widget.slides[index],
+            title: widget.titleBuilder(slide),
+            description: widget.descriptionBuilder(slide),
+            image: widget.imageBuilder?.call(slide),
+            animation: widget.animationBuilder?.call(slide),
             mediaHeight: widget.height,
             indicators: SizedBox(
               width: AppSpacing.xxxl * 2,
@@ -200,13 +200,14 @@ class _SlideshowState extends State<Slideshow>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Gap(widget.height),
-                if (widget.slides.first is SlideshowLottieSlide)
-                  const Gap(AppSpacing.xxl),
+                if (widget.animationBuilder != null) const Gap(AppSpacing.xxl),
                 Stack(
                   children: [
                     for (final slide in widget.slides)
                       _SlideshowCaption(
-                        slide: slide,
+                        title: widget.titleBuilder(slide),
+                        description: widget.descriptionBuilder(slide),
+                        isImage: widget.imageBuilder != null,
                         indicators: const Gap(AppSpacing.xs),
                       ),
                   ],
@@ -215,7 +216,7 @@ class _SlideshowState extends State<Slideshow>
             ),
           ),
           Positioned.fill(
-            child: widget.slides.first is SlideshowSlide
+            child: widget.imageBuilder != null
                 ? ClipPath(
                     clipper: const CurvedBackgroundClipper(),
                     child: viewport,
@@ -370,14 +371,20 @@ class _SlideshowState extends State<Slideshow>
 }
 
 class _SlideshowPage extends StatelessWidget {
-  final SlideshowItem slide;
+  final String title;
+  final String description;
+  final ImageProvider<Object>? image;
+  final LottieProvider? animation;
   final double mediaHeight;
   final Widget indicators;
   final VoidCallback onMediaReady;
 
   const _SlideshowPage({
     super.key,
-    required this.slide,
+    required this.title,
+    required this.description,
+    required this.image,
+    required this.animation,
     required this.mediaHeight,
     required this.indicators,
     required this.onMediaReady,
@@ -385,8 +392,13 @@ class _SlideshowPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isImage = slide is SlideshowSlide;
-    final caption = _SlideshowCaption(slide: slide, indicators: indicators);
+    final isImage = image != null;
+    final caption = _SlideshowCaption(
+      title: title,
+      description: description,
+      isImage: isImage,
+      indicators: indicators,
+    );
     return Column(
       crossAxisAlignment: isImage
           ? CrossAxisAlignment.stretch
@@ -409,36 +421,35 @@ class _SlideshowPage extends StatelessWidget {
   }
 
   Widget _buildMedia() {
-    switch (slide) {
-      case SlideshowSlide(:final image):
-        return Image(
-          image: image,
-          width: double.infinity,
-          fit: BoxFit.fill,
-          frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-            if (wasSynchronouslyLoaded || frame != null) {
-              onMediaReady();
-              return child;
-            }
-            return const Center(child: CircularProgressIndicator());
-          },
-          errorBuilder: _buildMediaError,
-        );
-      case SlideshowLottieSlide(:final animation):
-        return LottieBuilder(
-          lottie: animation,
-          fit: BoxFit.contain,
-          repeat: true,
-          frameBuilder: (context, child, composition) {
-            if (composition != null) {
-              onMediaReady();
-              return child;
-            }
-            return const Center(child: CircularProgressIndicator());
-          },
-          errorBuilder: _buildMediaError,
-        );
+    final image = this.image;
+    if (image != null) {
+      return Image(
+        image: image,
+        width: double.infinity,
+        fit: BoxFit.cover,
+        frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+          if (wasSynchronouslyLoaded || frame != null) {
+            onMediaReady();
+            return child;
+          }
+          return const Center(child: CircularProgressIndicator());
+        },
+        errorBuilder: _buildMediaError,
+      );
     }
+    return LottieBuilder(
+      lottie: animation!,
+      fit: BoxFit.contain,
+      repeat: true,
+      frameBuilder: (context, child, composition) {
+        if (composition != null) {
+          onMediaReady();
+          return child;
+        }
+        return const Center(child: CircularProgressIndicator());
+      },
+      errorBuilder: _buildMediaError,
+    );
   }
 
   Widget _buildMediaError(
@@ -458,15 +469,21 @@ class _SlideshowPage extends StatelessWidget {
 }
 
 class _SlideshowCaption extends StatelessWidget {
-  final SlideshowItem slide;
+  final String title;
+  final String description;
+  final bool isImage;
   final Widget indicators;
 
-  const _SlideshowCaption({required this.slide, required this.indicators});
+  const _SlideshowCaption({
+    required this.title,
+    required this.description,
+    required this.isImage,
+    required this.indicators,
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isImage = slide is SlideshowSlide;
     final titleStyle = theme.textTheme.titleLarge;
     final descriptionStyle = theme.textTheme.bodyMedium;
     final descriptionMetrics = TextPainter(
@@ -495,7 +512,7 @@ class _SlideshowCaption extends StatelessWidget {
             : CrossAxisAlignment.center,
         children: [
           Text(
-            slide.title,
+            title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: isImage ? TextAlign.left : TextAlign.center,
@@ -508,7 +525,7 @@ class _SlideshowCaption extends StatelessWidget {
           SizedBox(
             height: descriptionHeight,
             child: Text(
-              slide.description,
+              description,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               textAlign: isImage ? TextAlign.left : TextAlign.center,

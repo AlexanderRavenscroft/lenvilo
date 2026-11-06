@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:storefront/features/store/domain/brand.dart';
 import 'package:storefront/features/store/domain/category.dart';
+import 'package:storefront/features/store/domain/home_banner.dart';
 import 'package:storefront/features/store/domain/product.dart';
 import 'package:storefront/features/store/domain/store_exception.dart';
 import 'package:storefront/features/store/domain/store_repository.dart';
@@ -89,6 +90,19 @@ class StoreRepositoryImpl implements StoreRepository {
   }
 
   @override
+  Future<List<HomeBanner>> getHomeBanners() async {
+    try {
+      final rows = await _supabaseClient
+          .from('home_banners')
+          .select('id, title, description, image_url')
+          .order('id');
+      return List<HomeBanner>.unmodifiable(rows.map(_mapHomeBanner));
+    } catch (error, stackTrace) {
+      Error.throwWithStackTrace(_mapException(error, stackTrace), stackTrace);
+    }
+  }
+
+  @override
   Future<List<Product>> getWishlistProducts(String userId) async {
     try {
       final rows = await _supabaseClient
@@ -164,6 +178,15 @@ class StoreRepositoryImpl implements StoreRepository {
 
   Category _mapCategory(Map<String, dynamic> row) {
     return Category(id: row['id'] as int, name: row['name'] as String);
+  }
+
+  HomeBanner _mapHomeBanner(Map<String, dynamic> row) {
+    return HomeBanner(
+      id: row['id'] as int,
+      title: row['title'] as String,
+      description: row['description'] as String,
+      imageUrl: row['image_url'] as String,
+    );
   }
 
   StoreException _mapException(Object error, StackTrace stackTrace) {
