@@ -10,7 +10,9 @@ import 'package:storefront/features/auth/domain/auth_repository.dart';
 import 'package:storefront/features/cart/data/cart_repository_impl.dart';
 import 'package:storefront/features/cart/domain/cart_repository.dart';
 import 'package:storefront/features/cart/presentation/cubits/cart/cart_cubit.dart';
+import 'package:storefront/features/profiles/data/address_repository_impl.dart';
 import 'package:storefront/features/profiles/data/profile_repository_impl.dart';
+import 'package:storefront/features/profiles/domain/address_repository.dart';
 import 'package:storefront/features/profiles/domain/profile_repository.dart';
 import 'package:storefront/features/settings/domain/settings_repository.dart';
 import 'package:storefront/features/settings/domain/user_settings.dart';
@@ -65,6 +67,9 @@ class _LenviloAppState extends State<LenviloApp> {
       providers: [
         RepositoryProvider<AuthRepository>.value(value: _authRepository),
         RepositoryProvider<ProfileRepository>.value(value: _profileRepository),
+        RepositoryProvider<AddressRepository>(
+          create: (_) => AddressRepositoryImpl(),
+        ),
         RepositoryProvider<SettingsRepository>.value(
           value: widget.settingsRepository,
         ),

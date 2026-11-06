@@ -1,6 +1,20 @@
 import 'package:storefront/features/profiles/domain/profile_exception.dart';
 
 abstract final class ProfileFailureMessageMapper {
+  static String forAddressLoad(ProfileExceptionCode code) =>
+      _addressMessage(code) ??
+      'Could not load your addresses. Please try again.';
+
+  static String forAddressSave(ProfileExceptionCode code) =>
+      _addressMessage(code) ?? 'Could not save your address. Please try again.';
+
+  static String? _addressMessage(ProfileExceptionCode code) => switch (code) {
+    ProfileExceptionCode.notFound => 'This address no longer exists.',
+    ProfileExceptionCode.permissionDenied =>
+      'You do not have permission to access this address.',
+    _ => _sharedMessage(code),
+  };
+
   static String forLoad(ProfileExceptionCode code) {
     return _sharedMessage(code) ??
         'Could not load your profile. Please try again.';
@@ -20,6 +34,8 @@ abstract final class ProfileFailureMessageMapper {
         'You do not have permission to access this profile.',
       ProfileExceptionCode.notFound => 'Your profile could not be found.',
       ProfileExceptionCode.invalidFullName => 'Enter your full name.',
+      ProfileExceptionCode.invalidAddress =>
+        'Check the required fields and two-letter country code.',
       ProfileExceptionCode.unknown => null,
     };
   }

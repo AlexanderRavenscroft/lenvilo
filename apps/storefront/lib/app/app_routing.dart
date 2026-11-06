@@ -7,7 +7,10 @@ import 'package:storefront/features/auth/presentation/pages/login_page.dart';
 import 'package:storefront/features/auth/presentation/pages/splash_page.dart';
 import 'package:storefront/features/cart/presentation/pages/cart_page.dart';
 import 'package:storefront/features/cart/presentation/pages/checkout_page.dart';
+import 'package:storefront/features/profiles/domain/user_address.dart';
 import 'package:storefront/features/profiles/presentation/pages/account_details_page.dart';
+import 'package:storefront/features/profiles/presentation/pages/addresses_page.dart';
+import 'package:storefront/features/profiles/presentation/pages/edit_address_page.dart';
 import 'package:storefront/features/profiles/presentation/pages/edit_gender_page.dart';
 import 'package:storefront/features/profiles/presentation/pages/edit_name_page.dart';
 import 'package:storefront/features/profiles/presentation/pages/profile_page.dart';
@@ -32,6 +35,8 @@ enum AppRoute {
   editSettings,
   editName,
   editGender,
+  editAddress,
+  addresses,
 }
 
 GoRouter createAppRouter(SessionCubit sessionCubit) {
@@ -169,6 +174,22 @@ GoRouter createAppRouter(SessionCubit sessionCubit) {
                 : null,
           );
         },
+      ),
+      GoRoute(
+        path: '/addresses',
+        name: AppRoute.addresses.name,
+        builder: (context, state) => const AddressesPage(),
+        routes: [
+          GoRoute(
+            path: '/edit-address',
+            name: AppRoute.editAddress.name,
+            builder: (context, state) => EditAddressPage(
+              address: state.extra is UserAddress
+                  ? state.extra as UserAddress
+                  : null,
+            ),
+          ),
+        ],
       ),
       GoRoute(
         path: '/cart',

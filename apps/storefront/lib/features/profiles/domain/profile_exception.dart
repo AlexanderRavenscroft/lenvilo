@@ -4,6 +4,7 @@ enum ProfileExceptionCode {
   permissionDenied,
   notFound,
   invalidFullName,
+  invalidAddress,
   unknown,
 }
 

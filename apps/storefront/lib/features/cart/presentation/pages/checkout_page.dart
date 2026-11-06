@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:storefront/app/app_routing.dart';
 import 'package:storefront/features/cart/presentation/cubits/cart/cart_cubit.dart';
 import 'package:storefront/features/cart/presentation/widgets/checkout_item_tile.dart';
+import 'package:storefront/features/cart/presentation/widgets/shipping_address_section.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';
@@ -247,22 +248,7 @@ class _OrderReviewDetails extends StatelessWidget {
               ],
             ),
             const Gap(AppSpacing.xl),
-            _buildSectionHeader(context, 'Shipping address'),
-            const Gap(AppSpacing.sm),
-            Text(
-              'Recipient name',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
-            ),
-            const Gap(AppSpacing.md),
-            _buildAddressLine(context, Icons.phone_outlined, 'Phone number'),
-            const Gap(AppSpacing.md),
-            _buildAddressLine(
-              context,
-              Icons.location_on_outlined,
-              'Street, city, postal code',
-            ),
+            const ShippingAddressSection(),
           ],
         ),
       ),
@@ -285,30 +271,6 @@ class _OrderReviewDetails extends StatelessWidget {
       ),
     ],
   );
-
-  Widget _buildAddressLine(BuildContext context, IconData icon, String text) {
-    final theme = Theme.of(context);
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(
-          icon,
-          size: AppIconSizes.small,
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
-        const Gap(AppSpacing.md),
-        Expanded(
-          child: Text(
-            text,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 class _OrderSummaryRow extends StatelessWidget {

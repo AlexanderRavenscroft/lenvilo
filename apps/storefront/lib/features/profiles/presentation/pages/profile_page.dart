@@ -93,6 +93,12 @@ class ProfilePage extends StatelessWidget {
                       onPressed: () =>
                           context.pushNamed(AppRoute.editSettings.name),
                     ),
+                    const Gap(_tileSpacing),
+                    AppTile(
+                      title: 'Addresses',
+                      onPressed: () =>
+                          context.pushNamed(AppRoute.addresses.name),
+                    ),
                     const Gap(AppSpacing.xxl),
 
                     Text('Shortcuts', style: sectionTitleStyle),
@@ -117,6 +123,9 @@ class ProfilePage extends StatelessWidget {
                       alignment: Alignment.center,
                       child: TextButton(
                         onPressed: () => context.read<SessionCubit>().signOut(),
+                        style: TextButton.styleFrom(
+                          overlayColor: theme.colorScheme.error,
+                        ),
                         child: Text(
                           'Sign out',
                           style: theme.textTheme.bodyMedium?.copyWith(

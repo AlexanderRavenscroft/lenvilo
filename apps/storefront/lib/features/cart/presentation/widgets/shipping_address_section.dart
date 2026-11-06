@@ -1,0 +1,114 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gap/gap.dart';
+import 'package:storefront/app/session/session_cubit.dart';
+import 'package:storefront/features/profiles/domain/address_repository.dart';
+import 'package:storefront/features/profiles/domain/user_address.dart';
+import 'package:storefront/features/profiles/presentation/cubits/addresses/addresses_cubit.dart';
+import 'package:storefront/features/profiles/presentation/profile_failure_message_mapper.dart';
+import 'package:storefront/features/profiles/presentation/widgets/address_selection_sheet.dart';
+import 'package:storefront/theme/app_icons.dart';
+import 'package:storefront/theme/app_spacing.dart';
+
+class ShippingAddressSection extends StatelessWidget {
+	const ShippingAddressSection({super.key});
+
+	@override
+	Widget build(BuildContext context) {
+		final session = context.read<SessionCubit>().state;
+		if (session is! SessionAuthenticated) return const SizedBox.shrink();
+		return BlocProvider(
+			create: (context) => AddressesCubit(
+				addressRepository: context.read<AddressRepository>(),
+				userId: session.profile.id,
+			)..loadAddresses(),
+			child: const _ShippingAddressView(),
+		);
+	}
+}
+
+class _ShippingAddressView extends StatefulWidget {
+	const _ShippingAddressView();
+
+	@override
+	State<_ShippingAddressView> createState() => _ShippingAddressViewState();
+}
+
+class _ShippingAddressViewState extends State<_ShippingAddressView> {
+	UserAddress? _selectedAddress;
+
+  @override
+  Widget build(BuildContext context) => BlocBuilder<AddressesCubit, AddressesState>(
+		builder: (context, state) {
+    final theme = Theme.of(context);
+    final address = _selectedAddress ?? state.addresses.firstOrNull;
+    final error = state.error;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Shipping address',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            const Gap(AppSpacing.sm),
+            TextButton(
+              onPressed: state.isLoading ? null : () => _changeAddress(address),
+              child: const Text(
+                'Change',
+                semanticsLabel: 'Change shipping address',
+              ),
+            ),
+          ],
+        ),
+        const Gap(AppSpacing.sm),
+        if (state.isLoading)
+          const LinearProgressIndicator(semanticsLabel: 'Loading addresses')
+        else if (error != null && address == null) ...[
+          Text(ProfileFailureMessageMapper.forAddressLoad(error)),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: context.read<AddressesCubit>().loadAddresses,
+              child: const Text('Retry'),
+            ),
+          ),
+        ] else if (address == null)
+			const Text('No shipping address yet. Add one in Profile settings.')
+        else ...[
+          Text(address.recipientName, style: theme.textTheme.bodyMedium),
+          const Gap(AppSpacing.md),
+          _addressLine(Icons.phone_outlined, address.phoneNumber),
+          const Gap(AppSpacing.md),
+          _addressLine(Icons.location_on_outlined, address.formattedAddress),
+        ],
+      ],
+    );
+		},
+	);
+
+  Widget _addressLine(IconData icon, String text) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Icon(
+        icon,
+        size: AppIconSizes.small,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
+      const Gap(AppSpacing.md),
+      Expanded(
+        child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+      ),
+    ],
+  );
+
+	Future<void> _changeAddress(UserAddress? currentAddress) async {
+		final address = await AddressSelectionSheet.show(context, selectedId: currentAddress?.id);
+		if (mounted && address != null) setState(() => _selectedAddress = address);
+	}
+}
