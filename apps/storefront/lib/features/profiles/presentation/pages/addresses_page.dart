@@ -9,7 +9,6 @@ import 'package:storefront/features/profiles/domain/user_address.dart';
 import 'package:storefront/features/profiles/presentation/cubits/addresses/addresses_cubit.dart';
 import 'package:storefront/features/profiles/presentation/profile_failure_message_mapper.dart';
 import 'package:storefront/shared/widgets/app_tile.dart';
-import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 class AddressesPage extends StatelessWidget {
@@ -79,12 +78,6 @@ class _AddressesView extends StatelessWidget {
               ],
               if (addresses.isEmpty) const Gap(AppSpacing.lg),
               FilledButton(
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                  ),
-                ),
                 onPressed: () => _editAddress(context),
                 child: const Text('Add new address'),
               ),

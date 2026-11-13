@@ -69,6 +69,7 @@ class ReceiptPage extends StatelessWidget {
                 FilledButton(
                   onPressed: () => context.goNamed(AppRoute.store.name),
                   style: FilledButton.styleFrom(
+                    shape: const StadiumBorder(),
                     padding: const EdgeInsets.symmetric(
                       vertical: AppSpacing.lg,
                     ),

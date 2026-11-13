@@ -279,10 +279,10 @@ class _PromoCodeField extends StatelessWidget {
       style: theme.textTheme.bodyMedium,
       decoration: InputDecoration(
         hintText: 'Have a promo code? Enter here',
+        filled: false,
         hintStyle: theme.textTheme.bodyMedium?.copyWith(
           color: colors.onSurfaceVariant,
         ),
-        contentPadding: const EdgeInsets.all(AppSpacing.lg),
         border: border,
         enabledBorder: border,
         focusedBorder: border.copyWith(
@@ -297,9 +297,6 @@ class _PromoCodeField extends StatelessWidget {
               foregroundColor: colors.onSurface,
               minimumSize: const Size(72, 48),
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.md),
-              ),
             ),
             child: Text(isApplying ? 'Checking...' : 'Apply'),
           ),
@@ -386,7 +383,6 @@ class _OrderReviewDetails extends StatelessWidget {
         FilledButton(
           onPressed: onPay,
           style: FilledButton.styleFrom(
-            padding: const EdgeInsets.all(AppSpacing.lg),
             textStyle: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w600,
             ),

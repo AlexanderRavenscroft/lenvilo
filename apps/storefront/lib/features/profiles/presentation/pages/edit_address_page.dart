@@ -9,7 +9,6 @@ import 'package:storefront/features/profiles/domain/user_address.dart';
 import 'package:storefront/features/profiles/presentation/cubits/addresses/addresses_cubit.dart';
 import 'package:storefront/features/profiles/presentation/profile_failure_message_mapper.dart';
 import 'package:storefront/shared/widgets/app_snack_bar.dart';
-import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 class EditAddressPage extends StatelessWidget {
@@ -226,12 +225,6 @@ class _EditAddressViewState extends State<EditAddressView> {
                         ),
                         const Gap(AppSpacing.xl),
                         FilledButton(
-                          style: FilledButton.styleFrom(
-                            padding: const EdgeInsets.all(AppSpacing.lg),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(AppRadius.md),
-                            ),
-                          ),
                           onPressed: isSaving ? null : _saveAddress,
                           child: Text(isSaving ? 'Saving...' : 'Save'),
                         ),
@@ -280,10 +273,6 @@ class _EditAddressViewState extends State<EditAddressView> {
     FormFieldValidator<String>? validator,
   }) {
     final colors = Theme.of(context).colorScheme;
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppRadius.md),
-      borderSide: BorderSide(color: colors.outlineVariant),
-    );
     return TextFormField(
       controller: controller,
       enabled: !isSaving,
@@ -295,14 +284,6 @@ class _EditAddressViewState extends State<EditAddressView> {
         hintText: label,
         errorMaxLines: 3,
         prefixIcon: Icon(icon, color: colors.onSurfaceVariant),
-        filled: true,
-        fillColor: colors.surfaceContainer,
-        contentPadding: const EdgeInsets.all(AppSpacing.lg),
-        border: border,
-        enabledBorder: border,
-        focusedBorder: border.copyWith(
-          borderSide: BorderSide(color: colors.primary, width: 2),
-        ),
       ),
       validator:
           validator ??

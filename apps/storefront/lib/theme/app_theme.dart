@@ -44,6 +44,10 @@ abstract final class AppTheme {
 
   static ThemeData _buildTheme(ColorScheme colors) {
     final theme = ThemeData(colorScheme: colors);
+    final inputBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      borderSide: BorderSide(color: colors.outlineVariant),
+    );
 
     return theme.copyWith(
       appBarTheme: AppBarThemeData(
@@ -56,7 +60,28 @@ abstract final class AppTheme {
         centerTitle: true,
         elevation: 0,
         scrolledUnderElevation: 0,
-        actionsPadding: EdgeInsets.only(right: AppSpacing.sm),
+        actionsPadding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
+      ),
+
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+        ),
+      ),
+
+      inputDecorationTheme: InputDecorationThemeData(
+        filled: true,
+        fillColor: colors.surfaceContainer,
+        hintStyle: TextStyle(color: colors.onSurfaceVariant),
+        contentPadding: const EdgeInsets.all(AppSpacing.lg),
+        border: inputBorder,
+        enabledBorder: inputBorder,
+        focusedBorder: inputBorder.copyWith(
+          borderSide: BorderSide(color: colors.primary, width: 2),
+        ),
       ),
 
       outlinedButtonTheme: OutlinedButtonThemeData(

@@ -8,7 +8,6 @@ import 'package:storefront/features/cart/presentation/cubits/cart/cart_cubit.dar
 import 'package:storefront/features/cart/presentation/widgets/cart_item_tile.dart';
 import 'package:storefront/shared/widgets/app_snack_bar.dart';
 import 'package:storefront/theme/app_icons.dart';
-import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 class CartPage extends StatelessWidget {
@@ -55,10 +54,6 @@ class CartPage extends StatelessWidget {
                       disabledForegroundColor: Theme.of(context)
                           .colorScheme
                           .onPrimary,
-                      padding: const EdgeInsets.all(AppSpacing.lg),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.md),
-                      ),
                     ),
                     child: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 180),

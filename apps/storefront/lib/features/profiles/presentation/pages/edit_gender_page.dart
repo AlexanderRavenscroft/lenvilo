@@ -147,7 +147,6 @@ class _EditGenderViewState extends State<EditGenderView> {
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: FilledButton(
                   style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppRadius.full),
                     ),

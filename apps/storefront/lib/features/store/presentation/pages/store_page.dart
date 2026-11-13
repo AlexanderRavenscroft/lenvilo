@@ -80,6 +80,7 @@ class _StoreViewState extends State<_StoreView> {
               textAlignVertical: TextAlignVertical.center,
               decoration: InputDecoration(
                 hintText: 'Search products',
+                filled: false,
                 hintStyle: theme.textTheme.bodyLarge?.copyWith(
                   color: colors.onSurfaceVariant,
                 ),

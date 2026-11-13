@@ -240,9 +240,9 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
           ),
         ),
       ),
-			bottomNavigationBar: BlocBuilder<CartCubit, CartState>(
-				builder: (context, cartState) =>
-					_buildPurchaseBar(context, product, cartState),
+      bottomNavigationBar: BlocBuilder<CartCubit, CartState>(
+        builder: (context, cartState) =>
+            _buildPurchaseBar(context, product, cartState),
       ),
     );
   }
@@ -250,13 +250,15 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   Widget _buildPurchaseBar(
     BuildContext context,
     Product product,
-		CartState cartState,
+    CartState cartState,
   ) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-		final availableQuantity = product.stockQuantity - cartState.quantityOf(product.id);
-		final isBusy = cartState is CartLoading || cartState is CartSaving;
-		final canRetry = cartState is CartFailure && cartState.previousItems == null;
+    final availableQuantity =
+        product.stockQuantity - cartState.quantityOf(product.id);
+    final isBusy = cartState is CartLoading || cartState is CartSaving;
+    final canRetry =
+        cartState is CartFailure && cartState.previousItems == null;
     final selectedQuantity = availableQuantity > 0
         ? _quantity.clamp(1, availableQuantity).toInt()
         : 0;
@@ -302,29 +304,26 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                 ],
               ),
               FilledButton.icon(
-								onPressed: isBusy
-									? null
-									: canRetry
-										? () => context.read<CartCubit>().loadItems()
-										: selectedQuantity > 0
-											? () => _addToCart(product, selectedQuantity)
-											: null,
+                onPressed: isBusy
+                    ? null
+                    : canRetry
+                    ? () => context.read<CartCubit>().loadItems()
+                    : selectedQuantity > 0
+                    ? () => _addToCart(product, selectedQuantity)
+                    : null,
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.md,
                     vertical: AppSpacing.lg,
                   ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                  ),
                 ),
                 icon: const Icon(Icons.shopping_bag_outlined),
-								label: Text(switch (cartState) {
-									CartSaving() => 'Adding...',
-									CartLoading() => 'Loading cart...',
-									CartFailure(previousItems: null) => 'Retry loading cart',
-									_ => 'Add to bag',
-								}),
+                label: Text(switch (cartState) {
+                  CartSaving() => 'Adding...',
+                  CartLoading() => 'Loading cart...',
+                  CartFailure(previousItems: null) => 'Retry loading cart',
+                  _ => 'Add to bag',
+                }),
               ),
             ],
           ),
@@ -333,22 +332,22 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     );
   }
 
-	Future<void> _addToCart(Product product, int quantity) async {
-		final cubit = context.read<CartCubit>();
-		final saved = await cubit.addProduct(product, quantity: quantity);
-		if (!mounted) return;
-		if (!saved) {
-			final cartState = cubit.state;
-			if (cartState is CartFailure) {
-				AppSnackBar.showSnackBar(
-					context,
-					CartFailureMessageMapper.forUpdate(cartState.error),
-					type: SnackBarType.error,
-					replacePrevious: true,
-				);
-			}
-			return;
-		}
+  Future<void> _addToCart(Product product, int quantity) async {
+    final cubit = context.read<CartCubit>();
+    final saved = await cubit.addProduct(product, quantity: quantity);
+    if (!mounted) return;
+    if (!saved) {
+      final cartState = cubit.state;
+      if (cartState is CartFailure) {
+        AppSnackBar.showSnackBar(
+          context,
+          CartFailureMessageMapper.forUpdate(cartState.error),
+          type: SnackBarType.error,
+          replacePrevious: true,
+        );
+      }
+      return;
+    }
     if (context.canPop()) {
       context.pop();
     } else {

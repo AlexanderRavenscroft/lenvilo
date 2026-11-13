@@ -88,12 +88,6 @@ class _AddressSelectionSheetState extends State<AddressSelectionSheet> {
                     ),
                     const Gap(AppSpacing.lg),
                     FilledButton(
-                      style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.all(AppSpacing.lg),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.md),
-                        ),
-                      ),
                       onPressed: selected == null
                           ? null
                           : () => Navigator.of(context).pop(selected),

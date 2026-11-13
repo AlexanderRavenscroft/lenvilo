@@ -9,7 +9,6 @@ import 'package:storefront/features/profiles/domain/user_profile.dart';
 import 'package:storefront/features/profiles/presentation/cubits/edit_profile/edit_profile_cubit.dart';
 import 'package:storefront/features/profiles/presentation/profile_failure_message_mapper.dart';
 import 'package:storefront/shared/widgets/app_snack_bar.dart';
-import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 class EditNamePage extends StatelessWidget {
@@ -135,31 +134,8 @@ class _EditNameViewState extends State<EditNameView> {
                           color: colors.onSurface,
                         ),
                         cursorColor: colors.primary,
-                        decoration: InputDecoration(
+                        decoration: const InputDecoration(
                           hintText: 'Enter your full name',
-                          hintStyle: TextStyle(color: colors.onSurfaceVariant),
-                          filled: true,
-                          fillColor: colors.surfaceContainer,
-                          contentPadding: const EdgeInsets.all(AppSpacing.lg),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(AppRadius.md),
-                            borderSide: BorderSide(
-                              color: colors.outlineVariant,
-                            ),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(AppRadius.md),
-                            borderSide: BorderSide(
-                              color: colors.outlineVariant,
-                            ),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(AppRadius.md),
-                            borderSide: BorderSide(
-                              color: colors.primary,
-                              width: 2,
-                            ),
-                          ),
                         ),
                         validator: (value) =>
                             value == null || value.trim().isEmpty
@@ -170,7 +146,7 @@ class _EditNameViewState extends State<EditNameView> {
                       const Gap(AppSpacing.xl),
                       FilledButton(
                         style: FilledButton.styleFrom(
-                          padding: const EdgeInsets.all(AppSpacing.lg),
+                          shape: const StadiumBorder(),
                         ),
                         onPressed: isSaving ? null : _saveProfile,
                         child: Text(isSaving ? 'Saving...' : 'Save'),
