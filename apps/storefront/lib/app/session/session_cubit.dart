@@ -39,7 +39,7 @@ class SessionCubit extends Cubit<SessionState> {
     _watchAuth();
   }
 
-  void profileUpdated(UserProfile profile) {
+  void applyProfileUpdate(UserProfile profile) {
     final user = _user;
     if (user == null || profile.id != user.id) {
       return;
@@ -49,12 +49,6 @@ class SessionCubit extends Cubit<SessionState> {
   }
 
   Future<void> signOut() => _authRepository.signOut();
-
-  @override
-  Future<void> close() async {
-    await _authSubscription?.cancel();
-    await super.close();
-  }
 
   void _watchAuth() {
     try {
@@ -84,7 +78,7 @@ class SessionCubit extends Cubit<SessionState> {
     if (_user != null) return;
 
     emit(
-      SessionFailure(
+      SessionAuthFailure(
         code: error is AuthException ? error.code : AuthExceptionCode.unknown,
       ),
     );
@@ -97,7 +91,12 @@ class SessionCubit extends Cubit<SessionState> {
       final profile = await _profileRepository.getProfile(user.id);
 
       if (profile == null) {
-        emit(SessionNeedsProfile(user: user));
+        emit(
+          SessionProfileFailure(
+            user: user,
+            code: ProfileExceptionCode.notFound,
+          ),
+        );
       } else {
         emit(SessionAuthenticated(user: user, profile: profile));
       }
@@ -113,5 +112,11 @@ class SessionCubit extends Cubit<SessionState> {
         SessionProfileFailure(user: user, code: ProfileExceptionCode.unknown),
       );
     }
+  }
+
+  @override
+  Future<void> close() async {
+    await _authSubscription?.cancel();
+    await super.close();
   }
 }

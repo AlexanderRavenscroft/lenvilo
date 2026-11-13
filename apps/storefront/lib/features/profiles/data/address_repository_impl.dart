@@ -104,7 +104,11 @@ class AddressRepositoryImpl implements AddressRepository {
       return const ProfileException(ProfileExceptionCode.network);
     }
     if (error is supabase.PostgrestException) {
-      log.e('Address database request failed (${error.code})');
+      log.e(
+        'Address database request failed (${error.code})',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return ProfileException(switch (error.code) {
         '401' ||
         'PGRST301' ||
@@ -115,7 +119,11 @@ class AddressRepositoryImpl implements AddressRepository {
         _ => ProfileExceptionCode.unknown,
       });
     }
-    log.e('Unexpected address repository failure', stackTrace: stackTrace);
+    log.e(
+      'Unexpected address repository failure',
+      error: error,
+      stackTrace: stackTrace,
+    );
     return const ProfileException(ProfileExceptionCode.unknown);
   }
 }

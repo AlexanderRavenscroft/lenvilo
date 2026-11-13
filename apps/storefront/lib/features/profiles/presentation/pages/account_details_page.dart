@@ -15,9 +15,7 @@ class AccountDetailsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Account details'),
-      ),
+      appBar: AppBar(title: Text('Account details')),
       body: SafeArea(
         child: BlocBuilder<SessionCubit, SessionState>(
           builder: (context, state) {
@@ -55,6 +53,6 @@ class AccountDetailsPage extends StatelessWidget {
     final updatedProfile = await context.pushNamed<UserProfile>(route.name);
     if (!context.mounted || updatedProfile == null) return;
 
-    sessionCubit.profileUpdated(updatedProfile);
+    sessionCubit.applyProfileUpdate(updatedProfile);
   }
 }

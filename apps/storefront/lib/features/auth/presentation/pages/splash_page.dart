@@ -13,7 +13,7 @@ class SplashPage extends StatelessWidget {
       builder: (context, state) {
         return Scaffold(
           body: Center(
-            child: state is SessionFailure
+            child: state is SessionAuthFailure
                 ? Padding(
                     padding: const EdgeInsets.all(AppSpacing.lg),
                     child: Column(

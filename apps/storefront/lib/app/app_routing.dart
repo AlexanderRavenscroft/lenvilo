@@ -49,36 +49,8 @@ GoRouter createAppRouter(SessionCubit sessionCubit) {
     navigatorKey: rootNavigatorKey,
     initialLocation: '/splash',
     observers: [BotToastNavigatorObserver()],
-    redirect: (context, state) {
-      final sessionState = sessionCubit.state;
-      final location = state.matchedLocation;
-
-      final homeLocation = state.namedLocation(AppRoute.home.name);
-      final splashLocation = state.namedLocation(AppRoute.splash.name);
-      final loginLocation = state.namedLocation(AppRoute.login.name);
-      final profileLocation = state.namedLocation(AppRoute.profile.name);
-      final isOnSplash = location == splashLocation;
-      final isOnLogin = location == loginLocation;
-
-      if (sessionState is SessionChecking || sessionState is SessionFailure) {
-        return isOnSplash ? null : splashLocation;
-      }
-
-      if (sessionState is SessionUnauthenticated) {
-        return isOnLogin ? null : loginLocation;
-      }
-
-      if (sessionState is SessionNeedsProfile ||
-          sessionState is SessionProfileFailure) {
-        return location == profileLocation ? null : profileLocation;
-      }
-
-      if (sessionState is SessionAuthenticated && (isOnSplash || isOnLogin)) {
-        return homeLocation;
-      }
-
-      return null;
-    },
+    redirect: (context, state) =>
+        _redirectForSession(state, sessionCubit.state),
     routes: [
       GoRoute(
         path: '/splash',
@@ -155,6 +127,25 @@ GoRouter createAppRouter(SessionCubit sessionCubit) {
                     parentNavigatorKey: rootNavigatorKey,
                     builder: (context, state) => const EditSettingsPage(),
                   ),
+                  GoRoute(
+                    path: 'addresses',
+                    name: AppRoute.addresses.name,
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (context, state) => const AddressesPage(),
+                    routes: [
+                      GoRoute(
+                        path: 'edit-address',
+                        name: AppRoute.editAddress.name,
+                        parentNavigatorKey: rootNavigatorKey,
+                        builder: (context, state) => EditAddressPage(
+                          address: switch (state.extra) {
+                            UserAddress address => address,
+                            _ => null,
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ],
@@ -179,28 +170,12 @@ GoRouter createAppRouter(SessionCubit sessionCubit) {
         },
       ),
       GoRoute(
-        path: '/addresses',
-        name: AppRoute.addresses.name,
-        builder: (context, state) => const AddressesPage(),
-        routes: [
-          GoRoute(
-            path: '/edit-address',
-            name: AppRoute.editAddress.name,
-            builder: (context, state) => EditAddressPage(
-              address: state.extra is UserAddress
-                  ? state.extra as UserAddress
-                  : null,
-            ),
-          ),
-        ],
-      ),
-      GoRoute(
         path: '/cart',
         name: AppRoute.cart.name,
         builder: (context, state) => const CartPage(),
         routes: [
           GoRoute(
-            path: '/checkout',
+            path: 'checkout',
             name: AppRoute.checkout.name,
             builder: (context, state) => const CheckoutPage(),
           ),
@@ -217,4 +192,22 @@ GoRouter createAppRouter(SessionCubit sessionCubit) {
       ),
     ],
   );
+}
+
+String? _redirectForSession(GoRouterState state, SessionState sessionState) {
+  final location = state.matchedLocation;
+  final isOnSplash = location == state.namedLocation(AppRoute.splash.name);
+  final isOnLogin = location == state.namedLocation(AppRoute.login.name);
+
+  final destination = switch (sessionState) {
+    SessionChecking() || SessionAuthFailure() => AppRoute.splash,
+    SessionUnauthenticated() => AppRoute.login,
+    SessionProfileFailure() => AppRoute.profile,
+    SessionAuthenticated() => isOnSplash || isOnLogin ? AppRoute.home : null,
+  };
+
+  if (destination == null) return null;
+
+  final destinationLocation = state.namedLocation(destination.name);
+  return location == destinationLocation ? null : destinationLocation;
 }

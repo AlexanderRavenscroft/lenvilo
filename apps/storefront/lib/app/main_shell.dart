@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:storefront/theme/app_icons.dart';
+import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 class MainShell extends StatelessWidget {
@@ -27,24 +28,33 @@ class MainShell extends StatelessWidget {
           padding: EdgeInsets.zero,
           child: Row(
             children: [
-              _destination(0, 'Home', Icons.home_outlined, Icons.home_rounded),
-              _destination(
-                1,
-                'Store',
-                Icons.storefront_outlined,
-                Icons.storefront_rounded,
+              _buildDestination(
+                context,
+                index: 0,
+                label: 'Home',
+                icon: Icons.home_outlined,
+                selectedIcon: Icons.home_rounded,
               ),
-              _destination(
-                2,
-                'Wishlist',
-                Icons.favorite_border_rounded,
-                Icons.favorite_rounded,
+              _buildDestination(
+                context,
+                index: 1,
+                label: 'Store',
+                icon: Icons.storefront_outlined,
+                selectedIcon: Icons.storefront_rounded,
               ),
-              _destination(
-                3,
-                'Profile',
-                Icons.person_outline_rounded,
-                Icons.person_rounded,
+              _buildDestination(
+                context,
+                index: 2,
+                label: 'Wishlist',
+                icon: Icons.favorite_border_rounded,
+                selectedIcon: Icons.favorite_rounded,
+              ),
+              _buildDestination(
+                context,
+                index: 3,
+                label: 'Profile',
+                icon: Icons.person_outline_rounded,
+                selectedIcon: Icons.person_rounded,
               ),
             ],
           ),
@@ -53,42 +63,14 @@ class MainShell extends StatelessWidget {
     );
   }
 
-  Widget _destination(
-    int index,
-    String label,
-    IconData icon,
-    IconData selectedIcon,
-  ) {
-    return _BottomNavigationDestination(
-      icon: icon,
-      selectedIcon: selectedIcon,
-      label: label,
-      isSelected: navigationShell.currentIndex == index,
-      onTap: () => navigationShell.goBranch(
-        index,
-        initialLocation: index == navigationShell.currentIndex,
-      ),
-    );
-  }
-}
-
-class _BottomNavigationDestination extends StatelessWidget {
-  final IconData icon;
-  final IconData selectedIcon;
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _BottomNavigationDestination({
-    required this.icon,
-    required this.selectedIcon,
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildDestination(
+    BuildContext context, {
+    required int index,
+    required String label,
+    required IconData icon,
+    required IconData selectedIcon,
+  }) {
+    final isSelected = navigationShell.currentIndex == index;
     final theme = Theme.of(context);
     final iconColor = isSelected
         ? theme.colorScheme.primary
@@ -104,8 +86,9 @@ class _BottomNavigationDestination extends StatelessWidget {
           vertical: AppSpacing.sm,
         ),
         child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppSpacing.md),
+          onTap: () =>
+              navigationShell.goBranch(index, initialLocation: isSelected),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

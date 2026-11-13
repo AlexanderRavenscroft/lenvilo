@@ -23,7 +23,11 @@ class AddressesCubit extends Cubit<AddressesState> {
     } on ProfileException catch (exception) {
       _emitFailure(exception.code);
     } catch (error, stackTrace) {
-      log.e('Unexpected address load failure', stackTrace: stackTrace);
+      log.e(
+        'Unexpected address load failure',
+        error: error,
+        stackTrace: stackTrace,
+      );
       _emitFailure(ProfileExceptionCode.unknown);
     }
   }
@@ -56,7 +60,11 @@ class AddressesCubit extends Cubit<AddressesState> {
     } on ProfileException catch (exception) {
       _emitFailure(exception.code);
     } catch (error, stackTrace) {
-      log.e('Unexpected address save failure', stackTrace: stackTrace);
+      log.e(
+        'Unexpected address save failure',
+        error: error,
+        stackTrace: stackTrace,
+      );
       _emitFailure(ProfileExceptionCode.unknown);
     }
   }

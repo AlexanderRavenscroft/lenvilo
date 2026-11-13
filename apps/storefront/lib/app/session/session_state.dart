@@ -13,12 +13,6 @@ final class SessionUnauthenticated extends SessionState {
   const SessionUnauthenticated();
 }
 
-final class SessionNeedsProfile extends SessionState {
-  final AuthUser user;
-
-  const SessionNeedsProfile({required this.user});
-}
-
 final class SessionAuthenticated extends SessionState {
   final AuthUser user;
   final UserProfile profile;
@@ -33,8 +27,8 @@ final class SessionProfileFailure extends SessionState {
   const SessionProfileFailure({required this.user, required this.code});
 }
 
-final class SessionFailure extends SessionState {
+final class SessionAuthFailure extends SessionState {
   final AuthExceptionCode code;
 
-  const SessionFailure({this.code = AuthExceptionCode.unknown});
+  const SessionAuthFailure({this.code = AuthExceptionCode.unknown});
 }

@@ -166,10 +166,8 @@ class ProfilePage extends StatelessWidget {
       );
     }
 
-    if (state is SessionNeedsProfile || state is SessionProfileFailure) {
-      final message = state is SessionProfileFailure
-          ? ProfileFailureMessageMapper.forLoad(state.code)
-          : 'Your profile has not been created yet.';
+    if (state is SessionProfileFailure) {
+      final message = ProfileFailureMessageMapper.forLoad(state.code);
 
       return Column(
         children: [

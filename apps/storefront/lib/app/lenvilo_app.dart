@@ -36,7 +36,6 @@ class _LenviloAppState extends State<LenviloApp> {
   late final ProfileRepository _profileRepository;
   late final SessionCubit _sessionCubit;
   late final GoRouter _router;
-  late final SettingsCubit _settingsCubit;
 
   @override
   void initState() {
@@ -48,16 +47,12 @@ class _LenviloAppState extends State<LenviloApp> {
       profileRepository: _profileRepository,
     );
     _router = createAppRouter(_sessionCubit);
-    _settingsCubit = SettingsCubit(
-      settingsRepository: widget.settingsRepository,
-    );
   }
 
   @override
   void dispose() {
     _router.dispose();
     _sessionCubit.close();
-    _settingsCubit.close();
     super.dispose();
   }
 
@@ -81,7 +76,11 @@ class _LenviloAppState extends State<LenviloApp> {
       child: MultiBlocProvider(
         providers: [
           BlocProvider<SessionCubit>.value(value: _sessionCubit),
-          BlocProvider<SettingsCubit>.value(value: _settingsCubit),
+          BlocProvider<SettingsCubit>(
+            create: (context) => SettingsCubit(
+              settingsRepository: context.read<SettingsRepository>(),
+            ),
+          ),
           BlocProvider<CartCubit>(
             create: (context) => CartCubit(
               cartRepository: context.read<CartRepository>(),

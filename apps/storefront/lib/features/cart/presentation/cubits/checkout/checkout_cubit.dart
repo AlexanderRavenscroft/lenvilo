@@ -151,6 +151,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     } catch (error, stackTrace) {
       log.e(
         'Unexpected checkout failure (${error.runtimeType})',
+        error: error,
         stackTrace: stackTrace,
       );
       if (!isClosed) {

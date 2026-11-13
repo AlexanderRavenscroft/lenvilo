@@ -137,7 +137,11 @@ class CartCubit extends Cubit<CartState> {
       );
       return true;
     } catch (error, stackTrace) {
-      log.e('Could not clear purchased cart items', stackTrace: stackTrace);
+      log.e(
+        'Could not clear purchased cart items',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return false;
     }
   }
