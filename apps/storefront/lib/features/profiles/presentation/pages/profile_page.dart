@@ -66,17 +66,19 @@ class ProfilePage extends StatelessWidget {
                           _buildProfileHeader(context, state),
                     ),
                     const Gap(AppSpacing.xxxl),
-                    const AppTile(
-                      title: 'Your points',
-                      subtitle: '3544 points',
-                      icon: Icons.stars_rounded,
+                    AppTile(
+                      title: 'Your favorites',
+                      subtitle: 'Saved finds',
+                      icon: Icons.favorite_rounded,
                       emphasized: true,
+                      onPressed: () => context.goNamed(AppRoute.wishlist.name),
                     ),
                     const Gap(_tileSpacing),
-                    const AppTile(
-                      title: 'Your coupons and rewards',
-                      icon: Icons.local_activity_rounded,
+                    AppTile(
+                      title: 'Your cart',
+                      icon: Icons.shopping_bag_rounded,
                       emphasized: true,
+                      onPressed: () => context.pushNamed(AppRoute.cart.name),
                     ),
                     const Gap(AppSpacing.xl),
 
@@ -103,22 +105,22 @@ class ProfilePage extends StatelessWidget {
 
                     Text('Shortcuts', style: sectionTitleStyle),
                     const Gap(_headerSpacing),
-                    const AppTile(title: 'Find a store'),
+                    AppTile(
+                      title: 'Browse products',
+                      onPressed: () => context.goNamed(AppRoute.store.name),
+                    ),
                     const Gap(_tileSpacing),
-                    const AppTile(title: 'Redeem a code'),
+                    AppTile(
+                      title: 'Store home',
+                      onPressed: () => context.goNamed(AppRoute.home.name),
+                    ),
                     const Gap(_tileSpacing),
-                    const AppTile(title: 'Invite friends'),
-                    const Gap(AppSpacing.xxl),
-
-                    Text('Your payments', style: sectionTitleStyle),
-                    const Gap(_headerSpacing),
-                    const AppTile(title: 'Payment methods'),
-                    const Gap(_tileSpacing),
-                    const AppTile(title: 'Redeem a code'),
-                    const Gap(_tileSpacing),
-                    const AppTile(title: 'Invite friends'),
+                    AppTile(
+                      title: 'Review checkout',
+                      onPressed: () =>
+                          context.pushNamed(AppRoute.checkout.name),
+                    ),
                     const Gap(AppSpacing.lg),
-
                     Align(
                       alignment: Alignment.center,
                       child: TextButton(
