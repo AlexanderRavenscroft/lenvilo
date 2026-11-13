@@ -18,6 +18,7 @@ class StripePaymentRepository implements PaymentRepository {
   @override
   Future<PaymentResult?> pay({
     required int amountMinor,
+    String? couponCode,
     void Function()? onPaymentSheetReady,
   }) async {
     final key = dotenv.env['STRIPE_PUBLISHABLE_KEY'] ?? '';
@@ -25,7 +26,10 @@ class StripePaymentRepository implements PaymentRepository {
     final theme = _theme();
     try {
       final response = await _supabase.functions
-          .invoke('create-payment', body: {'amountMinor': amountMinor})
+          .invoke(
+            'create-payment',
+            body: {'amountMinor': amountMinor, 'couponCode': ?couponCode},
+          )
           .timeout(const Duration(seconds: 30));
       final data = response.data as Map<String, dynamic>;
       final result = PaymentResult(
@@ -57,8 +61,15 @@ class StripePaymentRepository implements PaymentRepository {
     } on StripeException catch (error) {
       if (error.error.code == FailureCode.Canceled) return null;
       throw const PaymentException(PaymentExceptionCode.paymentFailed);
-    } on FunctionException {
-      throw const PaymentException(PaymentExceptionCode.startFailed);
+    } on FunctionException catch (error) {
+      final details = error.details;
+      final code = details is Map ? details['code'] : null;
+      throw PaymentException(switch (code) {
+        'invalidCoupon' => PaymentExceptionCode.invalidCoupon,
+        'cartTotalChanged' => PaymentExceptionCode.cartTotalChanged,
+        'amountOutOfRange' => PaymentExceptionCode.amountOutOfRange,
+        _ => PaymentExceptionCode.startFailed,
+      });
     } on TimeoutException {
       throw const PaymentException(PaymentExceptionCode.timeout);
     }

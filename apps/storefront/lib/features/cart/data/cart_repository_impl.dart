@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:storefront/features/cart/domain/cart_exception.dart';
 import 'package:storefront/features/cart/domain/cart_item.dart';
 import 'package:storefront/features/cart/domain/cart_repository.dart';
+import 'package:storefront/features/cart/domain/coupon.dart';
 import 'package:storefront/features/store/data/product_mapper.dart';
 import 'package:storefront/utils/app_logger.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -13,6 +14,28 @@ class CartRepositoryImpl implements CartRepository {
       'quantity, product:products!inner(*, brand:brands(*), category:categories(*))';
 
   final _supabaseClient = Supabase.instance.client;
+
+  @override
+  Future<Coupon?> getCoupon(String code) async {
+    final normalized = code.trim().toLowerCase();
+    if (!RegExp(r'^[a-z0-9_-]{1,64}$').hasMatch(normalized)) return null;
+    try {
+      final row = await _supabaseClient
+          .from('coupons')
+          .select('code, product_id, discount_percentage')
+          .eq('code', normalized)
+          .maybeSingle()
+          .timeout(const Duration(seconds: 15));
+      if (row == null) return null;
+      return Coupon(
+        code: row['code'] as String,
+        productId: row['product_id'] as int,
+        discountPercentage: row['discount_percentage'] as int,
+      );
+    } catch (error, stackTrace) {
+      Error.throwWithStackTrace(_mapException(error, stackTrace), stackTrace);
+    }
+  }
 
   @override
   Future<List<CartItem>> getItems(String userId) async {

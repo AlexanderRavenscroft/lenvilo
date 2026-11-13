@@ -111,6 +111,20 @@ class ReceiptPage extends StatelessWidget {
                 '${item.quantity} × ${item.product.name}',
                 _money(item.totalPriceMinor),
               ),
+            if (receipt.couponCode case final code?)
+              _detailRow(
+                context,
+                'Coupon (${code.toUpperCase()})',
+                '-${_money(receipt.discountMinor)}',
+              ),
+            _detailRow(
+              context,
+              'Shipping',
+              receipt.shippingMinor == 0
+                  ? 'Free'
+                  : _money(receipt.shippingMinor),
+            ),
+            _detailRow(context, 'Tax', _money(receipt.taxMinor)),
             const Gap(AppSpacing.sm),
             Divider(height: 1, color: colors.outlineVariant),
             const Gap(AppSpacing.sm),

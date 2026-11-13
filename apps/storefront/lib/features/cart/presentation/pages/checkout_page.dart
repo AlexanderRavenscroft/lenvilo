@@ -5,6 +5,8 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:storefront/app/app_routing.dart';
 import 'package:storefront/features/cart/data/stripe_payment_repository.dart';
+import 'package:storefront/features/cart/domain/cart_repository.dart';
+import 'package:storefront/features/cart/domain/checkout_receipt.dart';
 import 'package:storefront/features/cart/domain/payment_repository.dart';
 import 'package:storefront/features/cart/presentation/cubits/cart/cart_cubit.dart';
 import 'package:storefront/features/cart/presentation/cubits/checkout/checkout_cubit.dart';
@@ -23,8 +25,10 @@ class CheckoutPage extends StatelessWidget {
   Widget build(BuildContext context) => RepositoryProvider<PaymentRepository>(
     create: (_) => StripePaymentRepository(theme: () => Theme.of(context)),
     child: BlocProvider(
-      create: (context) =>
-          CheckoutCubit(paymentRepository: context.read<PaymentRepository>()),
+      create: (context) => CheckoutCubit(
+        paymentRepository: context.read<PaymentRepository>(),
+        cartRepository: context.read<CartRepository>(),
+      ),
       child: const _CheckoutView(),
     ),
   );
@@ -38,10 +42,12 @@ class _CheckoutView extends StatefulWidget {
 }
 
 class _CheckoutViewState extends State<_CheckoutView> {
+  final _couponController = TextEditingController();
   bool _isShowingLoading = false;
 
   @override
   void dispose() {
+    _couponController.dispose();
     _dismissLoading();
     super.dispose();
   }
@@ -106,11 +112,41 @@ class _CheckoutViewState extends State<_CheckoutView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _PromoCodeField(enabled: !checkout.isBusy),
+            _PromoCodeField(
+              enabled: !checkout.isBusy,
+              controller: _couponController,
+              isApplying: checkout is CheckoutApplyingCoupon,
+              onApply: () {
+                FocusScope.of(context).unfocus();
+                context.read<CheckoutCubit>().applyCoupon(
+                  _couponController.text,
+                  cart.items,
+                );
+              },
+            ),
+            if (checkout.coupon case final coupon?)
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${coupon.code.toUpperCase()}: ${coupon.discountPercentage}% off matching product',
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: checkout.isBusy
+                        ? null
+                        : () {
+                            _couponController.clear();
+                            context.read<CheckoutCubit>().removeCoupon();
+                          },
+                    child: const Text('Remove'),
+                  ),
+                ],
+              ),
             const Gap(AppSpacing.xl),
             _OrderReviewDetails(
-              totalPrice:
-                  '\$${(cart.totalPriceMinor / 100).toStringAsFixed(2)}',
+              discountMinor: checkout.coupon?.discountMinor(cart.items) ?? 0,
+              totalMinor: cart.totalPriceMinor,
               onPay:
                   !checkout.isBusy &&
                       (cart is CartLoaded || cart is CartFailure)
@@ -211,8 +247,16 @@ class _CheckoutViewState extends State<_CheckoutView> {
 
 class _PromoCodeField extends StatelessWidget {
   final bool enabled;
+  final TextEditingController controller;
+  final VoidCallback onApply;
+  final bool isApplying;
 
-  const _PromoCodeField({required this.enabled});
+  const _PromoCodeField({
+    required this.enabled,
+    required this.controller,
+    required this.onApply,
+    required this.isApplying,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -223,6 +267,10 @@ class _PromoCodeField extends StatelessWidget {
       borderSide: BorderSide(color: colors.outlineVariant),
     );
     return TextField(
+      controller: controller,
+      onSubmitted: (_) {
+        if (enabled) onApply();
+      },
       enabled: enabled,
       textCapitalization: TextCapitalization.characters,
       textInputAction: TextInputAction.done,
@@ -243,13 +291,7 @@ class _PromoCodeField extends StatelessWidget {
         suffixIcon: Padding(
           padding: const EdgeInsets.all(AppSpacing.sm),
           child: FilledButton.tonal(
-            onPressed: enabled
-                ? () => AppSnackBar.showSnackBar(
-                    context,
-                    'Promo codes are not available yet.',
-                    replacePrevious: true,
-                  )
-                : null,
+            onPressed: enabled ? onApply : null,
             style: FilledButton.styleFrom(
               backgroundColor: colors.surfaceContainer,
               foregroundColor: colors.onSurface,
@@ -259,7 +301,7 @@ class _PromoCodeField extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppRadius.md),
               ),
             ),
-            child: const Text('Apply'),
+            child: Text(isApplying ? 'Checking...' : 'Apply'),
           ),
         ),
       ),
@@ -268,12 +310,14 @@ class _PromoCodeField extends StatelessWidget {
 }
 
 class _OrderReviewDetails extends StatelessWidget {
-  final String totalPrice;
+  final int totalMinor;
+  final int discountMinor;
   final VoidCallback? onPay;
   final ValueChanged<UserAddress?> onAddressChanged;
 
   const _OrderReviewDetails({
-    required this.totalPrice,
+    required this.totalMinor,
+    required this.discountMinor,
     required this.onPay,
     required this.onAddressChanged,
   });
@@ -282,85 +326,86 @@ class _OrderReviewDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    return Material(
-      color: colors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        side: BorderSide(color: colors.outlineVariant),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _OrderSummaryRow(label: 'Subtotal', value: totalPrice),
-            const Gap(AppSpacing.sm),
-            const _OrderSummaryRow(label: 'Shipping fee', value: '\$0.00'),
-            const Gap(AppSpacing.sm),
-            const _OrderSummaryRow(label: 'Tax fee', value: '\$0.00'),
-            const Gap(AppSpacing.lg),
-            _OrderSummaryRow(
-              label: 'Order total',
-              value: totalPrice,
-              emphasized: true,
-            ),
-            const Gap(AppSpacing.xl),
-            Divider(height: 1, color: colors.outlineVariant),
-            const Gap(AppSpacing.lg),
-            Row(
+    final totals = CheckoutTotals(
+      subtotalMinor: totalMinor,
+      discountMinor: discountMinor,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Material(
+          color: colors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            side: BorderSide(color: colors.outlineVariant),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: Text(
-                    'Payment method',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                _OrderSummaryRow(
+                  label: 'Subtotal',
+                  value: '\$${(totalMinor / 100).toStringAsFixed(2)}',
+                ),
+                if (discountMinor > 0) ...[
+                  const Gap(AppSpacing.sm),
+                  _OrderSummaryRow(
+                    label: 'Coupon discount',
+                    value: '-\$${(discountMinor / 100).toStringAsFixed(2)}',
                   ),
+                ],
+                const Gap(AppSpacing.sm),
+                _OrderSummaryRow(
+                  label: 'Shipping',
+                  value: totals.shippingMinor == 0
+                      ? 'Free'
+                      : '\$${(totals.shippingMinor / 100).toStringAsFixed(2)}',
                 ),
                 const Gap(AppSpacing.sm),
-                TextButton(
-                  onPressed: onPay,
-                  child: const Text(
-                    'Pay',
-                    semanticsLabel: 'Choose a payment method and pay',
-                  ),
+                _OrderSummaryRow(
+                  label: 'Tax (${CheckoutTotals.taxPercentage}%)',
+                  value: '\$${(totals.taxMinor / 100).toStringAsFixed(2)}',
                 ),
+                const Gap(AppSpacing.lg),
+                _OrderSummaryRow(
+                  label: 'Order total',
+                  value: '\$${(totals.totalMinor / 100).toStringAsFixed(2)}',
+                  emphasized: true,
+                ),
+                const Gap(AppSpacing.xl),
+                Divider(height: 1, color: colors.outlineVariant),
+                const Gap(AppSpacing.lg),
+                ShippingAddressSection(onChanged: onAddressChanged),
               ],
             ),
-            const Gap(AppSpacing.sm),
-            Row(
-              children: [
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: colors.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Icon(
-                      Icons.credit_card_rounded,
-                      size: AppIconSizes.medium,
-                      color: colors.primary,
-                    ),
-                  ),
-                ),
-                const Gap(AppSpacing.md),
-                Expanded(
-                  child: Text(
-                    'Select a payment method',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const Gap(AppSpacing.xl),
-            ShippingAddressSection(onChanged: onAddressChanged),
-          ],
+          ),
         ),
-      ),
+        const Gap(AppSpacing.xl),
+        FilledButton(
+          onPressed: onPay,
+          style: FilledButton.styleFrom(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            textStyle: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.credit_card_rounded, size: AppIconSizes.small),
+              const Gap(AppSpacing.sm),
+              const Text('Pay with card'),
+              const Gap(AppSpacing.sm),
+              Text('\$${(totals.totalMinor / 100).toStringAsFixed(2)}'),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

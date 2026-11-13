@@ -1,6 +1,9 @@
 import 'package:storefront/features/cart/domain/cart_exception.dart';
 
 abstract final class CartFailureMessageMapper {
+  static String forCoupon(CartExceptionCode code) =>
+      _message(code, 'Could not check the coupon. Please try again.');
+
   static String forLoad(CartExceptionCode code) =>
       _message(code, 'Could not load your cart. Please try again.');
 

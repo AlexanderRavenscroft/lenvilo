@@ -3,6 +3,8 @@ enum PaymentExceptionCode {
   paymentFailed,
   startFailed,
   timeout,
+  invalidCoupon,
+  amountOutOfRange,
 }
 
 final class PaymentException implements Exception {
