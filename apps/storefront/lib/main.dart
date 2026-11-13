@@ -29,6 +29,10 @@ void main() async {
     );
   }
 
+  if (!dotenv.isEveryDefined(['STRIPE_PUBLISHABLE_KEY'])) {
+    throw StateError('Missing or empty Stripe environment configuration.');
+  }
+
   await Supabase.initialize(
     url: dotenv.get('SUPABASE_URL'),
     publishableKey: dotenv.get('SUPABASE_PUBLISHABLE_KEY'),

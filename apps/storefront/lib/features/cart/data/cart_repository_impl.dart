@@ -66,6 +66,20 @@ class CartRepositoryImpl implements CartRepository {
     }
   }
 
+  @override
+  Future<void> removeProducts(String userId, List<int> productIds) async {
+    if (productIds.isEmpty) return;
+    try {
+      await _supabaseClient
+          .from('cart_items')
+          .delete()
+          .eq('user_id', userId)
+          .inFilter('product_id', productIds);
+    } catch (error, stackTrace) {
+      Error.throwWithStackTrace(_mapException(error, stackTrace), stackTrace);
+    }
+  }
+
   CartItem _mapItem(Map<String, dynamic> row) => CartItem(
     product: ProductMapper.fromJson(row['product'] as Map<String, dynamic>),
     quantity: row['quantity'] as int,

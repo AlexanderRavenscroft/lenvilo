@@ -119,6 +119,29 @@ class CartCubit extends Cubit<CartState> {
     }
   }
 
+  Future<bool> removePurchasedItems(List<CartItem> purchasedItems) async {
+    final userId = _userId;
+    if (isClosed || userId == null) return false;
+    final productIds = purchasedItems.map((item) => item.product.id).toList();
+    try {
+      await _cartRepository
+          .removeProducts(userId, productIds)
+          .timeout(const Duration(seconds: 15));
+      if (isClosed || _userId != userId) return false;
+      emit(
+        CartLoaded(
+          state.items
+              .where((item) => !productIds.contains(item.product.id))
+              .toList(),
+        ),
+      );
+      return true;
+    } catch (error, stackTrace) {
+      log.e('Could not clear purchased cart items', stackTrace: stackTrace);
+      return false;
+    }
+  }
+
   List<CartItem>? get _editableItems => switch (state) {
     CartLoaded(:final items) => items,
     CartFailure(:final previousItems) => previousItems,

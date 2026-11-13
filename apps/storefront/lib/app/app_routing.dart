@@ -5,8 +5,10 @@ import 'package:storefront/app/main_shell.dart';
 import 'package:storefront/app/session/session_cubit.dart';
 import 'package:storefront/features/auth/presentation/pages/login_page.dart';
 import 'package:storefront/features/auth/presentation/pages/splash_page.dart';
+import 'package:storefront/features/cart/domain/checkout_receipt.dart';
 import 'package:storefront/features/cart/presentation/pages/cart_page.dart';
 import 'package:storefront/features/cart/presentation/pages/checkout_page.dart';
+import 'package:storefront/features/cart/presentation/pages/receipt_page.dart';
 import 'package:storefront/features/profiles/domain/user_address.dart';
 import 'package:storefront/features/profiles/presentation/pages/account_details_page.dart';
 import 'package:storefront/features/profiles/presentation/pages/addresses_page.dart';
@@ -29,6 +31,7 @@ enum AppRoute {
   productDetails,
   cart,
   checkout,
+  receipt,
   wishlist,
   profile,
   accountDetails,
@@ -202,6 +205,15 @@ GoRouter createAppRouter(SessionCubit sessionCubit) {
             builder: (context, state) => const CheckoutPage(),
           ),
         ],
+      ),
+      GoRoute(
+        path: '/receipt',
+        name: AppRoute.receipt.name,
+        redirect: (context, state) => state.extra is CheckoutReceipt
+            ? null
+            : state.namedLocation(AppRoute.store.name),
+        builder: (context, state) =>
+            ReceiptPage(receipt: state.extra as CheckoutReceipt),
       ),
     ],
   );
