@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:storefront/app/app_routing.dart';
 import 'package:storefront/features/cart/presentation/widgets/cart_button.dart';
@@ -10,6 +9,7 @@ import 'package:storefront/features/store/presentation/cubits/home_banners/home_
 import 'package:storefront/features/store/presentation/cubits/product_list/product_list_cubit.dart';
 import 'package:storefront/features/store/presentation/store_failure_message_mapper.dart';
 import 'package:storefront/features/store/presentation/widgets/product_grid.dart';
+import 'package:storefront/shared/widgets/app_message_view.dart';
 import 'package:storefront/shared/widgets/slideshow.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
@@ -125,24 +125,11 @@ class _HomeView extends StatelessWidget {
   }) {
     return SliverFillRemaining(
       hasScrollBody: false,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(message, textAlign: TextAlign.center),
-              if (canRetry) ...[
-                const Gap(AppSpacing.md),
-                TextButton(
-                  onPressed: () =>
-                      context.read<ProductListCubit>().loadLatestProducts(),
-                  child: const Text('Retry'),
-                ),
-              ],
-            ],
-          ),
-        ),
+      child: AppMessageView(
+        message: message,
+        onRetry: canRetry
+            ? () => context.read<ProductListCubit>().loadLatestProducts()
+            : null,
       ),
     );
   }
@@ -162,23 +149,9 @@ class _HomeBanners extends StatelessWidget {
           );
         }
         if (state is HomeBannersFailure) {
-          return Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  StoreFailureMessageMapper.forBanners(state.code),
-                  textAlign: TextAlign.center,
-                ),
-                const Gap(AppSpacing.md),
-                TextButton(
-                  onPressed: () =>
-                      context.read<HomeBannersCubit>().loadBanners(),
-                  child: const Text('Retry'),
-                ),
-              ],
-            ),
+          return AppMessageView(
+            message: StoreFailureMessageMapper.forBanners(state.code),
+            onRetry: () => context.read<HomeBannersCubit>().loadBanners(),
           );
         }
 

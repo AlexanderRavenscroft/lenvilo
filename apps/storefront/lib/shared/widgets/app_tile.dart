@@ -33,6 +33,7 @@ class AppTile extends StatelessWidget {
     final tileIcon = icon;
     final tileSubtitle = subtitle;
     final tileTrailingLabel = trailingLabel;
+    final showChevron = onPressed != null && child == null;
 
     return Material(
       color: colors.surfaceContainer,
@@ -95,7 +96,8 @@ class AppTile extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const Gap(AppSpacing.md),
+                  if (tileTrailingLabel != null || showChevron)
+                    const Gap(AppSpacing.md),
                   if (tileTrailingLabel != null)
                     Text(
                       tileTrailingLabel,
@@ -104,7 +106,7 @@ class AppTile extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     )
-                  else if (child == null)
+                  else if (showChevron)
                     Icon(
                       AppIcons.next,
                       color: colors.onSurface,

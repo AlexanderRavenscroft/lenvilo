@@ -5,6 +5,7 @@ import 'package:gap/gap.dart';
 import 'package:storefront/features/settings/domain/user_settings.dart';
 import 'package:storefront/features/settings/presentation/cubits/settings_cubit/settings_cubit.dart';
 import 'package:storefront/features/settings/presentation/settings_failure_message_mapper.dart';
+import 'package:storefront/shared/widgets/app_snack_bar.dart';
 import 'package:storefront/shared/widgets/app_tile.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_spacing.dart';
@@ -18,10 +19,10 @@ class EditSettingsPage extends StatelessWidget {
       listener: (context, state) {
         if (state is SettingsFailure) {
           EasyLoading.dismiss();
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(SettingsFailureMessageMapper.forSave(state.code)),
-            ),
+          AppSnackBar.showSnackBar(
+            context,
+            SettingsFailureMessageMapper.forSave(state.code),
+            type: SnackBarType.error,
           );
         }
         if (state is SettingsSaving) {

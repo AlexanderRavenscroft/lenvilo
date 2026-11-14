@@ -13,6 +13,7 @@ import 'package:storefront/features/cart/presentation/cubits/checkout/checkout_c
 import 'package:storefront/features/cart/presentation/widgets/checkout_item_tile.dart';
 import 'package:storefront/features/cart/presentation/widgets/shipping_address_section.dart';
 import 'package:storefront/features/profiles/domain/user_address.dart';
+import 'package:storefront/shared/formatters/money_formatter.dart';
 import 'package:storefront/shared/widgets/app_snack_bar.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_radius.dart';
@@ -179,7 +180,6 @@ class _CheckoutViewState extends State<_CheckoutView> {
           context,
           checkout.message,
           type: SnackBarType.error,
-          replacePrevious: true,
         );
       }
       return;
@@ -195,8 +195,7 @@ class _CheckoutViewState extends State<_CheckoutView> {
       AppSnackBar.showSnackBar(
         context,
         'Payment succeeded, but your cart could not be cleared. Remove the purchased items before paying again.',
-        durationSec: 8,
-        replacePrevious: true,
+        duration: const Duration(seconds: 8),
       );
     }
     context.goNamed(AppRoute.receipt.name, extra: receipt);
@@ -344,13 +343,13 @@ class _OrderReviewDetails extends StatelessWidget {
               children: [
                 _OrderSummaryRow(
                   label: 'Subtotal',
-                  value: '\$${(totalMinor / 100).toStringAsFixed(2)}',
+                  value: MoneyFormatter.usd(totalMinor),
                 ),
                 if (discountMinor > 0) ...[
                   const Gap(AppSpacing.sm),
                   _OrderSummaryRow(
                     label: 'Coupon discount',
-                    value: '-\$${(discountMinor / 100).toStringAsFixed(2)}',
+                    value: '-${MoneyFormatter.usd(discountMinor)}',
                   ),
                 ],
                 const Gap(AppSpacing.sm),
@@ -358,17 +357,17 @@ class _OrderReviewDetails extends StatelessWidget {
                   label: 'Shipping',
                   value: totals.shippingMinor == 0
                       ? 'Free'
-                      : '\$${(totals.shippingMinor / 100).toStringAsFixed(2)}',
+                      : MoneyFormatter.usd(totals.shippingMinor),
                 ),
                 const Gap(AppSpacing.sm),
                 _OrderSummaryRow(
                   label: 'Tax (${CheckoutTotals.taxPercentage}%)',
-                  value: '\$${(totals.taxMinor / 100).toStringAsFixed(2)}',
+                  value: MoneyFormatter.usd(totals.taxMinor),
                 ),
                 const Gap(AppSpacing.lg),
                 _OrderSummaryRow(
                   label: 'Order total',
-                  value: '\$${(totals.totalMinor / 100).toStringAsFixed(2)}',
+                  value: MoneyFormatter.usd(totals.totalMinor),
                   emphasized: true,
                 ),
                 const Gap(AppSpacing.xl),
@@ -397,7 +396,7 @@ class _OrderReviewDetails extends StatelessWidget {
               const Gap(AppSpacing.sm),
               const Text('Pay with card'),
               const Gap(AppSpacing.sm),
-              Text('\$${(totals.totalMinor / 100).toStringAsFixed(2)}'),
+              Text(MoneyFormatter.usd(totals.totalMinor)),
             ],
           ),
         ),

@@ -4,8 +4,7 @@ class CurvedBackground extends StatelessWidget {
   final Color? color;
   final double height;
 
-  const CurvedBackground({super.key, this.color, required this.height})
-    : assert(height >= 0 && height < double.infinity);
+  const CurvedBackground({super.key, this.color, required this.height});
 
   @override
   Widget build(BuildContext context) {

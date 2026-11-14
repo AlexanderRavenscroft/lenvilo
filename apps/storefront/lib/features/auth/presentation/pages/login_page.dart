@@ -56,7 +56,6 @@ class LoginView extends StatelessWidget {
               context,
               AuthFailureMessageMapper.forSocialSignIn(state.code),
               type: SnackBarType.error,
-              replacePrevious: true,
             );
           case LoginSubmitting():
             EasyLoading.show(

@@ -517,7 +517,7 @@ class _SlideshowCaption extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            textAlign: isImage ? TextAlign.left : TextAlign.center,
+            textAlign: isImage ? TextAlign.start : TextAlign.center,
             style: titleStyle?.copyWith(
               fontWeight: FontWeight.w700,
               color: theme.colorScheme.onSurface,
@@ -530,7 +530,7 @@ class _SlideshowCaption extends StatelessWidget {
               description,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              textAlign: isImage ? TextAlign.left : TextAlign.center,
+              textAlign: isImage ? TextAlign.start : TextAlign.center,
               style: descriptionStyle?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),

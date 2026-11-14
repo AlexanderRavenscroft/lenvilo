@@ -68,11 +68,7 @@ class _EditNameViewState extends State<EditNameView> {
         if (state is EditProfileSuccess) {
           EasyLoading.dismiss();
 
-          AppSnackBar.showSnackBar(
-            context,
-            'Profile updated.',
-            replacePrevious: true,
-          );
+          AppSnackBar.showSnackBar(context, 'Profile updated.');
           context.pop<UserProfile>(state.profile);
         } else if (state is EditProfileSaving) {
           EasyLoading.show(
@@ -85,7 +81,6 @@ class _EditNameViewState extends State<EditNameView> {
             context,
             ProfileFailureMessageMapper.forSave(state.code),
             type: SnackBarType.error,
-            replacePrevious: true,
           );
         }
       },

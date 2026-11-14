@@ -96,11 +96,7 @@ class _EditAddressViewState extends State<EditAddressView> {
           );
         } else if (state.savedAddress != null) {
           EasyLoading.dismiss();
-          AppSnackBar.showSnackBar(
-            context,
-            'Address saved.',
-            replacePrevious: true,
-          );
+          AppSnackBar.showSnackBar(context, 'Address saved.');
           context.pop<UserAddress>(state.savedAddress);
         } else if (state.error != null) {
           EasyLoading.dismiss();
@@ -108,7 +104,6 @@ class _EditAddressViewState extends State<EditAddressView> {
             context,
             ProfileFailureMessageMapper.forAddressSave(state.error!),
             type: SnackBarType.error,
-            replacePrevious: true,
           );
         }
       },

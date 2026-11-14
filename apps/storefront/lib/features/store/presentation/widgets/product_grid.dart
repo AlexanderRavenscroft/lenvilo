@@ -5,6 +5,7 @@ import 'package:storefront/app/app_routing.dart';
 import 'package:storefront/features/store/domain/product.dart';
 import 'package:storefront/features/store/presentation/widgets/brand_label.dart';
 import 'package:storefront/features/store/presentation/widgets/wishlist_button.dart';
+import 'package:storefront/shared/formatters/money_formatter.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';
@@ -159,7 +160,7 @@ class _ProductCard extends StatelessWidget {
                       children: [
                         Flexible(
                           child: Text(
-                            _formatPrice(product.priceMinor),
+                            MoneyFormatter.usd(product.priceMinor),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.titleMedium?.copyWith(
@@ -173,7 +174,7 @@ class _ProductCard extends StatelessWidget {
                           const Gap(AppSpacing.sm),
                           Flexible(
                             child: Text(
-                              _formatPrice(originalPrice),
+                              MoneyFormatter.usd(originalPrice),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.bodySmall?.copyWith(
@@ -194,7 +195,4 @@ class _ProductCard extends StatelessWidget {
       ),
     );
   }
-
-  String _formatPrice(int priceMinor) =>
-      '\$${(priceMinor / 100).toStringAsFixed(2)}';
 }

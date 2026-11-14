@@ -6,6 +6,8 @@ import 'package:storefront/app/app_routing.dart';
 import 'package:storefront/features/cart/presentation/cart_failure_message_mapper.dart';
 import 'package:storefront/features/cart/presentation/cubits/cart/cart_cubit.dart';
 import 'package:storefront/features/cart/presentation/widgets/cart_item_tile.dart';
+import 'package:storefront/shared/formatters/money_formatter.dart';
+import 'package:storefront/shared/widgets/app_message_view.dart';
 import 'package:storefront/shared/widgets/app_snack_bar.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_spacing.dart';
@@ -22,7 +24,6 @@ class CartPage extends StatelessWidget {
             context,
             CartFailureMessageMapper.forUpdate(state.error),
             type: SnackBarType.error,
-            replacePrevious: true,
           );
         }
       },
@@ -71,7 +72,7 @@ class CartPage extends StatelessWidget {
                               ),
                             )
                           : Text(
-                              'Checkout ${_formatPrice(state.totalPriceMinor)}',
+                              'Checkout ${MoneyFormatter.usd(state.totalPriceMinor)}',
                               key: const ValueKey('total'),
                             ),
                     ),
@@ -152,26 +153,11 @@ class CartPage extends StatelessWidget {
     );
   }
 
-  Widget _buildLoadFailure(BuildContext context, CartFailure state) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            CartFailureMessageMapper.forLoad(state.error),
-            textAlign: TextAlign.center,
-          ),
-          const Gap(AppSpacing.md),
-          FilledButton(
-            onPressed: context.read<CartCubit>().loadItems,
-            child: const Text('Retry'),
-          ),
-        ],
-      ),
-    ),
-  );
-
-  String _formatPrice(int priceMinor) =>
-      '\$${(priceMinor / 100).toStringAsFixed(2)}';
+  Widget _buildLoadFailure(BuildContext context, CartFailure state) =>
+      AppMessageView(
+        message: CartFailureMessageMapper.forLoad(state.error),
+        onRetry: context.read<CartCubit>().loadItems,
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        filledRetryButton: true,
+      );
 }

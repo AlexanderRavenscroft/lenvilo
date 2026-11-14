@@ -12,6 +12,7 @@ import 'package:storefront/features/store/presentation/store_failure_message_map
 import 'package:storefront/features/store/presentation/widgets/brand_label.dart';
 import 'package:storefront/features/store/presentation/widgets/product_image_gallery.dart';
 import 'package:storefront/features/store/presentation/widgets/wishlist_button.dart';
+import 'package:storefront/shared/formatters/money_formatter.dart';
 import 'package:storefront/shared/widgets/app_snack_bar.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_radius.dart';
@@ -177,7 +178,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                             ),
                           ),
                         Text(
-                          _formatPrice(product.priceMinor),
+                          MoneyFormatter.usd(product.priceMinor),
                           style: theme.textTheme.headlineSmall?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
@@ -185,7 +186,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                         if (product.originalPriceMinor
                             case final originalPrice?)
                           Text(
-                            _formatPrice(originalPrice),
+                            MoneyFormatter.usd(originalPrice),
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: colors.onSurfaceVariant,
                               decoration: TextDecoration.lineThrough,
@@ -343,7 +344,6 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
           context,
           CartFailureMessageMapper.forUpdate(cartState.error),
           type: SnackBarType.error,
-          replacePrevious: true,
         );
       }
       return;
@@ -354,7 +354,4 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       context.goNamed(AppRoute.home.name);
     }
   }
-
-  String _formatPrice(int priceMinor) =>
-      '\$${(priceMinor / 100).toStringAsFixed(2)}';
 }

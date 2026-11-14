@@ -5,6 +5,7 @@ import 'package:storefront/features/cart/presentation/widgets/cart_button.dart';
 import 'package:storefront/features/store/presentation/cubits/wishlist/wishlist_cubit.dart';
 import 'package:storefront/features/store/presentation/store_failure_message_mapper.dart';
 import 'package:storefront/features/store/presentation/widgets/product_grid.dart';
+import 'package:storefront/shared/widgets/app_message_view.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 class WishlistPage extends StatelessWidget {
@@ -63,23 +64,9 @@ class WishlistPage extends StatelessWidget {
   }) {
     return SliverFillRemaining(
       hasScrollBody: false,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(message, textAlign: TextAlign.center),
-              if (canRetry) ...[
-                const Gap(AppSpacing.md),
-                TextButton(
-                  onPressed: context.read<WishlistCubit>().loadProducts,
-                  child: const Text('Retry'),
-                ),
-              ],
-            ],
-          ),
-        ),
+      child: AppMessageView(
+        message: message,
+        onRetry: canRetry ? context.read<WishlistCubit>().loadProducts : null,
       ),
     );
   }

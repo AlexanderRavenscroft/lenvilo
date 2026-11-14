@@ -3,6 +3,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:storefront/app/app_routing.dart';
 import 'package:storefront/features/cart/domain/checkout_receipt.dart';
+import 'package:storefront/shared/formatters/money_formatter.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';
@@ -110,29 +111,45 @@ class ReceiptPage extends StatelessWidget {
               _detailRow(
                 context,
                 '${item.quantity} × ${item.product.name}',
-                _money(item.totalPriceMinor),
+                MoneyFormatter.withCurrencyCode(
+                  item.totalPriceMinor,
+                  receipt.currency,
+                ),
               ),
             if (receipt.couponCode case final code?)
               _detailRow(
                 context,
                 'Coupon (${code.toUpperCase()})',
-                '-${_money(receipt.discountMinor)}',
+                '-${MoneyFormatter.withCurrencyCode(receipt.discountMinor, receipt.currency)}',
               ),
             _detailRow(
               context,
               'Shipping',
               receipt.shippingMinor == 0
                   ? 'Free'
-                  : _money(receipt.shippingMinor),
+                  : MoneyFormatter.withCurrencyCode(
+                      receipt.shippingMinor,
+                      receipt.currency,
+                    ),
             ),
-            _detailRow(context, 'Tax', _money(receipt.taxMinor)),
+            _detailRow(
+              context,
+              'Tax',
+              MoneyFormatter.withCurrencyCode(
+                receipt.taxMinor,
+                receipt.currency,
+              ),
+            ),
             const Gap(AppSpacing.sm),
             Divider(height: 1, color: colors.outlineVariant),
             const Gap(AppSpacing.sm),
             _detailRow(
               context,
               'Total paid',
-              _money(receipt.totalMinor),
+              MoneyFormatter.withCurrencyCode(
+                receipt.totalMinor,
+                receipt.currency,
+              ),
               emphasized: true,
             ),
             _detailRow(context, 'Date', _formatDate(receipt.paidAt)),
@@ -187,9 +204,6 @@ class ReceiptPage extends StatelessWidget {
       ),
     );
   }
-
-  String _money(int amountMinor) =>
-      '${receipt.currency.toUpperCase()} ${(amountMinor / 100).toStringAsFixed(2)}';
 
   String _formatDate(DateTime date) {
     String pad(int value) => value.toString().padLeft(2, '0');

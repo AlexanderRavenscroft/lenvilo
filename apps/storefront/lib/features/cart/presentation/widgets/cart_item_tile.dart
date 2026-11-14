@@ -4,6 +4,7 @@ import 'package:gap/gap.dart';
 import 'package:storefront/features/cart/domain/cart_item.dart';
 import 'package:storefront/features/cart/presentation/cubits/cart/cart_cubit.dart';
 import 'package:storefront/features/store/presentation/widgets/brand_label.dart';
+import 'package:storefront/shared/formatters/money_formatter.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';
@@ -56,7 +57,7 @@ class CartItemTile extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      _formatPrice(item.totalPriceMinor),
+                      MoneyFormatter.usd(item.totalPriceMinor),
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -71,9 +72,6 @@ class CartItemTile extends StatelessWidget {
       ),
     );
   }
-
-  String _formatPrice(int priceMinor) =>
-      '\$${(priceMinor / 100).toStringAsFixed(2)}';
 
   Widget _buildProductDetails(BuildContext context) {
     final theme = Theme.of(context);
@@ -102,7 +100,7 @@ class CartItemTile extends StatelessWidget {
         ),
         const Gap(AppSpacing.xs),
         Text(
-          '${_formatPrice(product.priceMinor)} each',
+          '${MoneyFormatter.usd(product.priceMinor)} each',
           style: theme.textTheme.bodySmall?.copyWith(
             color: colors.onSurfaceVariant,
           ),

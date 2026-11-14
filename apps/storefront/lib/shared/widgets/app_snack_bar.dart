@@ -13,12 +13,9 @@ abstract final class AppSnackBar {
   static void showSnackBar(
     BuildContext context,
     String message, {
-    int durationSec = 3,
+    Duration duration = const Duration(seconds: 3),
     SnackBarType type = SnackBarType.info,
-    bool replacePrevious = false,
   }) {
-    if (_cancelSnackBar != null && !replacePrevious) return;
-
     final snackBar = _create(context: context, message: message, type: type);
     _cancelSnackBar?.call();
 
@@ -30,7 +27,7 @@ abstract final class AppSnackBar {
       enableSlideOff: false,
       crossPage: true,
       onlyOne: false,
-      duration: Duration(seconds: durationSec),
+      duration: duration,
       animationDuration: const Duration(milliseconds: 400),
       animationReverseDuration: const Duration(milliseconds: 300),
 
@@ -53,48 +50,48 @@ abstract final class AppSnackBar {
     final theme = Theme.of(context);
     final style = _getStyle(context, type);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.sm,
-      ),
-      child: Semantics(
-        container: true,
-        liveRegion: true,
-        child: Material(
-          color: style.backgroundColor,
-          elevation: theme.snackBarTheme.elevation ?? 6,
-          shape:
-              theme.snackBarTheme.shape ??
-              const RoundedRectangleBorder(
-                borderRadius: BorderRadius.all(Radius.circular(AppRadius.xs)),
-              ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
-            ),
-            child: Row(
-              children: [
-                if (showIcon) ...[
-                  Icon(
-                    style.icon,
-                    color: style.foregroundColor,
-                    size: AppIconSizes.medium,
-                  ),
-                  const Gap(AppSpacing.lg),
-                ],
-                Expanded(
-                  child: Text(
-                    message,
-                    style: theme.textTheme.labelLarge!.copyWith(
-                      color: style.foregroundColor,
-                    ),
-                    maxLines: 4,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.sm,
+        ),
+        child: Semantics(
+          container: true,
+          liveRegion: true,
+          child: Material(
+            color: style.backgroundColor,
+            elevation: theme.snackBarTheme.elevation ?? 6,
+            shape:
+                theme.snackBarTheme.shape ??
+                const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(AppRadius.xs)),
                 ),
-              ],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.md,
+              ),
+              child: Row(
+                children: [
+                  if (showIcon) ...[
+                    Icon(
+                      style.icon,
+                      color: style.foregroundColor,
+                      size: AppIconSizes.medium,
+                    ),
+                    const Gap(AppSpacing.lg),
+                  ],
+                  Expanded(
+                    child: Text(
+                      message,
+                      style: theme.textTheme.labelLarge!.copyWith(
+                        color: style.foregroundColor,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

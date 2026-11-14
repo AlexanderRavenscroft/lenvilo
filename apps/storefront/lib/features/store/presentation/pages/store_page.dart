@@ -8,6 +8,7 @@ import 'package:storefront/features/store/presentation/cubits/product_list/produ
 import 'package:storefront/features/store/presentation/store_failure_message_mapper.dart';
 import 'package:storefront/features/store/presentation/widgets/category_filters.dart';
 import 'package:storefront/features/store/presentation/widgets/product_grid.dart';
+import 'package:storefront/shared/widgets/app_message_view.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';
@@ -179,24 +180,11 @@ class _StoreViewState extends State<_StoreView> {
   }) {
     return SliverFillRemaining(
       hasScrollBody: false,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(message, textAlign: TextAlign.center),
-              if (canRetry) ...[
-                const Gap(AppSpacing.md),
-                TextButton(
-                  onPressed: () =>
-                      context.read<ProductListCubit>().loadProducts(),
-                  child: const Text('Retry'),
-                ),
-              ],
-            ],
-          ),
-        ),
+      child: AppMessageView(
+        message: message,
+        onRetry: canRetry
+            ? () => context.read<ProductListCubit>().loadProducts()
+            : null,
       ),
     );
   }

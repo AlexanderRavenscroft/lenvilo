@@ -62,11 +62,7 @@ class _EditGenderViewState extends State<EditGenderView> {
       listener: (context, state) {
         if (state is EditProfileSuccess) {
           EasyLoading.dismiss();
-          AppSnackBar.showSnackBar(
-            context,
-            'Gender updated.',
-            replacePrevious: true,
-          );
+          AppSnackBar.showSnackBar(context, 'Gender updated.');
           context.pop<UserProfile>(state.profile);
         } else if (state is EditProfileSaving) {
           EasyLoading.show(
@@ -79,7 +75,6 @@ class _EditGenderViewState extends State<EditGenderView> {
             context,
             ProfileFailureMessageMapper.forSave(state.code),
             type: SnackBarType.error,
-            replacePrevious: true,
           );
         }
       },

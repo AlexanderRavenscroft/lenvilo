@@ -44,7 +44,6 @@ class WishlistButton extends StatelessWidget {
                         context,
                         StoreFailureMessageMapper.forWishlistUpdate(error),
                         type: SnackBarType.error,
-                        replacePrevious: true,
                       );
                     }
                   }
