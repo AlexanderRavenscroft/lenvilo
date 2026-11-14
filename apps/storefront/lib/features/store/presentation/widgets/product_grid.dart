@@ -78,7 +78,7 @@ class _ProductCard extends StatelessWidget {
                   if (imageUrls.isEmpty)
                     Center(
                       child: Icon(
-                        Icons.image_not_supported_outlined,
+                        AppIcons.imageUnavailable,
                         size: AppIconSizes.xLarge,
                         color: colors.onSurfaceVariant,
                       ),
@@ -94,7 +94,7 @@ class _ProductCard extends StatelessWidget {
                           : const Center(child: CircularProgressIndicator()),
                       errorBuilder: (context, error, stackTrace) => Center(
                         child: Icon(
-                          Icons.image_not_supported_outlined,
+                          AppIcons.imageUnavailable,
                           size: AppIconSizes.xLarge,
                           color: colors.onSurfaceVariant,
                         ),

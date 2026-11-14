@@ -138,7 +138,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                         backgroundColor: colors.surface,
                         foregroundColor: colors.onSurface,
                       ),
-                      icon: const Icon(Icons.arrow_back_rounded),
+                      icon: const Icon(AppIcons.back),
                     ),
                   ),
                   PositionedDirectional(
@@ -289,7 +289,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                         ? () => setState(() => _quantity = selectedQuantity - 1)
                         : null,
                     tooltip: 'Decrease quantity',
-                    icon: const Icon(Icons.remove_rounded),
+                    icon: const Icon(AppIcons.remove),
                   ),
                   const Gap(AppSpacing.sm),
                   Text('$selectedQuantity', style: theme.textTheme.titleMedium),
@@ -299,7 +299,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                         ? () => setState(() => _quantity = selectedQuantity + 1)
                         : null,
                     tooltip: 'Increase quantity',
-                    icon: const Icon(Icons.add_rounded),
+                    icon: const Icon(AppIcons.add),
                   ),
                 ],
               ),
@@ -317,7 +317,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                     vertical: AppSpacing.lg,
                   ),
                 ),
-                icon: const Icon(Icons.shopping_bag_outlined),
+                icon: const Icon(AppIcons.cart),
                 label: Text(switch (cartState) {
                   CartSaving() => 'Adding...',
                   CartLoading() => 'Loading cart...',

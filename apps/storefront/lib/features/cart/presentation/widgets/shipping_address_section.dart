@@ -96,9 +96,9 @@ class _ShippingAddressViewState extends State<_ShippingAddressView> {
           else ...[
             Text(address.recipientName, style: theme.textTheme.bodyMedium),
             const Gap(AppSpacing.md),
-            _addressLine(Icons.phone_outlined, address.phoneNumber),
+            _addressLine(AppIcons.phone, address.phoneNumber),
             const Gap(AppSpacing.md),
-            _addressLine(Icons.location_on_outlined, address.formattedAddress),
+            _addressLine(AppIcons.address, address.formattedAddress),
           ],
         ],
       );

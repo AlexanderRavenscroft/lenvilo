@@ -32,7 +32,7 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
           if (widget.imageUrls.isEmpty)
             Center(
               child: Icon(
-                Icons.image_not_supported_outlined,
+                AppIcons.imageUnavailable,
                 size: AppIconSizes.xLarge,
                 color: colors.onSurfaceVariant,
               ),
@@ -97,7 +97,7 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
           : const Center(child: CircularProgressIndicator()),
       errorBuilder: (context, error, stackTrace) => Center(
         child: Icon(
-          Icons.image_not_supported_outlined,
+          AppIcons.imageUnavailable,
           size: AppIconSizes.xLarge,
           color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),

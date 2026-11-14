@@ -40,7 +40,7 @@ class ReceiptPage extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.all(AppSpacing.lg),
                       child: Icon(
-                        Icons.check_rounded,
+                        AppIcons.check,
                         size: AppIconSizes.hero,
                         color: colors.secondary,
                       ),

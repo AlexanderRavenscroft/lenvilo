@@ -31,14 +31,14 @@ class BrandLabel extends StatelessWidget {
             dimension: AppIconSizes.xLarge,
             child: logoUrl == null || logoUrl.isEmpty
                 ? Icon(
-                    Icons.storefront_outlined,
+                    AppIcons.store,
                     color: theme.colorScheme.onSurfaceVariant,
                   )
                 : Image.network(
                     logoUrl,
                     fit: BoxFit.contain,
                     errorBuilder: (context, error, stackTrace) => Icon(
-                      Icons.storefront_outlined,
+                      AppIcons.store,
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
@@ -56,7 +56,8 @@ class BrandLabel extends StatelessWidget {
         if (brand.isVerified) ...[
           const Gap(AppSpacing.xs),
           Icon(
-            Icons.verified_rounded,
+            AppIcons.verified,
+            fill: 1,
             size: iconSize,
             color: theme.colorScheme.primary,
             semanticLabel: 'Verified brand',

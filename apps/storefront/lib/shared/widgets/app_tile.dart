@@ -62,6 +62,7 @@ class AppTile extends StatelessWidget {
                       ),
                       child: Icon(
                         tileIcon,
+                        fill: emphasized ? 1 : 0,
                         color: colors.onPrimary,
                         size: AppIconSizes.large,
                       ),
@@ -105,7 +106,7 @@ class AppTile extends StatelessWidget {
                     )
                   else if (child == null)
                     Icon(
-                      Icons.chevron_right_rounded,
+                      AppIcons.next,
                       color: colors.onSurface,
                       size: AppIconSizes.large,
                     ),

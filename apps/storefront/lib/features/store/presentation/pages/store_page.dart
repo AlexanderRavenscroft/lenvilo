@@ -91,7 +91,7 @@ class _StoreViewState extends State<_StoreView> {
                   horizontal: AppSpacing.lg,
                 ),
                 prefixIcon: Icon(
-                  Icons.search_rounded,
+                  AppIcons.search,
                   color: colors.primary,
                   size: AppIconSizes.medium,
                 ),
@@ -103,7 +103,7 @@ class _StoreViewState extends State<_StoreView> {
                           _searchController.clear();
                           _searchProducts('');
                         },
-                        icon: const Icon(Icons.close_rounded),
+                        icon: const Icon(AppIcons.close),
                       ),
               ),
             ),

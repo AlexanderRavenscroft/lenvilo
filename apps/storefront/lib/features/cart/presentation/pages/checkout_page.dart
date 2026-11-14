@@ -220,7 +220,7 @@ class _CheckoutViewState extends State<_CheckoutView> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            Icons.shopping_bag_outlined,
+            AppIcons.cart,
             size: AppIconSizes.hero,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
@@ -393,7 +393,7 @@ class _OrderReviewDetails extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.credit_card_rounded, size: AppIconSizes.small),
+              const Icon(AppIcons.payment, size: AppIconSizes.small),
               const Gap(AppSpacing.sm),
               const Text('Pay with card'),
               const Gap(AppSpacing.sm),

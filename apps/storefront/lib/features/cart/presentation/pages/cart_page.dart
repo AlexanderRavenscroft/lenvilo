@@ -130,7 +130,7 @@ class CartPage extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.shopping_bag_outlined,
+              AppIcons.cart,
               size: AppIconSizes.hero,
               color: theme.colorScheme.onSurfaceVariant,
             ),

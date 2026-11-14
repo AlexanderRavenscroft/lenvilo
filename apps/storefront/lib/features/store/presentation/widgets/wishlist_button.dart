@@ -4,6 +4,7 @@ import 'package:storefront/features/store/domain/product.dart';
 import 'package:storefront/features/store/presentation/cubits/wishlist/wishlist_cubit.dart';
 import 'package:storefront/features/store/presentation/store_failure_message_mapper.dart';
 import 'package:storefront/shared/widgets/app_snack_bar.dart';
+import 'package:storefront/theme/app_icons.dart';
 
 class WishlistButton extends StatelessWidget {
   final Product product;
@@ -62,8 +63,8 @@ class WishlistButton extends StatelessWidget {
                 ? colors.primary
                 : colors.onSurface,
           ),
-          icon: const Icon(Icons.favorite_border_rounded),
-          selectedIcon: const Icon(Icons.favorite_rounded),
+          icon: const Icon(AppIcons.wishlist, fill: 0),
+          selectedIcon: const Icon(AppIcons.wishlist, fill: 1),
         );
       },
     );

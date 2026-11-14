@@ -13,15 +13,13 @@ class CartButton extends StatelessWidget {
     return BlocSelector<CartCubit, CartState, int>(
       selector: (state) => state.totalQuantity,
       builder: (context, quantity) => IconButton(
+        iconSize: AppIconSizes.medium,
         onPressed: () => context.pushNamed(AppRoute.cart.name),
         color: Theme.of(context).colorScheme.onSurface,
         icon: Badge.count(
           count: quantity,
           isLabelVisible: quantity > 0,
-          child: const Icon(
-            Icons.shopping_bag_outlined,
-            size: AppIconSizes.medium,
-          ),
+          child: const Icon(AppIcons.cart),
         ),
       ),
     );

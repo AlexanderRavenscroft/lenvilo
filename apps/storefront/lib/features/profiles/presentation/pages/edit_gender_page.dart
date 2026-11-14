@@ -102,7 +102,7 @@ class _EditGenderViewState extends State<EditGenderView> {
                 IconButton(
                   onPressed: isSaving ? null : () => context.pop(),
                   tooltip: 'Close',
-                  icon: const Icon(Icons.close_rounded),
+                  icon: const Icon(AppIcons.close),
                 ),
               ],
             ),
@@ -193,7 +193,7 @@ class _EditGenderViewState extends State<EditGenderView> {
               ),
               child: isSelected
                   ? Icon(
-                      Icons.check_rounded,
+                      AppIcons.check,
                       color: colors.onPrimary,
                       size: AppIconSizes.small,
                     )

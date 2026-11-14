@@ -7,6 +7,7 @@ import 'package:storefront/app/session/session_cubit.dart';
 import 'package:storefront/features/profiles/presentation/profile_failure_message_mapper.dart';
 import 'package:storefront/shared/widgets/app_tile.dart';
 import 'package:storefront/shared/widgets/curved_background.dart';
+import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 class ProfilePage extends StatelessWidget {
@@ -69,14 +70,14 @@ class ProfilePage extends StatelessWidget {
                     AppTile(
                       title: 'Your favorites',
                       subtitle: 'Saved finds',
-                      icon: Icons.favorite_rounded,
+                      icon: AppIcons.wishlist,
                       emphasized: true,
                       onPressed: () => context.goNamed(AppRoute.wishlist.name),
                     ),
                     const Gap(_tileSpacing),
                     AppTile(
                       title: 'Your cart',
-                      icon: Icons.shopping_bag_rounded,
+                      icon: AppIcons.cart,
                       emphasized: true,
                       onPressed: () => context.pushNamed(AppRoute.cart.name),
                     ),

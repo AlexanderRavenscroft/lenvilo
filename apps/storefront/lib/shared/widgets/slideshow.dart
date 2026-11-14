@@ -61,6 +61,8 @@ class Slideshow<T> extends StatefulWidget {
 
 class _SlideshowState<T> extends State<Slideshow<T>>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  static const double _indicatorWidth = 128;
+
   final Set<int> _activePointers = {};
   final Set<int> _readySlides = {};
   late final PageController _pageController;
@@ -171,7 +173,7 @@ class _SlideshowState<T> extends State<Slideshow<T>>
             animation: widget.animationBuilder?.call(slide),
             mediaHeight: widget.height,
             indicators: SizedBox(
-              width: AppSpacing.xxxl * 2,
+              width: _indicatorWidth,
               child: _buildIndicators(context),
             ),
             onMediaReady: () {
@@ -460,7 +462,7 @@ class _SlideshowPage extends StatelessWidget {
     onMediaReady();
     return Center(
       child: Icon(
-        Icons.image_not_supported_outlined,
+        AppIcons.imageUnavailable,
         size: AppIconSizes.hero,
         color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),

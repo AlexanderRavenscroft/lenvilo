@@ -9,7 +9,6 @@ import 'package:storefront/features/auth/presentation/cubits/login/login_cubit.d
 import 'package:storefront/features/auth/presentation/widgets/oauth_login_button.dart';
 import 'package:storefront/shared/widgets/app_snack_bar.dart';
 import 'package:storefront/shared/widgets/slideshow.dart';
-import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 class LoginPage extends StatelessWidget {
@@ -97,11 +96,7 @@ class LoginView extends StatelessWidget {
                   const Gap(AppSpacing.md),
                   OAuthLoginButton(
                     providerName: 'Facebook',
-                    icon: const Icon(
-                      Icons.facebook,
-                      color: Color(0xFF0866FF),
-                      size: AppIconSizes.medium,
-                    ),
+                    icon: Image.asset('assets/icons/facebook.png'),
                     onPressed: isInProgress
                         ? null
                         : () => context.read<LoginCubit>().signInWithFacebook(),

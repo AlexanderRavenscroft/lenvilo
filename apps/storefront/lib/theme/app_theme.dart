@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:storefront/theme/app_colors.dart';
+import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
@@ -62,7 +63,19 @@ abstract final class AppTheme {
         scrolledUnderElevation: 0,
         actionsPadding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
       ),
-
+      iconTheme: theme.iconTheme.copyWith(
+        size: AppIconSizes.medium,
+        fill: 0,
+        weight: 400,
+        grade: 0,
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(iconSize: AppIconSizes.medium),
+      ),
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (_) => const Icon(AppIcons.back),
+        closeButtonIconBuilder: (_) => const Icon(AppIcons.close),
+      ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           padding: const EdgeInsets.all(AppSpacing.lg),
@@ -71,7 +84,6 @@ abstract final class AppTheme {
           ),
         ),
       ),
-
       inputDecorationTheme: InputDecorationThemeData(
         filled: true,
         fillColor: colors.surfaceContainer,
@@ -83,7 +95,6 @@ abstract final class AppTheme {
           borderSide: BorderSide(color: colors.primary, width: 2),
         ),
       ),
-
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: colors.onSurface,
@@ -93,7 +104,6 @@ abstract final class AppTheme {
           ),
         ),
       ),
-
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
           foregroundColor: colors.onSurface,

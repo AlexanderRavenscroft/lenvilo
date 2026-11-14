@@ -6,6 +6,7 @@ import 'package:storefront/features/settings/domain/user_settings.dart';
 import 'package:storefront/features/settings/presentation/cubits/settings_cubit/settings_cubit.dart';
 import 'package:storefront/features/settings/presentation/settings_failure_message_mapper.dart';
 import 'package:storefront/shared/widgets/app_tile.dart';
+import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 class EditSettingsPage extends StatelessWidget {
@@ -42,21 +43,30 @@ class EditSettingsPage extends StatelessWidget {
               AppTile(
                 title: 'Theme',
                 child: SegmentedButton<UserTheme>(
-                  segments: const [
+                  segments: [
                     ButtonSegment(
                       value: UserTheme.system,
-                      label: Text('System'),
-                      //TODO Add an icon
+                      label: const Text('System'),
+                      icon: Icon(
+                        AppIcons.themeSystem,
+                        fill: state.settings.theme == UserTheme.system ? 1 : 0,
+                      ),
                     ),
                     ButtonSegment(
                       value: UserTheme.light,
-                      label: Text('Light'),
-                      icon: Icon(Icons.light_mode_rounded),
+                      label: const Text('Light'),
+                      icon: Icon(
+                        AppIcons.themeLight,
+                        fill: state.settings.theme == UserTheme.light ? 1 : 0,
+                      ),
                     ),
                     ButtonSegment(
                       value: UserTheme.dark,
-                      label: Text('Dark'),
-                      icon: Icon(Icons.dark_mode_rounded),
+                      label: const Text('Dark'),
+                      icon: Icon(
+                        AppIcons.themeDark,
+                        fill: state.settings.theme == UserTheme.dark ? 1 : 0,
+                      ),
                     ),
                   ],
                   selected: {state.settings.theme},

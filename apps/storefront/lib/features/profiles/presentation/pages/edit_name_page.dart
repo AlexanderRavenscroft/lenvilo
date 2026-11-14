@@ -9,6 +9,7 @@ import 'package:storefront/features/profiles/domain/user_profile.dart';
 import 'package:storefront/features/profiles/presentation/cubits/edit_profile/edit_profile_cubit.dart';
 import 'package:storefront/features/profiles/presentation/profile_failure_message_mapper.dart';
 import 'package:storefront/shared/widgets/app_snack_bar.dart';
+import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 class EditNamePage extends StatelessWidget {
@@ -103,7 +104,7 @@ class _EditNameViewState extends State<EditNameView> {
                 IconButton(
                   onPressed: isSaving ? null : () => context.pop(),
                   tooltip: 'Close',
-                  icon: const Icon(Icons.close_rounded),
+                  icon: const Icon(AppIcons.close),
                 ),
               ],
             ),

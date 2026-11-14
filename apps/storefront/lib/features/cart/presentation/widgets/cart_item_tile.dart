@@ -170,7 +170,7 @@ class CartItemTile extends StatelessWidget {
             tooltip: item.quantity == 1
                 ? 'Remove from bag'
                 : 'Decrease quantity',
-            icon: const Icon(Icons.remove_rounded),
+            icon: const Icon(AppIcons.remove),
           ),
           Flexible(
             child: ConstrainedBox(
@@ -196,7 +196,7 @@ class CartItemTile extends StatelessWidget {
                 ? () => cubit.setQuantity(product.id, item.quantity + 1)
                 : null,
             tooltip: 'Increase quantity',
-            icon: const Icon(Icons.add_rounded),
+            icon: const Icon(AppIcons.add),
           ),
         ],
       ),
@@ -205,7 +205,7 @@ class CartItemTile extends StatelessWidget {
 
   Widget _buildImagePlaceholder(BuildContext context) => Center(
     child: Icon(
-      Icons.image_not_supported_outlined,
+      AppIcons.imageUnavailable,
       size: AppIconSizes.xLarge,
       color: Theme.of(context).colorScheme.onSurfaceVariant,
     ),

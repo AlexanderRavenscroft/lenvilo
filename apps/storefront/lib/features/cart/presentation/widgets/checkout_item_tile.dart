@@ -90,7 +90,7 @@ class CheckoutItemTile extends StatelessWidget {
 
   Widget _buildImagePlaceholder(BuildContext context) => Center(
     child: Icon(
-      Icons.image_not_supported_outlined,
+      AppIcons.imageUnavailable,
       size: AppIconSizes.large,
       color: Theme.of(context).colorScheme.onSurfaceVariant,
     ),

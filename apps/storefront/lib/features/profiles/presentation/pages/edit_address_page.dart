@@ -9,6 +9,7 @@ import 'package:storefront/features/profiles/domain/user_address.dart';
 import 'package:storefront/features/profiles/presentation/cubits/addresses/addresses_cubit.dart';
 import 'package:storefront/features/profiles/presentation/profile_failure_message_mapper.dart';
 import 'package:storefront/shared/widgets/app_snack_bar.dart';
+import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 class EditAddressPage extends StatelessWidget {
@@ -127,7 +128,7 @@ class _EditAddressViewState extends State<EditAddressView> {
                 IconButton(
                   onPressed: isSaving ? null : () => context.pop(),
                   tooltip: 'Close',
-                  icon: const Icon(Icons.close_rounded),
+                  icon: const Icon(AppIcons.close),
                 ),
               ],
             ),
@@ -147,7 +148,7 @@ class _EditAddressViewState extends State<EditAddressView> {
                         _field(
                           controller: _name,
                           label: 'Name',
-                          icon: Icons.person_outline,
+                          icon: AppIcons.profile,
                           isSaving: isSaving,
                           autofillHints: const [AutofillHints.name],
                         ),
@@ -155,7 +156,7 @@ class _EditAddressViewState extends State<EditAddressView> {
                         _field(
                           controller: _phone,
                           label: 'Phone number',
-                          icon: Icons.phone_android_outlined,
+                          icon: AppIcons.phone,
                           isSaving: isSaving,
                           keyboardType: TextInputType.phone,
                           autofillHints: const [AutofillHints.telephoneNumber],
@@ -165,7 +166,7 @@ class _EditAddressViewState extends State<EditAddressView> {
                           _field(
                             controller: _street,
                             label: 'Street',
-                            icon: Icons.location_on_outlined,
+                            icon: AppIcons.address,
                             isSaving: isSaving,
                             autofillHints: const [
                               AutofillHints.streetAddressLine1,
@@ -174,7 +175,7 @@ class _EditAddressViewState extends State<EditAddressView> {
                           _field(
                             controller: _postalCode,
                             label: 'Postal code',
-                            icon: Icons.markunread_mailbox_outlined,
+                            icon: AppIcons.postalCode,
                             isSaving: isSaving,
                             optional: true,
                             autofillHints: const [AutofillHints.postalCode],
@@ -184,7 +185,7 @@ class _EditAddressViewState extends State<EditAddressView> {
                         _field(
                           controller: _line2,
                           label: 'Apartment, suite, etc.',
-                          icon: Icons.apartment_outlined,
+                          icon: AppIcons.apartment,
                           isSaving: isSaving,
                           optional: true,
                           autofillHints: const [
@@ -196,14 +197,14 @@ class _EditAddressViewState extends State<EditAddressView> {
                           _field(
                             controller: _city,
                             label: 'City',
-                            icon: Icons.location_city_outlined,
+                            icon: AppIcons.city,
                             isSaving: isSaving,
                             autofillHints: const [AutofillHints.addressCity],
                           ),
                           _field(
                             controller: _state,
                             label: 'State',
-                            icon: Icons.map_outlined,
+                            icon: AppIcons.region,
                             isSaving: isSaving,
                             optional: true,
                             autofillHints: const [AutofillHints.addressState],
@@ -213,7 +214,7 @@ class _EditAddressViewState extends State<EditAddressView> {
                         _field(
                           controller: _country,
                           label: 'Country',
-                          icon: Icons.public_outlined,
+                          icon: AppIcons.country,
                           isSaving: isSaving,
                           textCapitalization: TextCapitalization.characters,
                           textInputAction: TextInputAction.done,

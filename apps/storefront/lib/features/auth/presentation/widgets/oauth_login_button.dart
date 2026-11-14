@@ -22,7 +22,6 @@ class OAuthLoginButton extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          //TODO: Change facebook logo size to match the google one, or use Icons
           SizedBox.square(
             dimension: AppIconSizes.medium,
             child: Center(child: icon),
