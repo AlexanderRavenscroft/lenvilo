@@ -27,7 +27,12 @@ class OAuthLoginButton extends StatelessWidget {
             child: Center(child: icon),
           ),
           const Gap(AppSpacing.md),
-          Text('Continue with $providerName', textAlign: TextAlign.center),
+          Flexible(
+            child: Text(
+              'Continue with $providerName',
+              textAlign: TextAlign.center,
+            ),
+          ),
         ],
       ),
     );

@@ -28,7 +28,7 @@ class AuthRepositoryImpl implements AuthRepository {
     final email = user.email;
 
     if (email == null) {
-      throw StateError('An email/password user must have an email address.');
+      throw StateError('An authenticated user must have an email address.');
     }
 
     return AuthUser(id: user.id, email: email);
@@ -50,6 +50,23 @@ class AuthRepositoryImpl implements AuthRepository {
         provider: supabase.OAuthProvider.google,
         idToken: idToken,
       );
+    } on GoogleSignInException catch (exception, stackTrace) {
+      if (exception.code == GoogleSignInExceptionCode.canceled) return;
+
+      final code = switch (exception.code) {
+        GoogleSignInExceptionCode.clientConfigurationError ||
+        GoogleSignInExceptionCode.providerConfigurationError ||
+        GoogleSignInExceptionCode.uiUnavailable =>
+          AuthExceptionCode.operationNotAllowed,
+        _ => AuthExceptionCode.unknown,
+      };
+
+      log.e(
+        'Google sign-in failed: ${exception.code.name}',
+        error: exception,
+        stackTrace: stackTrace,
+      );
+      Error.throwWithStackTrace(AuthException(code), stackTrace);
     } on supabase.AuthException catch (exception, stackTrace) {
       Error.throwWithStackTrace(
         _mapException(exception, stackTrace),
@@ -61,11 +78,15 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> signInWithFacebook() async {
     try {
-      await _supabaseClient.auth.signInWithOAuth(
+      final launched = await _supabaseClient.auth.signInWithOAuth(
         supabase.OAuthProvider.facebook,
         redirectTo: dotenv.get('AUTH_REDIRECT_URL'),
         authScreenLaunchMode: supabase.LaunchMode.externalApplication,
       );
+
+      if (!launched) {
+        throw const AuthException(AuthExceptionCode.operationNotAllowed);
+      }
     } on supabase.AuthException catch (exception, stackTrace) {
       Error.throwWithStackTrace(
         _mapException(exception, stackTrace),

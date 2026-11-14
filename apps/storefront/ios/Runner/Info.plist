@@ -32,10 +32,21 @@
 			<string>Editor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.googleusercontent.apps.809459911016-63bjj4cm5dcq9o6fl3s5flql84sj36gc</string>
+				<string
+                    >com.googleusercontent.apps.809459911016-63bjj4cm5dcq9o6fl3s5flql84sj36gc</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.alexanderavenscroft.lenvilo</string>
 			</array>
 		</dict>
 	</array>
+	<key>FlutterDeepLinkingEnabled</key>
+	<false />
 	<key>LSRequiresIPhoneOS</key>
 	<true />
 	<key>UIApplicationSceneManifest</key>
