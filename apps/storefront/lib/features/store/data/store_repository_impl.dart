@@ -16,7 +16,7 @@ class StoreRepositoryImpl implements StoreRepository {
   @override
   Future<List<Product>> getLatestProducts({int limit = 6}) async {
     try {
-      var rows = await _supabaseClient
+      final rows = await _supabaseClient
           .from('products')
           .select('*, brand:brands(*), category:categories(*)')
           .order('created_at', ascending: false)

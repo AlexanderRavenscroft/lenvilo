@@ -36,7 +36,7 @@ class WishlistButton extends StatelessWidget {
               : () async {
                   final cubit = context.read<WishlistCubit>();
                   if (canRetry) {
-                    cubit.loadProducts();
+                    await cubit.loadProducts();
                   } else {
                     final error = await cubit.toggleProduct(product);
                     if (error != null && context.mounted) {

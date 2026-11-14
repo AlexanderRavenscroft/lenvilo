@@ -139,7 +139,7 @@ GoRouter createAppRouter(SessionCubit sessionCubit) {
                         parentNavigatorKey: rootNavigatorKey,
                         builder: (context, state) => EditAddressPage(
                           address: switch (state.extra) {
-                            UserAddress address => address,
+                            final UserAddress address => address,
                             _ => null,
                           },
                         ),

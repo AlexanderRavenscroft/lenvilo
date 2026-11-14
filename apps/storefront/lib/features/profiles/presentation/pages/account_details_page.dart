@@ -15,7 +15,7 @@ class AccountDetailsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Account details')),
+      appBar: AppBar(title: const Text('Account details')),
       body: SafeArea(
         child: BlocBuilder<SessionCubit, SessionState>(
           builder: (context, state) {
@@ -33,7 +33,7 @@ class AccountDetailsPage extends StatelessWidget {
                   trailingLabel: 'Edit',
                   onPressed: () => _edit(context, AppRoute.editName),
                 ),
-                Gap(AppSpacing.lg),
+                const Gap(AppSpacing.lg),
                 AppTile(
                   title: 'Gender',
                   subtitle: profile.gender?.label ?? 'Not set',

@@ -133,7 +133,7 @@ class ProfilePage extends StatelessWidget {
                           'Sign out',
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: theme.colorScheme.error,
-                            fontWeight: FontWeight(500),
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ),

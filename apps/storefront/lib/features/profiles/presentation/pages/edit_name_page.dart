@@ -96,7 +96,7 @@ class _EditNameViewState extends State<EditNameView> {
           canPop: !isSaving,
           child: Scaffold(
             appBar: AppBar(
-              title: Text('Edit full name'),
+              title: const Text('Edit full name'),
               backgroundColor: colors.surface,
               foregroundColor: colors.onSurface,
               automaticallyImplyLeading: false,

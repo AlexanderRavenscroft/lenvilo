@@ -35,7 +35,7 @@ class EditSettingsPage extends StatelessWidget {
         }
       },
       builder: (context, state) => Scaffold(
-        appBar: AppBar(title: Text('App settings')),
+        appBar: AppBar(title: const Text('App settings')),
         body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.lg),
@@ -78,7 +78,7 @@ class EditSettingsPage extends StatelessWidget {
                         ),
                 ),
               ),
-              Gap(AppSpacing.lg),
+              const Gap(AppSpacing.lg),
               AppTile(
                 title: 'Language',
                 child: SegmentedButton<UserLanguage>(
