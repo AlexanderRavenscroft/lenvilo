@@ -16,7 +16,7 @@ import 'package:storefront/features/profiles/domain/address_repository.dart';
 import 'package:storefront/features/profiles/domain/profile_repository.dart';
 import 'package:storefront/features/settings/domain/settings_repository.dart';
 import 'package:storefront/features/settings/domain/user_settings.dart';
-import 'package:storefront/features/settings/presentation/cubits/settings_cubit/settings_cubit.dart';
+import 'package:storefront/features/settings/presentation/cubits/settings/settings_cubit.dart';
 import 'package:storefront/features/store/data/store_repository_impl.dart';
 import 'package:storefront/features/store/domain/store_repository.dart';
 import 'package:storefront/features/store/presentation/cubits/wishlist/wishlist_cubit.dart';

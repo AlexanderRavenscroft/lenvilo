@@ -94,7 +94,7 @@ class ProfilePage extends StatelessWidget {
                     AppTile(
                       title: 'App settings',
                       onPressed: () =>
-                          context.pushNamed(AppRoute.editSettings.name),
+                          context.pushNamed(AppRoute.settings.name),
                     ),
                     const Gap(_tileSpacing),
                     AppTile(

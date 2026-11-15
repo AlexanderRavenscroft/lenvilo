@@ -30,6 +30,8 @@ abstract final class AppIcons {
   static const IconData country = Symbols.public_rounded;
 
   // Settings
+  static const IconData autoplay = Symbols.autoplay_rounded;
+  static const IconData language = Symbols.language_rounded;
   static const IconData themeSystem = Symbols.contrast_rounded;
   static const IconData themeLight = Symbols.light_mode_rounded;
   static const IconData themeDark = Symbols.dark_mode_rounded;

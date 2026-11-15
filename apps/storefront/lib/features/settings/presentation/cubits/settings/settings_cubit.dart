@@ -17,16 +17,32 @@ class SettingsCubit extends Cubit<SettingsState> {
 
   Future<void> setTheme(UserTheme theme) async {
     if (state.isBusy || state.settings.theme == theme) return;
-    emit(SettingsSaving(settings: state.settings));
-    await _complete(() => _settingsRepository.setTheme(state.settings, theme));
+    final settings = state.settings;
+    emit(SettingsSaving(settings: settings));
+    await _complete(() async {
+      await _settingsRepository.setTheme(theme);
+      return settings.copyWith(theme: theme);
+    });
   }
 
   Future<void> setLanguage(UserLanguage language) async {
     if (state.isBusy || state.settings.language == language) return;
-    emit(SettingsSaving(settings: state.settings));
-    await _complete(
-      () => _settingsRepository.setLanguage(state.settings, language),
-    );
+    final settings = state.settings;
+    emit(SettingsSaving(settings: settings));
+    await _complete(() async {
+      await _settingsRepository.setLanguage(language);
+      return settings.copyWith(language: language);
+    });
+  }
+
+  Future<void> setAutoplayBanners(bool enabled) async {
+    if (state.isBusy || state.settings.autoplayBanners == enabled) return;
+    final settings = state.settings;
+    emit(SettingsSaving(settings: settings));
+    await _complete(() async {
+      await _settingsRepository.setAutoplayBanners(enabled);
+      return settings.copyWith(autoplayBanners: enabled);
+    });
   }
 
   Future<void> _complete(Future<UserSettings> Function() operation) async {

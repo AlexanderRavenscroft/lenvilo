@@ -13,6 +13,7 @@ class AppTile extends StatelessWidget {
   final bool emphasized;
   final VoidCallback? onPressed;
   final String? trailingLabel;
+  final Widget? trailing;
   final Widget? child;
 
   const AppTile({
@@ -23,8 +24,9 @@ class AppTile extends StatelessWidget {
     this.emphasized = false,
     this.onPressed,
     this.trailingLabel,
+    this.trailing,
     this.child,
-  });
+  }) : assert(trailing == null || trailingLabel == null);
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +35,9 @@ class AppTile extends StatelessWidget {
     final tileIcon = icon;
     final tileSubtitle = subtitle;
     final tileTrailingLabel = trailingLabel;
-    final showChevron = onPressed != null && child == null;
+    final tileTrailing = trailing;
+    final showChevron =
+        onPressed != null && child == null && tileTrailing == null;
 
     return Material(
       color: colors.surfaceContainer,
@@ -96,9 +100,13 @@ class AppTile extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (tileTrailingLabel != null || showChevron)
+                  if (tileTrailing != null ||
+                      tileTrailingLabel != null ||
+                      showChevron)
                     const Gap(AppSpacing.md),
-                  if (tileTrailingLabel != null)
+                  if (tileTrailing != null)
+                    tileTrailing
+                  else if (tileTrailingLabel != null)
                     Text(
                       tileTrailingLabel,
                       style: theme.textTheme.titleSmall?.copyWith(

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:storefront/app/app_routing.dart';
 import 'package:storefront/features/cart/presentation/widgets/cart_button.dart';
+import 'package:storefront/features/settings/presentation/cubits/settings/settings_cubit.dart';
 import 'package:storefront/features/store/domain/home_banner.dart';
 import 'package:storefront/features/store/domain/store_repository.dart';
 import 'package:storefront/features/store/presentation/cubits/home_banners/home_banners_cubit.dart';
@@ -140,6 +141,10 @@ class _HomeBanners extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final autoplayBanners = context.select(
+      (SettingsCubit cubit) => cubit.state.settings.autoplayBanners,
+    );
+
     return BlocBuilder<HomeBannersCubit, HomeBannersState>(
       builder: (context, state) {
         if (state is HomeBannersInitial || state is HomeBannersLoading) {
@@ -158,6 +163,7 @@ class _HomeBanners extends StatelessWidget {
         final banners = (state as HomeBannersLoaded).banners;
         return Slideshow<HomeBanner>(
           slides: banners,
+          autoPlay: autoplayBanners,
           titleBuilder: (banner) => banner.title,
           descriptionBuilder: (banner) => banner.description,
           imageBuilder: (banner) => NetworkImage(banner.imageUrl),
