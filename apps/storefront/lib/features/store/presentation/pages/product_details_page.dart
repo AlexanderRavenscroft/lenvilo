@@ -13,6 +13,7 @@ import 'package:storefront/features/store/presentation/widgets/brand_label.dart'
 import 'package:storefront/features/store/presentation/widgets/product_image_gallery.dart';
 import 'package:storefront/features/store/presentation/widgets/wishlist_button.dart';
 import 'package:storefront/shared/formatters/money_formatter.dart';
+import 'package:storefront/shared/widgets/app_message_view.dart';
 import 'package:storefront/shared/widgets/app_snack_bar.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_radius.dart';
@@ -80,19 +81,11 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       body: Center(
         child: message == null
             ? const CircularProgressIndicator()
-            : Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(message, textAlign: TextAlign.center),
-                    const Gap(AppSpacing.md),
-                    TextButton(
-                      onPressed: () =>
-                          setState(() => _productFuture = _loadProduct()),
-                      child: const Text('Retry'),
-                    ),
-                  ],
+            : SingleChildScrollView(
+                child: AppMessageView(
+                  message: message,
+                  onRetry: () =>
+                      setState(() => _productFuture = _loadProduct()),
                 ),
               ),
       ),
@@ -183,8 +176,8 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        if (product.originalPriceMinor
-                            case final originalPrice?)
+                        if (product.originalPriceMinor case final originalPrice?
+                            when discount != null)
                           Text(
                             MoneyFormatter.usd(originalPrice),
                             style: theme.textTheme.bodyMedium?.copyWith(

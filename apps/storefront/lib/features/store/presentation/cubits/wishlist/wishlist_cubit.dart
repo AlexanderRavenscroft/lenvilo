@@ -57,12 +57,12 @@ class WishlistCubit extends Cubit<WishlistState> {
 
   Future<StoreExceptionCode?> toggleProduct(Product product) async {
     final userId = _userId;
-    final products = switch (state) {
-      WishlistLoaded(:final products) => products,
-      WishlistFailure(:final products) => products,
-      _ => null,
-    };
-    if (isClosed || userId == null || products == null) {
+    final products = state.products;
+    if (isClosed ||
+        userId == null ||
+        state is WishlistLoading ||
+        state is WishlistSaving ||
+        products == null) {
       return null;
     }
     final wasSaved = products.any((item) => item.id == product.id);

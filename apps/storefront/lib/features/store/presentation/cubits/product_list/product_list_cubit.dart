@@ -18,28 +18,6 @@ class ProductListCubit extends Cubit<ProductListState> {
 
   Future<void> loadProducts() => _loadProducts(state.selectedCategoryId);
 
-  Future<void> selectCategory(int? categoryId) async {
-    if (isClosed || categoryId == state.selectedCategoryId) return;
-    await _loadProducts(categoryId);
-  }
-
-  void searchProducts(String value) {
-    final query = value.trim();
-    if (isClosed || query == state.searchQuery) return;
-    _searchDebounce?.cancel();
-    emit(
-      ProductListLoading(
-        selectedCategoryId: state.selectedCategoryId,
-        searchQuery: query,
-      ),
-    );
-    if (query.isEmpty) {
-      loadProducts();
-      return;
-    }
-    _searchDebounce = Timer(const Duration(milliseconds: 300), loadProducts);
-  }
-
   Future<void> loadLatestProducts() async {
     if (isClosed) return;
     _searchDebounce?.cancel();
@@ -60,6 +38,32 @@ class ProductListCubit extends Cubit<ProductListState> {
         ),
       );
     }
+  }
+
+  Future<void> selectCategory(int? categoryId) async {
+    if (isClosed || categoryId == state.selectedCategoryId) return;
+    await _loadProducts(categoryId);
+  }
+
+  void searchProducts(String value) {
+    final query = value.trim();
+    if (isClosed || query == state.searchQuery) return;
+    _searchDebounce?.cancel();
+    emit(
+      ProductListLoading(
+        selectedCategoryId: state.selectedCategoryId,
+        searchQuery: query,
+      ),
+    );
+    if (query.isEmpty) {
+      unawaited(loadProducts());
+      return;
+    }
+
+    _searchDebounce = Timer(
+      const Duration(milliseconds: 300),
+      () => unawaited(loadProducts()),
+    );
   }
 
   Future<void> _loadProducts(int? categoryId) async {

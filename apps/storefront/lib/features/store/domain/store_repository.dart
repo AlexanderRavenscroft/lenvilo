@@ -6,7 +6,7 @@ abstract interface class StoreRepository {
   Future<List<Product>> getLatestProducts({int limit = 6});
 
   Future<List<Product>> getProducts({
-    int limit = 6,
+    int limit = 30,
     int? categoryId,
     String searchQuery = '',
   });

@@ -22,13 +22,9 @@ class WishlistPage extends StatelessWidget {
         onRefresh: context.read<WishlistCubit>().loadProducts,
         child: BlocBuilder<WishlistCubit, WishlistState>(
           builder: (context, state) {
-            final products = switch (state) {
-              WishlistLoaded(:final products) => products,
-              WishlistSaving(:final products) => products,
-              WishlistFailure(:final products) => products,
-              WishlistLoading() => null,
-            };
+            final products = state.products;
             return CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
                 const SliverToBoxAdapter(child: Gap(AppSpacing.md)),
                 if (state is WishlistLoading)

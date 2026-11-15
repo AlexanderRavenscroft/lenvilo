@@ -18,7 +18,7 @@ class StoreRepositoryImpl implements StoreRepository {
     try {
       final rows = await _supabaseClient
           .from('products')
-          .select('*, brand:brands(*), category:categories(*)')
+          .select(ProductMapper.selectColumns())
           .order('created_at', ascending: false)
           .order('id', ascending: false)
           .limit(limit);
@@ -38,7 +38,7 @@ class StoreRepositoryImpl implements StoreRepository {
     try {
       var query = _supabaseClient
           .from('products')
-          .select('*, brand:brands(*), category:categories!inner(*)');
+          .select(ProductMapper.selectColumns(innerCategory: true));
 
       if (categoryId != null) {
         query = query.eq('category.id', categoryId);
@@ -66,7 +66,7 @@ class StoreRepositoryImpl implements StoreRepository {
     try {
       final row = await _supabaseClient
           .from('products')
-          .select('*, brand:brands(*), category:categories(*)')
+          .select(ProductMapper.selectColumns())
           .eq('id', id)
           .maybeSingle();
 
@@ -107,9 +107,7 @@ class StoreRepositoryImpl implements StoreRepository {
     try {
       final rows = await _supabaseClient
           .from('wishlist_items')
-          .select(
-            'product:products!inner(*, brand:brands(*), category:categories(*))',
-          )
+          .select('product:products!inner(${ProductMapper.selectColumns()})')
           .eq('user_id', userId)
           .order('created_at', ascending: false)
           .order('product_id');

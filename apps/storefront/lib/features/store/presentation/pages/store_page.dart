@@ -129,6 +129,7 @@ class _StoreViewState extends State<_StoreView> {
               },
               child: BlocBuilder<ProductListCubit, ProductListState>(
                 builder: (context, state) => CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
                   key: ValueKey((state.selectedCategoryId, state.searchQuery)),
                   slivers: [_buildProducts(context, state)],
                 ),

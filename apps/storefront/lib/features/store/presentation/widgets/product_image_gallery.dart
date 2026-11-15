@@ -41,7 +41,7 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
             itemCount: widget.imageUrls.length,
             onPageChanged: (index) => setState(() => _selectedIndex = index),
             itemBuilder: (context, index) =>
-                _buildImage(context, widget.imageUrls[index], fit: BoxFit.fill),
+                _buildImage(context, widget.imageUrls[index]),
           ),
           if (widget.imageUrls.length > 1)
             Positioned(
@@ -88,10 +88,11 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
     );
   }
 
-  Widget _buildImage(BuildContext context, String url, {required BoxFit fit}) {
+  Widget _buildImage(BuildContext context, String url) {
     return Image.network(
       url,
-      fit: fit,
+      fit: BoxFit.fill,
+      semanticLabel: widget.productName,
       loadingBuilder: (context, child, progress) => progress == null
           ? child
           : const Center(child: CircularProgressIndicator()),

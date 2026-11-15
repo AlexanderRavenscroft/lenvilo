@@ -29,7 +29,7 @@ class ProductGrid extends StatelessWidget {
           crossAxisCount: 2,
           crossAxisSpacing: AppSpacing.md,
           mainAxisSpacing: AppSpacing.lg,
-          childAspectRatio: 0.6,
+          childAspectRatio: 0.62,
         ),
         itemCount: products.length,
         itemBuilder: (context, index) {
@@ -72,7 +72,7 @@ class _ProductCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             AspectRatio(
-              aspectRatio: 1,
+              aspectRatio: 1.1,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -169,8 +169,8 @@ class _ProductCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (product.originalPriceMinor
-                            case final originalPrice?) ...[
+                        if (product.originalPriceMinor case final originalPrice?
+                            when discount != null) ...[
                           const Gap(AppSpacing.sm),
                           Flexible(
                             child: Text(

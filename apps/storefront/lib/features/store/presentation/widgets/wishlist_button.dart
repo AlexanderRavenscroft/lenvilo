@@ -14,22 +14,18 @@ class WishlistButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return BlocSelector<WishlistCubit, WishlistState, (bool, bool, bool)>(
-      selector: (state) {
-        final products = switch (state) {
-          WishlistLoaded(:final products) => products,
-          WishlistSaving(:final products) => products,
-          WishlistFailure(:final products) => products ?? const <Product>[],
-          WishlistLoading() => const <Product>[],
-        };
-        return (
-          products.any((item) => item.id == product.id),
-          state is WishlistLoading || state is WishlistSaving,
-          state is WishlistFailure && state.products == null,
-        );
-      },
+    return BlocSelector<
+      WishlistCubit,
+      WishlistState,
+      ({bool isSaved, bool isBusy, bool canRetry})
+    >(
+      selector: (state) => (
+        isSaved: state.products?.any((item) => item.id == product.id) ?? false,
+        isBusy: state is WishlistLoading || state is WishlistSaving,
+        canRetry: state is WishlistFailure && state.products == null,
+      ),
       builder: (context, selection) {
-        final (isSaved, isBusy, canRetry) = selection;
+        final (:isSaved, :isBusy, :canRetry) = selection;
         return IconButton.filledTonal(
           onPressed: isBusy
               ? null

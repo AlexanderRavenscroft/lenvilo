@@ -3,6 +3,8 @@ part of 'wishlist_cubit.dart';
 @immutable
 sealed class WishlistState {
   const WishlistState();
+
+  List<Product>? get products => null;
 }
 
 final class WishlistLoading extends WishlistState {
@@ -10,6 +12,7 @@ final class WishlistLoading extends WishlistState {
 }
 
 final class WishlistLoaded extends WishlistState {
+  @override
   final List<Product> products;
 
   WishlistLoaded(List<Product> products)
@@ -17,6 +20,7 @@ final class WishlistLoaded extends WishlistState {
 }
 
 final class WishlistSaving extends WishlistState {
+  @override
   final List<Product> products;
 
   WishlistSaving(List<Product> products)
@@ -25,6 +29,8 @@ final class WishlistSaving extends WishlistState {
 
 final class WishlistFailure extends WishlistState {
   final StoreExceptionCode error;
+
+  @override
   final List<Product>? products;
 
   WishlistFailure(this.error, {List<Product>? products})

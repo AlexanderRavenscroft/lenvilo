@@ -10,8 +10,8 @@ import 'package:storefront/utils/app_logger.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class CartRepositoryImpl implements CartRepository {
-  static const _itemColumns =
-      'quantity, product:products!inner(*, brand:brands(*), category:categories(*))';
+  static final _itemColumns =
+      'quantity, product:products!inner(${ProductMapper.selectColumns()})';
 
   final _supabaseClient = Supabase.instance.client;
 
