@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:storefront/app/session/session_cubit.dart';
 import 'package:storefront/features/profiles/domain/address_repository.dart';
 import 'package:storefront/features/profiles/domain/user_address.dart';
-import 'package:storefront/features/profiles/presentation/cubits/addresses/addresses_cubit.dart';
+import 'package:storefront/features/profiles/presentation/cubits/edit_address/edit_address_cubit.dart';
 import 'package:storefront/features/profiles/presentation/profile_failure_message_mapper.dart';
 import 'package:storefront/shared/widgets/app_snack_bar.dart';
 import 'package:storefront/theme/app_icons.dart';
@@ -23,7 +23,7 @@ class EditAddressPage extends StatelessWidget {
     if (session is! SessionAuthenticated) return const SizedBox.shrink();
 
     return BlocProvider(
-      create: (context) => AddressesCubit(
+      create: (context) => EditAddressCubit(
         addressRepository: context.read<AddressRepository>(),
         userId: session.profile.id,
       ),
@@ -43,40 +43,47 @@ class EditAddressView extends StatefulWidget {
 
 class _EditAddressViewState extends State<EditAddressView> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _name;
-  late final TextEditingController _phone;
-  late final TextEditingController _street;
-  late final TextEditingController _line2;
-  late final TextEditingController _city;
-  late final TextEditingController _state;
-  late final TextEditingController _postalCode;
-  late final TextEditingController _country;
+  bool _hasSubmitted = false;
+  late final TextEditingController _recipientNameController;
+  late final TextEditingController _phoneNumberController;
+  late final TextEditingController _addressLine1Controller;
+  late final TextEditingController _addressLine2Controller;
+  late final TextEditingController _cityController;
+  late final TextEditingController _regionController;
+  late final TextEditingController _postalCodeController;
+  late final TextEditingController _countryCodeController;
 
   @override
   void initState() {
     super.initState();
     final address = widget.address;
-    _name = TextEditingController(text: address?.recipientName);
-    _phone = TextEditingController(text: address?.phoneNumber);
-    _street = TextEditingController(text: address?.addressLine1);
-    _line2 = TextEditingController(text: address?.addressLine2);
-    _city = TextEditingController(text: address?.city);
-    _state = TextEditingController(text: address?.state);
-    _postalCode = TextEditingController(text: address?.postalCode);
-    _country = TextEditingController(text: address?.countryCode);
+    _recipientNameController = TextEditingController(
+      text: address?.recipientName,
+    );
+    _phoneNumberController = TextEditingController(text: address?.phoneNumber);
+    _addressLine1Controller = TextEditingController(
+      text: address?.addressLine1,
+    );
+    _addressLine2Controller = TextEditingController(
+      text: address?.addressLine2,
+    );
+    _cityController = TextEditingController(text: address?.city);
+    _regionController = TextEditingController(text: address?.state);
+    _postalCodeController = TextEditingController(text: address?.postalCode);
+    _countryCodeController = TextEditingController(text: address?.countryCode);
   }
 
   @override
   void dispose() {
     for (final controller in [
-      _name,
-      _phone,
-      _street,
-      _line2,
-      _city,
-      _state,
-      _postalCode,
-      _country,
+      _recipientNameController,
+      _phoneNumberController,
+      _addressLine1Controller,
+      _addressLine2Controller,
+      _cityController,
+      _regionController,
+      _postalCodeController,
+      _countryCodeController,
     ]) {
       controller.dispose();
     }
@@ -85,30 +92,28 @@ class _EditAddressViewState extends State<EditAddressView> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    return BlocConsumer<AddressesCubit, AddressesState>(
+    return BlocConsumer<EditAddressCubit, EditAddressState>(
       listener: (context, state) {
-        if (state.isSaving) {
+        if (state is EditAddressSaving) {
           EasyLoading.show(
             status: 'Saving...',
             maskType: EasyLoadingMaskType.black,
           );
-        } else if (state.savedAddress != null) {
+        } else if (state is EditAddressSuccess) {
           EasyLoading.dismiss();
           AppSnackBar.showSnackBar(context, 'Address saved.');
-          context.pop<UserAddress>(state.savedAddress);
-        } else if (state.error != null) {
+          context.pop<UserAddress>(state.address);
+        } else if (state is EditAddressFailure) {
           EasyLoading.dismiss();
           AppSnackBar.showSnackBar(
             context,
-            ProfileFailureMessageMapper.forAddressSave(state.error!),
+            ProfileFailureMessageMapper.forAddressSave(state.code),
             type: SnackBarType.error,
           );
         }
       },
       builder: (context, state) {
-        final isSaving = state.isSaving;
+        final isSaving = state is EditAddressSaving;
         return PopScope<UserAddress>(
           canPop: !isSaving,
           child: Scaffold(
@@ -116,8 +121,6 @@ class _EditAddressViewState extends State<EditAddressView> {
               title: Text(
                 widget.address == null ? 'Add address' : 'Edit address',
               ),
-              backgroundColor: colors.surface,
-              foregroundColor: colors.onSurface,
               automaticallyImplyLeading: false,
               actions: [
                 IconButton(
@@ -134,14 +137,15 @@ class _EditAddressViewState extends State<EditAddressView> {
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 child: Form(
                   key: _formKey,
-                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  autovalidateMode: _hasSubmitted
+                      ? AutovalidateMode.onUserInteraction
+                      : AutovalidateMode.disabled,
                   child: AutofillGroup(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Gap(AppSpacing.sm),
                         _field(
-                          controller: _name,
+                          controller: _recipientNameController,
                           label: 'Name',
                           icon: AppIcons.profile,
                           isSaving: isSaving,
@@ -149,7 +153,7 @@ class _EditAddressViewState extends State<EditAddressView> {
                         ),
                         const Gap(AppSpacing.lg),
                         _field(
-                          controller: _phone,
+                          controller: _phoneNumberController,
                           label: 'Phone number',
                           icon: AppIcons.phone,
                           isSaving: isSaving,
@@ -159,7 +163,7 @@ class _EditAddressViewState extends State<EditAddressView> {
                         const Gap(AppSpacing.lg),
                         _pair(
                           _field(
-                            controller: _street,
+                            controller: _addressLine1Controller,
                             label: 'Street',
                             icon: AppIcons.address,
                             isSaving: isSaving,
@@ -168,7 +172,7 @@ class _EditAddressViewState extends State<EditAddressView> {
                             ],
                           ),
                           _field(
-                            controller: _postalCode,
+                            controller: _postalCodeController,
                             label: 'Postal code',
                             icon: AppIcons.postalCode,
                             isSaving: isSaving,
@@ -178,7 +182,7 @@ class _EditAddressViewState extends State<EditAddressView> {
                         ),
                         const Gap(AppSpacing.lg),
                         _field(
-                          controller: _line2,
+                          controller: _addressLine2Controller,
                           label: 'Apartment, suite, etc.',
                           icon: AppIcons.apartment,
                           isSaving: isSaving,
@@ -190,14 +194,14 @@ class _EditAddressViewState extends State<EditAddressView> {
                         const Gap(AppSpacing.lg),
                         _pair(
                           _field(
-                            controller: _city,
+                            controller: _cityController,
                             label: 'City',
                             icon: AppIcons.city,
                             isSaving: isSaving,
                             autofillHints: const [AutofillHints.addressCity],
                           ),
                           _field(
-                            controller: _state,
+                            controller: _regionController,
                             label: 'State',
                             icon: AppIcons.region,
                             isSaving: isSaving,
@@ -207,7 +211,7 @@ class _EditAddressViewState extends State<EditAddressView> {
                         ),
                         const Gap(AppSpacing.lg),
                         _field(
-                          controller: _country,
+                          controller: _countryCodeController,
                           label: 'Country',
                           icon: AppIcons.country,
                           isSaving: isSaving,
@@ -293,19 +297,20 @@ class _EditAddressViewState extends State<EditAddressView> {
   }
 
   void _saveAddress() {
+    if (!_hasSubmitted) setState(() => _hasSubmitted = true);
     if (!(_formKey.currentState?.validate() ?? false)) return;
     FocusScope.of(context).unfocus();
-    context.read<AddressesCubit>().saveAddress(
+    context.read<EditAddressCubit>().saveAddress(
       UserAddress(
         id: widget.address?.id,
-        recipientName: _name.text,
-        phoneNumber: _phone.text,
-        addressLine1: _street.text,
-        addressLine2: _line2.text,
-        city: _city.text,
-        state: _state.text,
-        postalCode: _postalCode.text,
-        countryCode: _country.text,
+        recipientName: _recipientNameController.text,
+        phoneNumber: _phoneNumberController.text,
+        addressLine1: _addressLine1Controller.text,
+        addressLine2: _addressLine2Controller.text,
+        city: _cityController.text,
+        state: _regionController.text,
+        postalCode: _postalCodeController.text,
+        countryCode: _countryCodeController.text,
       ),
     );
   }

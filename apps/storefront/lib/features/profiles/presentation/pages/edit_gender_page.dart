@@ -90,8 +90,6 @@ class _EditGenderViewState extends State<EditGenderView> {
           child: Scaffold(
             appBar: AppBar(
               title: const Text('Edit gender'),
-              backgroundColor: Theme.of(context).colorScheme.surface,
-              foregroundColor: Theme.of(context).colorScheme.onSurface,
               automaticallyImplyLeading: false,
               actions: [
                 IconButton(
@@ -122,14 +120,35 @@ class _EditGenderViewState extends State<EditGenderView> {
                         side: BorderSide(color: colors.outlineVariant),
                       ),
                       clipBehavior: Clip.antiAlias,
-                      child: Column(
-                        children: [
-                          for (final gender in ProfileGender.values) ...[
-                            if (gender != ProfileGender.values.first)
-                              Divider(height: 1, color: colors.outlineVariant),
-                            _buildOption(context, gender, isSaving),
+                      child: RadioGroup<ProfileGender>(
+                        groupValue: _selectedGender,
+                        onChanged: (gender) {
+                          if (isSaving) return;
+                          setState(() => _selectedGender = gender);
+                        },
+                        child: Column(
+                          children: [
+                            for (final gender in ProfileGender.values) ...[
+                              if (gender != ProfileGender.values.first)
+                                Divider(
+                                  height: 1,
+                                  color: colors.outlineVariant,
+                                ),
+                              RadioListTile<ProfileGender>(
+                                value: gender,
+                                enabled: !isSaving,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.lg,
+                                  vertical: AppSpacing.sm,
+                                ),
+                                title: Text(
+                                  gender.label,
+                                  style: theme.textTheme.titleSmall,
+                                ),
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
                   ],
@@ -141,11 +160,6 @@ class _EditGenderViewState extends State<EditGenderView> {
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.full),
-                    ),
-                  ),
                   onPressed: canSave ? _saveGender : null,
                   child: Text(isSaving ? 'Saving...' : 'Save'),
                 ),
@@ -154,53 +168,6 @@ class _EditGenderViewState extends State<EditGenderView> {
           ),
         );
       },
-    );
-  }
-
-  Widget _buildOption(
-    BuildContext context,
-    ProfileGender gender,
-    bool isSaving,
-  ) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final isSelected = _selectedGender == gender;
-    final VoidCallback? onTap = isSaving
-        ? null
-        : () => setState(() => _selectedGender = gender);
-
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Row(
-          children: [
-            Container(
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: isSelected ? colors.primary : null,
-                border: Border.all(
-                  color: isSelected ? colors.primary : colors.onSurfaceVariant,
-                  width: 2,
-                ),
-              ),
-              child: isSelected
-                  ? Icon(
-                      AppIcons.check,
-                      color: colors.onPrimary,
-                      size: AppIconSizes.small,
-                    )
-                  : null,
-            ),
-            const Gap(AppSpacing.lg),
-            Expanded(
-              child: Text(gender.label, style: theme.textTheme.titleSmall),
-            ),
-          ],
-        ),
-      ),
     );
   }
 

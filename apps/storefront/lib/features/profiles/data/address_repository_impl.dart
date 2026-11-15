@@ -74,6 +74,25 @@ class AddressRepositoryImpl implements AddressRepository {
     }
   }
 
+  @override
+  Future<void> deleteAddress({
+    required String userId,
+    required String addressId,
+  }) async {
+    _requireUser(userId);
+    try {
+      await _supabaseClient
+          .from('addresses')
+          .delete()
+          .eq('id', addressId)
+          .eq('user_id', userId)
+          .select('id')
+          .single();
+    } catch (error, stackTrace) {
+      Error.throwWithStackTrace(_mapException(error, stackTrace), stackTrace);
+    }
+  }
+
   void _requireUser(String userId) {
     if (_supabaseClient.auth.currentUser?.id != userId) {
       throw const ProfileException(ProfileExceptionCode.unauthenticated);

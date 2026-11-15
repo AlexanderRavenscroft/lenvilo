@@ -6,7 +6,7 @@ import 'package:storefront/features/profiles/domain/address_repository.dart';
 import 'package:storefront/features/profiles/domain/user_address.dart';
 import 'package:storefront/features/profiles/presentation/cubits/addresses/addresses_cubit.dart';
 import 'package:storefront/features/profiles/presentation/profile_failure_message_mapper.dart';
-import 'package:storefront/theme/app_radius.dart';
+import 'package:storefront/shared/widgets/app_message_view.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 class AddressSelectionSheet extends StatefulWidget {
@@ -22,10 +22,6 @@ class AddressSelectionSheet extends StatefulWidget {
     useRootNavigator: true,
     useSafeArea: true,
     isScrollControlled: true,
-    showDragHandle: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
-    ),
     builder: (context) {
       final session = context.read<SessionCubit>().state;
       if (session is! SessionAuthenticated) return const SizedBox.shrink();
@@ -57,7 +53,7 @@ class _AddressSelectionSheetState extends State<AddressSelectionSheet> {
       BlocBuilder<AddressesCubit, AddressesState>(
         builder: (context, state) {
           final addresses = state.addresses;
-          final isLoaded = !state.isLoading && state.error == null;
+          final isLoaded = state is AddressesLoaded;
           final selected = isLoaded ? _selectedAddress(addresses) : null;
 
           return ConstrainedBox(
@@ -106,29 +102,21 @@ class _AddressSelectionSheetState extends State<AddressSelectionSheet> {
     List<UserAddress> addresses,
     UserAddress? selected,
   ) {
-    if (state.isLoading) {
+    if (state is AddressesLoading) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
         child: Center(heightFactor: 1, child: CircularProgressIndicator()),
       );
     }
-    if (state.error != null) {
-      final error = state.error!;
+    if (state is AddressesFailure) {
+      final error = state.code;
       return Center(
         heightFactor: 1,
         child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                ProfileFailureMessageMapper.forAddressLoad(error),
-                textAlign: TextAlign.center,
-              ),
-              TextButton(
-                onPressed: context.read<AddressesCubit>().loadAddresses,
-                child: const Text('Retry'),
-              ),
-            ],
+          child: AppMessageView(
+            message: ProfileFailureMessageMapper.forAddressLoad(error),
+            onRetry: context.read<AddressesCubit>().loadAddresses,
+            padding: EdgeInsets.zero,
           ),
         ),
       );

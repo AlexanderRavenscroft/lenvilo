@@ -63,6 +63,20 @@ abstract final class AppTheme {
         scrolledUnderElevation: 0,
         actionsPadding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
       ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        showDragHandle: true,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadius.xl),
+          ),
+        ),
+      ),
+      listTileTheme: ListTileThemeData(
+        selectedTileColor: colors.surfaceContainer,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
+      ),
       iconTheme: theme.iconTheme.copyWith(
         size: AppIconSizes.medium,
         fill: 0,

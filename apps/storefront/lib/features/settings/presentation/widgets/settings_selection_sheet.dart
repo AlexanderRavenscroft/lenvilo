@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
-import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 class SettingsSelectionSheet<T> extends StatelessWidget {
@@ -31,10 +30,6 @@ class SettingsSelectionSheet<T> extends StatelessWidget {
     useRootNavigator: true,
     useSafeArea: true,
     isScrollControlled: true,
-    showDragHandle: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
-    ),
     builder: (context) => SettingsSelectionSheet<V>(
       title: title,
       selectedValue: selectedValue,
@@ -99,11 +94,7 @@ class SettingsSelectionSheet<T> extends StatelessWidget {
                                 fill: isSelected ? 1 : 0,
                               ),
                         selected: isSelected,
-                        selectedTileColor: theme.colorScheme.surfaceContainer,
                         controlAffinity: ListTileControlAffinity.trailing,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.md),
-                        ),
                       );
                     },
                   ),

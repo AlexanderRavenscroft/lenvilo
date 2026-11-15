@@ -7,4 +7,9 @@ abstract interface class AddressRepository {
     required String userId,
     required UserAddress address,
   });
+
+  Future<void> deleteAddress({
+    required String userId,
+    required String addressId,
+  });
 }

@@ -46,14 +46,15 @@ class _ShippingAddressViewState extends State<_ShippingAddressView> {
     BuildContext context,
   ) => BlocConsumer<AddressesCubit, AddressesState>(
     listener: (context, state) {
-      if (!state.isLoading) {
+      if (state is AddressesLoaded || state is AddressesFailure) {
         widget.onChanged?.call(_selectedAddress ?? state.addresses.firstOrNull);
       }
     },
     builder: (context, state) {
       final theme = Theme.of(context);
       final address = _selectedAddress ?? state.addresses.firstOrNull;
-      final error = state.error;
+      final isLoading = state is AddressesLoading;
+      final error = state is AddressesFailure ? state.code : null;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -69,9 +70,7 @@ class _ShippingAddressViewState extends State<_ShippingAddressView> {
               ),
               const Gap(AppSpacing.sm),
               TextButton(
-                onPressed: state.isLoading
-                    ? null
-                    : () => _changeAddress(address),
+                onPressed: isLoading ? null : () => _changeAddress(address),
                 child: const Text(
                   'Change',
                   semanticsLabel: 'Change shipping address',
@@ -80,7 +79,7 @@ class _ShippingAddressViewState extends State<_ShippingAddressView> {
             ],
           ),
           const Gap(AppSpacing.sm),
-          if (state.isLoading)
+          if (isLoading)
             const LinearProgressIndicator(semanticsLabel: 'Loading addresses')
           else if (error != null && address == null) ...[
             Text(ProfileFailureMessageMapper.forAddressLoad(error)),

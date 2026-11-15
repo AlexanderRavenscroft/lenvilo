@@ -8,7 +8,10 @@ import 'package:storefront/features/profiles/domain/address_repository.dart';
 import 'package:storefront/features/profiles/domain/user_address.dart';
 import 'package:storefront/features/profiles/presentation/cubits/addresses/addresses_cubit.dart';
 import 'package:storefront/features/profiles/presentation/profile_failure_message_mapper.dart';
+import 'package:storefront/shared/widgets/app_message_view.dart';
+import 'package:storefront/shared/widgets/app_snack_bar.dart';
 import 'package:storefront/shared/widgets/app_tile.dart';
+import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 class AddressesPage extends StatelessWidget {
@@ -35,50 +38,54 @@ class _AddressesView extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Addresses')),
     body: SafeArea(
-      child: BlocBuilder<AddressesCubit, AddressesState>(
+      child: BlocConsumer<AddressesCubit, AddressesState>(
+        listener: (context, state) {
+          if (state is! AddressDeleteFailure) {
+            return;
+          }
+          AppSnackBar.showSnackBar(
+            context,
+            ProfileFailureMessageMapper.forAddressDelete(state.code),
+            type: SnackBarType.error,
+          );
+        },
         builder: (context, state) {
-          if (state.isLoading) {
+          if (state is AddressesLoading) {
             return const Center(child: CircularProgressIndicator());
           }
-          if (state.error != null) {
-            final error = state.error!;
+          if (state is AddressesFailure) {
+            final error = state.code;
             return Center(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      ProfileFailureMessageMapper.forAddressLoad(error),
-                      textAlign: TextAlign.center,
-                    ),
-                    TextButton(
-                      onPressed: context.read<AddressesCubit>().loadAddresses,
-                      child: const Text('Retry'),
-                    ),
-                  ],
+                child: AppMessageView(
+                  message: ProfileFailureMessageMapper.forAddressLoad(error),
+                  onRetry: context.read<AddressesCubit>().loadAddresses,
+                  padding: EdgeInsets.zero,
                 ),
               ),
             );
           }
           final addresses = state.addresses;
+          final isDeleting = state is AddressDeleting;
+          if (addresses.isEmpty) return _buildEmpty(context);
           return ListView(
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
-              if (addresses.isEmpty) const Text('No saved addresses yet.'),
               for (final address in addresses) ...[
                 AppTile(
                   title: address.recipientName,
                   subtitle:
                       '${address.phoneNumber}\n${address.formattedAddress}',
-                  trailingLabel: 'Edit',
-                  onPressed: () => _editAddress(context, address),
+                  trailing: _buildDeleteButton(context, address, isDeleting),
+                  onPressed: isDeleting
+                      ? null
+                      : () => _editAddress(context, address),
                 ),
                 const Gap(AppSpacing.lg),
               ],
-              if (addresses.isEmpty) const Gap(AppSpacing.lg),
               FilledButton(
-                onPressed: () => _editAddress(context),
+                onPressed: isDeleting ? null : () => _editAddress(context),
                 child: const Text('Add new address'),
               ),
             ],
@@ -87,6 +94,53 @@ class _AddressesView extends StatelessWidget {
       ),
     ),
   );
+
+  Widget _buildDeleteButton(
+    BuildContext context,
+    UserAddress address,
+    bool isDeleting,
+  ) {
+    final addressId = address.id;
+    return IconButton(
+      tooltip: 'Delete address',
+      color: Theme.of(context).colorScheme.error,
+      onPressed: isDeleting || addressId == null
+          ? null
+          : () => context.read<AddressesCubit>().deleteAddress(addressId),
+      icon: const Icon(AppIcons.delete, size: AppIconSizes.large),
+    );
+  }
+
+  Widget _buildEmpty(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              AppIcons.address,
+              size: AppIconSizes.hero,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            const Gap(AppSpacing.lg),
+            Text(
+              'No saved addresses yet.',
+              style: theme.textTheme.titleLarge,
+              textAlign: TextAlign.center,
+            ),
+            const Gap(AppSpacing.xl),
+            FilledButton(
+              onPressed: () => _editAddress(context),
+              child: const Text('Add new address'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Future<void> _editAddress(
     BuildContext context, [

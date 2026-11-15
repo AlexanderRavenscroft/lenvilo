@@ -44,6 +44,7 @@ class EditNameView extends StatefulWidget {
 
 class _EditNameViewState extends State<EditNameView> {
   final _formKey = GlobalKey<FormState>();
+  bool _hasSubmitted = false;
   late final TextEditingController _fullNameController;
 
   @override
@@ -92,8 +93,6 @@ class _EditNameViewState extends State<EditNameView> {
           child: Scaffold(
             appBar: AppBar(
               title: const Text('Edit full name'),
-              backgroundColor: colors.surface,
-              foregroundColor: colors.onSurface,
               automaticallyImplyLeading: false,
               actions: [
                 IconButton(
@@ -108,7 +107,9 @@ class _EditNameViewState extends State<EditNameView> {
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: Form(
                   key: _formKey,
-                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  autovalidateMode: _hasSubmitted
+                      ? AutovalidateMode.onUserInteraction
+                      : AutovalidateMode.disabled,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -137,14 +138,11 @@ class _EditNameViewState extends State<EditNameView> {
                             value == null || value.trim().isEmpty
                             ? 'Enter your full name.'
                             : null,
-                        onFieldSubmitted: (_) => _saveProfile(),
+                        onFieldSubmitted: (_) => _saveName(),
                       ),
                       const Gap(AppSpacing.xl),
                       FilledButton(
-                        style: FilledButton.styleFrom(
-                          shape: const StadiumBorder(),
-                        ),
-                        onPressed: isSaving ? null : _saveProfile,
+                        onPressed: isSaving ? null : _saveName,
                         child: Text(isSaving ? 'Saving...' : 'Save'),
                       ),
                     ],
@@ -158,7 +156,8 @@ class _EditNameViewState extends State<EditNameView> {
     );
   }
 
-  void _saveProfile() {
+  void _saveName() {
+    if (!_hasSubmitted) setState(() => _hasSubmitted = true);
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     FocusScope.of(context).unfocus();

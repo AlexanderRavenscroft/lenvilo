@@ -92,15 +92,15 @@ class ProfilePage extends StatelessWidget {
                     ),
                     const Gap(_tileSpacing),
                     AppTile(
-                      title: 'App settings',
+                      title: 'Saved addresses',
                       onPressed: () =>
-                          context.pushNamed(AppRoute.settings.name),
+                          context.pushNamed(AppRoute.addresses.name),
                     ),
                     const Gap(_tileSpacing),
                     AppTile(
-                      title: 'Addresses',
+                      title: 'App settings',
                       onPressed: () =>
-                          context.pushNamed(AppRoute.addresses.name),
+                          context.pushNamed(AppRoute.settings.name),
                     ),
                     const Gap(AppSpacing.xxl),
 

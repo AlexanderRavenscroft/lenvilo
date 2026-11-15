@@ -8,6 +8,10 @@ abstract final class ProfileFailureMessageMapper {
   static String forAddressSave(ProfileExceptionCode code) =>
       _addressMessage(code) ?? 'Could not save your address. Please try again.';
 
+  static String forAddressDelete(ProfileExceptionCode code) =>
+      _addressMessage(code) ??
+      'Could not remove your address. Please try again.';
+
   static String? _addressMessage(ProfileExceptionCode code) => switch (code) {
     ProfileExceptionCode.notFound => 'This address no longer exists.',
     ProfileExceptionCode.permissionDenied =>

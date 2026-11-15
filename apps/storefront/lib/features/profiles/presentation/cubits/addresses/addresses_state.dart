@@ -1,18 +1,33 @@
 part of 'addresses_cubit.dart';
 
 @immutable
-final class AddressesState {
+sealed class AddressesState {
   final List<UserAddress> addresses;
-  final bool isLoading;
-  final bool isSaving;
-  final ProfileExceptionCode? error;
-  final UserAddress? savedAddress;
 
-  AddressesState({
-    List<UserAddress> addresses = const [],
-    this.isLoading = false,
-    this.isSaving = false,
-    this.error,
-    this.savedAddress,
-  }) : addresses = List.unmodifiable(addresses);
+  AddressesState({List<UserAddress> addresses = const []})
+    : addresses = List.unmodifiable(addresses);
+}
+
+final class AddressesLoading extends AddressesState {
+  AddressesLoading({super.addresses});
+}
+
+final class AddressesLoaded extends AddressesState {
+  AddressesLoaded({required super.addresses});
+}
+
+final class AddressDeleting extends AddressesState {
+  AddressDeleting({required super.addresses});
+}
+
+final class AddressesFailure extends AddressesState {
+  final ProfileExceptionCode code;
+
+  AddressesFailure(this.code, {super.addresses});
+}
+
+final class AddressDeleteFailure extends AddressesState {
+  final ProfileExceptionCode code;
+
+  AddressDeleteFailure(this.code, {required super.addresses});
 }

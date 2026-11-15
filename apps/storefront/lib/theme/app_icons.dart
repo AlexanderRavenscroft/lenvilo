@@ -20,6 +20,9 @@ abstract final class AppIcons {
   static const IconData verified = Symbols.verified_rounded;
   static const IconData imageUnavailable = Symbols.image_not_supported_rounded;
 
+  // Actions
+  static const IconData delete = Symbols.delete_rounded;
+
   // Addresses
   static const IconData phone = Symbols.call_rounded;
   static const IconData address = Symbols.location_on_rounded;

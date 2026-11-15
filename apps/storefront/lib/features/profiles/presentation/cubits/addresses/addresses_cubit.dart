@@ -12,66 +12,67 @@ class AddressesCubit extends Cubit<AddressesState> {
   final String _userId;
 
   AddressesCubit({required this._addressRepository, required this._userId})
-    : super(AddressesState());
+    : super(AddressesLoaded(addresses: const []));
+
+  bool get _isBusy => state is AddressesLoading || state is AddressDeleting;
 
   Future<void> loadAddresses() async {
-    if (isClosed || state.isLoading || state.isSaving) return;
-    emit(AddressesState(addresses: state.addresses, isLoading: true));
+    if (isClosed || _isBusy) return;
+    final addresses = state.addresses;
+    emit(AddressesLoading(addresses: addresses));
     try {
-      final addresses = await _addressRepository.getAddresses(_userId);
-      if (!isClosed) emit(AddressesState(addresses: addresses));
+      final loaded = await _addressRepository.getAddresses(_userId);
+      if (isClosed) return;
+      emit(AddressesLoaded(addresses: loaded));
     } on ProfileException catch (exception) {
-      _emitFailure(exception.code);
+      if (isClosed) return;
+      emit(AddressesFailure(exception.code, addresses: addresses));
     } catch (error, stackTrace) {
       log.e(
         'Unexpected address load failure',
         error: error,
         stackTrace: stackTrace,
       );
-      _emitFailure(ProfileExceptionCode.unknown);
+      if (isClosed) return;
+      emit(
+        AddressesFailure(ProfileExceptionCode.unknown, addresses: addresses),
+      );
     }
   }
 
-  Future<void> saveAddress(UserAddress address) async {
-    if (isClosed ||
-        state.isLoading ||
-        state.isSaving ||
-        state.savedAddress != null) {
-      return;
-    }
-    emit(AddressesState(addresses: state.addresses, isSaving: true));
+  Future<void> deleteAddress(String addressId) async {
+    if (isClosed || _isBusy) return;
+    final addresses = state.addresses;
+    emit(AddressDeleting(addresses: addresses));
     try {
-      final saved = await _addressRepository.saveAddress(
+      await _addressRepository.deleteAddress(
         userId: _userId,
-        address: address,
+        addressId: addressId,
       );
       if (isClosed) return;
-      final exists = state.addresses.any((item) => item.id == saved.id);
       emit(
-        AddressesState(
-          addresses: [
-            for (final item in state.addresses)
-              if (item.id == saved.id) saved else item,
-            if (!exists) saved,
-          ],
-          savedAddress: saved,
+        AddressesLoaded(
+          addresses: addresses
+              .where((address) => address.id != addressId)
+              .toList(),
         ),
       );
     } on ProfileException catch (exception) {
-      _emitFailure(exception.code);
+      if (isClosed) return;
+      emit(AddressDeleteFailure(exception.code, addresses: addresses));
     } catch (error, stackTrace) {
       log.e(
-        'Unexpected address save failure',
+        'Unexpected address delete failure',
         error: error,
         stackTrace: stackTrace,
       );
-      _emitFailure(ProfileExceptionCode.unknown);
-    }
-  }
-
-  void _emitFailure(ProfileExceptionCode code) {
-    if (!isClosed) {
-      emit(AddressesState(addresses: state.addresses, error: code));
+      if (isClosed) return;
+      emit(
+        AddressDeleteFailure(
+          ProfileExceptionCode.unknown,
+          addresses: addresses,
+        ),
+      );
     }
   }
 }
