@@ -7,7 +7,6 @@ import 'package:storefront/features/auth/domain/auth_user.dart';
 import 'package:storefront/features/cart/domain/cart_exception.dart';
 import 'package:storefront/features/cart/domain/cart_item.dart';
 import 'package:storefront/features/cart/domain/cart_repository.dart';
-import 'package:storefront/features/store/domain/product.dart';
 import 'package:storefront/utils/app_logger.dart';
 
 part 'cart_state.dart';
@@ -62,11 +61,11 @@ class CartCubit extends Cubit<CartState> {
     }
   }
 
-  Future<bool> addProduct(Product product, {int quantity = 1}) =>
-      setQuantity(product.id, state.quantityOf(product.id) + quantity);
+  Future<bool> addProduct(int productId, {int quantity = 1}) =>
+      setQuantity(productId, state.quantityOf(productId) + quantity);
 
   Future<bool> setQuantity(int productId, int quantity) async {
-    if (quantity <= 0) return removeProduct(productId);
+    if (quantity <= 0) return _removeProduct(productId);
     final userId = _userId;
     final items = _editableItems;
     if (isClosed || userId == null || items == null) return false;
@@ -98,13 +97,13 @@ class CartCubit extends Cubit<CartState> {
     }
   }
 
-  Future<bool> removeProduct(int productId) async {
+  Future<bool> _removeProduct(int productId) async {
     final userId = _userId;
     final items = _editableItems;
     if (isClosed || userId == null || items == null) return false;
     emit(CartSaving(items));
     try {
-      await _cartRepository.removeProduct(userId, productId);
+      await _cartRepository.removeProducts(userId, [productId]);
       if (isClosed || _userId != userId) return false;
       emit(
         CartLoaded(

@@ -10,6 +10,7 @@ import 'package:storefront/utils/app_logger.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class CartRepositoryImpl implements CartRepository {
+  static const _readTimeout = Duration(seconds: 15);
   static final _itemColumns =
       'quantity, product:products!inner(${ProductMapper.selectColumns()})';
 
@@ -25,7 +26,7 @@ class CartRepositoryImpl implements CartRepository {
           .select('code, product_id, discount_percentage')
           .eq('code', normalized)
           .maybeSingle()
-          .timeout(const Duration(seconds: 15));
+          .timeout(_readTimeout);
       if (row == null) return null;
       return Coupon(
         code: row['code'] as String,
@@ -45,7 +46,8 @@ class CartRepositoryImpl implements CartRepository {
           .select(_itemColumns)
           .eq('user_id', userId)
           .order('created_at')
-          .order('product_id');
+          .order('product_id')
+          .timeout(_readTimeout);
 
       return List<CartItem>.unmodifiable(rows.map(_mapItem));
     } catch (error, stackTrace) {
@@ -71,19 +73,6 @@ class CartRepositoryImpl implements CartRepository {
           .single();
 
       return _mapItem(row);
-    } catch (error, stackTrace) {
-      Error.throwWithStackTrace(_mapException(error, stackTrace), stackTrace);
-    }
-  }
-
-  @override
-  Future<void> removeProduct(String userId, int productId) async {
-    try {
-      await _supabaseClient
-          .from('cart_items')
-          .delete()
-          .eq('user_id', userId)
-          .eq('product_id', productId);
     } catch (error, stackTrace) {
       Error.throwWithStackTrace(_mapException(error, stackTrace), stackTrace);
     }

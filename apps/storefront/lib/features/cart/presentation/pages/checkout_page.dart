@@ -5,11 +5,15 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:storefront/app/app_routing.dart';
 import 'package:storefront/features/cart/data/stripe_payment_repository.dart';
+import 'package:storefront/features/cart/domain/cart_exception.dart';
 import 'package:storefront/features/cart/domain/cart_repository.dart';
-import 'package:storefront/features/cart/domain/checkout_receipt.dart';
+import 'package:storefront/features/cart/domain/checkout_totals.dart';
+import 'package:storefront/features/cart/domain/payment_exception.dart';
 import 'package:storefront/features/cart/domain/payment_repository.dart';
+import 'package:storefront/features/cart/presentation/cart_failure_message_mapper.dart';
 import 'package:storefront/features/cart/presentation/cubits/cart/cart_cubit.dart';
 import 'package:storefront/features/cart/presentation/cubits/checkout/checkout_cubit.dart';
+import 'package:storefront/features/cart/presentation/payment_failure_message_mapper.dart';
 import 'package:storefront/features/cart/presentation/widgets/checkout_item_tile.dart';
 import 'package:storefront/features/cart/presentation/widgets/shipping_address_section.dart';
 import 'package:storefront/features/profiles/domain/user_address.dart';
@@ -146,8 +150,10 @@ class _CheckoutViewState extends State<_CheckoutView> {
               ),
             const Gap(AppSpacing.xl),
             _OrderReviewDetails(
-              discountMinor: checkout.coupon?.discountMinor(cart.items) ?? 0,
-              totalMinor: cart.totalPriceMinor,
+              totals: CheckoutTotals.fromItems(
+                cart.items,
+                coupon: checkout.coupon,
+              ),
               onPay:
                   !checkout.isBusy &&
                       (cart is CartLoaded || cart is CartFailure)
@@ -178,7 +184,7 @@ class _CheckoutViewState extends State<_CheckoutView> {
       if (checkout is CheckoutFailure) {
         AppSnackBar.showSnackBar(
           context,
-          checkout.message,
+          _failureMessage(checkout.code),
           type: SnackBarType.error,
         );
       }
@@ -201,6 +207,26 @@ class _CheckoutViewState extends State<_CheckoutView> {
     context.goNamed(AppRoute.receipt.name, extra: receipt);
   }
 
+  String _failureMessage(Enum code) => switch (code) {
+    final CartExceptionCode cartCode => CartFailureMessageMapper.forCoupon(
+      cartCode,
+    ),
+    final PaymentExceptionCode paymentCode =>
+      PaymentFailureMessageMapper.forPayment(paymentCode),
+    final CheckoutFailureCode checkoutCode => switch (checkoutCode) {
+      CheckoutFailureCode.invalidCoupon => 'This coupon code is not valid.',
+      CheckoutFailureCode.couponProductMissing =>
+        'This coupon applies to a product that is not in your cart.',
+      CheckoutFailureCode.couponProductRemoved =>
+        'The coupon product is no longer in your cart.',
+      CheckoutFailureCode.missingShippingAddress =>
+        'Add a shipping address in Profile settings before paying.',
+      CheckoutFailureCode.unexpectedPaymentFailure =>
+        'Could not complete payment. Please try again.',
+    },
+    _ => 'Something went wrong. Please try again.',
+  };
+
   void _showLoading(String status) {
     _isShowingLoading = true;
     EasyLoading.show(status: status, maskType: EasyLoadingMaskType.black);
@@ -212,36 +238,36 @@ class _CheckoutViewState extends State<_CheckoutView> {
     await EasyLoading.dismiss(animation: false);
   }
 
-  Widget _buildEmpty(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            AppIcons.cart,
-            size: AppIconSizes.hero,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-          const Gap(AppSpacing.lg),
-          Text(
-            'Your bag is empty',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const Gap(AppSpacing.sm),
-          const Text(
-            'Add products to your bag to get started.',
-            textAlign: TextAlign.center,
-          ),
-          const Gap(AppSpacing.xl),
-          FilledButton(
-            onPressed: () => context.goNamed(AppRoute.store.name),
-            child: const Text('Browse products'),
-          ),
-        ],
+  Widget _buildEmpty(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              AppIcons.cart,
+              size: AppIconSizes.hero,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            const Gap(AppSpacing.lg),
+            Text('Your cart is empty', style: theme.textTheme.titleLarge),
+            const Gap(AppSpacing.sm),
+            const Text(
+              'Add products to your cart to get started.',
+              textAlign: TextAlign.center,
+            ),
+            const Gap(AppSpacing.xl),
+            FilledButton(
+              onPressed: () => context.goNamed(AppRoute.store.name),
+              child: const Text('Browse products'),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _PromoCodeField extends StatelessWidget {
@@ -306,26 +332,19 @@ class _PromoCodeField extends StatelessWidget {
 }
 
 class _OrderReviewDetails extends StatelessWidget {
-  final int totalMinor;
-  final int discountMinor;
+  final CheckoutTotals totals;
   final VoidCallback? onPay;
   final ValueChanged<UserAddress?> onAddressChanged;
 
   const _OrderReviewDetails({
-    required this.totalMinor,
-    required this.discountMinor,
+    required this.totals,
     required this.onPay,
     required this.onAddressChanged,
   });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final totals = CheckoutTotals(
-      subtotalMinor: totalMinor,
-      discountMinor: discountMinor,
-    );
+    final colors = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -341,31 +360,36 @@ class _OrderReviewDetails extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _OrderSummaryRow(
+                _summaryRow(
+                  context,
                   label: 'Subtotal',
-                  value: MoneyFormatter.usd(totalMinor),
+                  value: MoneyFormatter.usd(totals.subtotalMinor),
                 ),
-                if (discountMinor > 0) ...[
+                if (totals.discountMinor > 0) ...[
                   const Gap(AppSpacing.sm),
-                  _OrderSummaryRow(
+                  _summaryRow(
+                    context,
                     label: 'Coupon discount',
-                    value: '-${MoneyFormatter.usd(discountMinor)}',
+                    value: '-${MoneyFormatter.usd(totals.discountMinor)}',
                   ),
                 ],
                 const Gap(AppSpacing.sm),
-                _OrderSummaryRow(
+                _summaryRow(
+                  context,
                   label: 'Shipping',
                   value: totals.shippingMinor == 0
                       ? 'Free'
                       : MoneyFormatter.usd(totals.shippingMinor),
                 ),
                 const Gap(AppSpacing.sm),
-                _OrderSummaryRow(
+                _summaryRow(
+                  context,
                   label: 'Tax (${CheckoutTotals.taxPercentage}%)',
                   value: MoneyFormatter.usd(totals.taxMinor),
                 ),
                 const Gap(AppSpacing.lg),
-                _OrderSummaryRow(
+                _summaryRow(
+                  context,
                   label: 'Order total',
                   value: MoneyFormatter.usd(totals.totalMinor),
                   emphasized: true,
@@ -381,21 +405,14 @@ class _OrderReviewDetails extends StatelessWidget {
         const Gap(AppSpacing.xl),
         FilledButton(
           onPressed: onPay,
-          style: FilledButton.styleFrom(
-            textStyle: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.lg),
-            ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
             children: [
               const Icon(AppIcons.payment, size: AppIconSizes.small),
-              const Gap(AppSpacing.sm),
-              const Text('Pay with card'),
-              const Gap(AppSpacing.sm),
+              const Text('Pay with card', textAlign: TextAlign.center),
               Text(MoneyFormatter.usd(totals.totalMinor)),
             ],
           ),
@@ -403,25 +420,18 @@ class _OrderReviewDetails extends StatelessWidget {
       ],
     );
   }
-}
 
-class _OrderSummaryRow extends StatelessWidget {
-  final String label;
-  final String value;
-  final bool emphasized;
-
-  const _OrderSummaryRow({
-    required this.label,
-    required this.value,
-    this.emphasized = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+  Widget _summaryRow(
+    BuildContext context, {
+    required String label,
+    required String value,
+    bool emphasized = false,
+  }) {
+    final textTheme = Theme.of(context).textTheme;
     final style = emphasized
-        ? theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)
-        : theme.textTheme.bodyMedium;
+        ? textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)
+        : textTheme.bodyMedium;
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

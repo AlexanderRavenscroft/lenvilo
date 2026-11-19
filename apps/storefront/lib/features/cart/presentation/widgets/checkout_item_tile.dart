@@ -19,27 +19,7 @@ class CheckoutItemTile extends StatelessWidget {
 
     return Row(
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints.tightFor(width: 80, height: 80),
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              child: product.imageUrls.isEmpty
-                  ? _buildImagePlaceholder(context)
-                  : ClipRRect(
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                      child: Image.network(
-                        product.imageUrls.first,
-                        fit: BoxFit.contain,
-                        semanticLabel: product.name,
-                        errorBuilder: (context, error, stackTrace) =>
-                            _buildImagePlaceholder(context),
-                      ),
-                    ),
-            ),
-          ),
-        ),
+        _buildProductImage(context),
         const Gap(AppSpacing.sm),
         Expanded(
           child: Column(
@@ -88,11 +68,33 @@ class CheckoutItemTile extends StatelessWidget {
     );
   }
 
-  Widget _buildImagePlaceholder(BuildContext context) => Center(
-    child: Icon(
-      AppIcons.imageUnavailable,
-      size: AppIconSizes.large,
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-    ),
-  );
+  Widget _buildProductImage(BuildContext context) {
+    final product = item.product;
+    final imageUrl = product.imageUrls.firstOrNull;
+    final placeholder = Center(
+      child: Icon(
+        AppIcons.imageUnavailable,
+        size: AppIconSizes.large,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
+    );
+
+    return SizedBox.square(
+      dimension: 80,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        child: imageUrl == null
+            ? placeholder
+            : ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+                child: Image.network(
+                  imageUrl,
+                  fit: BoxFit.contain,
+                  semanticLabel: product.name,
+                  errorBuilder: (_, _, _) => placeholder,
+                ),
+              ),
+      ),
+    );
+  }
 }

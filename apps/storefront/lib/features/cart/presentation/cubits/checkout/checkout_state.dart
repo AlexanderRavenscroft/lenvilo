@@ -2,39 +2,34 @@ part of 'checkout_cubit.dart';
 
 @immutable
 sealed class CheckoutState {
+  final UserAddress? address;
   final Coupon? coupon;
 
-  const CheckoutState({this.coupon});
+  const CheckoutState({this.address, this.coupon});
 
-  bool get isBusy =>
-      this is CheckoutApplyingCoupon ||
-      this is CheckoutPreparingPayment ||
-      this is CheckoutAwaitingPayment ||
-      this is CheckoutSuccess;
+  bool get isBusy => this is! CheckoutReady && this is! CheckoutFailure;
 }
 
-final class CheckoutInitial extends CheckoutState {
-  final UserAddress? address;
-
-  const CheckoutInitial({this.address, super.coupon});
+final class CheckoutReady extends CheckoutState {
+  const CheckoutReady({super.address, super.coupon});
 }
 
 final class CheckoutApplyingCoupon extends CheckoutState {
-  final UserAddress? address;
-
-  const CheckoutApplyingCoupon({this.address, super.coupon});
+  const CheckoutApplyingCoupon({super.address, super.coupon});
 }
 
 final class CheckoutPreparingPayment extends CheckoutState {
-  final UserAddress address;
-
-  const CheckoutPreparingPayment({required this.address, super.coupon});
+  const CheckoutPreparingPayment({
+    required UserAddress super.address,
+    super.coupon,
+  });
 }
 
 final class CheckoutAwaitingPayment extends CheckoutState {
-  final UserAddress address;
-
-  const CheckoutAwaitingPayment({required this.address, super.coupon});
+  const CheckoutAwaitingPayment({
+    required UserAddress super.address,
+    super.coupon,
+  });
 }
 
 final class CheckoutSuccess extends CheckoutState {
@@ -43,9 +38,16 @@ final class CheckoutSuccess extends CheckoutState {
   const CheckoutSuccess(this.receipt);
 }
 
-final class CheckoutFailure extends CheckoutState {
-  final String message;
-  final UserAddress? address;
+enum CheckoutFailureCode {
+  invalidCoupon,
+  couponProductMissing,
+  couponProductRemoved,
+  missingShippingAddress,
+  unexpectedPaymentFailure,
+}
 
-  const CheckoutFailure(this.message, {this.address, super.coupon});
+final class CheckoutFailure extends CheckoutState {
+  final Enum code;
+
+  const CheckoutFailure(this.code, {super.address, super.coupon});
 }

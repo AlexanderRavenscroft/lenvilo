@@ -17,7 +17,7 @@ class StripePaymentRepository implements PaymentRepository {
 
   @override
   Future<PaymentResult?> pay({
-    required int amountMinor,
+    required int expectedAmountMinor,
     String? couponCode,
     void Function()? onPaymentSheetReady,
   }) async {
@@ -28,7 +28,10 @@ class StripePaymentRepository implements PaymentRepository {
       final response = await _supabase.functions
           .invoke(
             'create-payment',
-            body: {'amountMinor': amountMinor, 'couponCode': ?couponCode},
+            body: {
+              'amountMinor': expectedAmountMinor,
+              'couponCode': ?couponCode,
+            },
           )
           .timeout(const Duration(seconds: 30));
       final data = response.data as Map<String, dynamic>;
@@ -37,7 +40,8 @@ class StripePaymentRepository implements PaymentRepository {
         amountMinor: data['amountMinor'] as int,
         currency: data['currency'] as String,
       );
-      if (result.amountMinor != amountMinor || result.currency != 'usd') {
+      if (result.amountMinor != expectedAmountMinor ||
+          result.currency != 'usd') {
         throw const PaymentException(PaymentExceptionCode.cartTotalChanged);
       }
       Stripe.publishableKey = key;

@@ -11,9 +11,9 @@ import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 class ShippingAddressSection extends StatelessWidget {
-  final ValueChanged<UserAddress?>? onChanged;
+  final ValueChanged<UserAddress?> onChanged;
 
-  const ShippingAddressSection({super.key, this.onChanged});
+  const ShippingAddressSection({super.key, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -30,9 +30,9 @@ class ShippingAddressSection extends StatelessWidget {
 }
 
 class _ShippingAddressView extends StatefulWidget {
-  final ValueChanged<UserAddress?>? onChanged;
+  final ValueChanged<UserAddress?> onChanged;
 
-  const _ShippingAddressView({this.onChanged});
+  const _ShippingAddressView({required this.onChanged});
 
   @override
   State<_ShippingAddressView> createState() => _ShippingAddressViewState();
@@ -47,7 +47,7 @@ class _ShippingAddressViewState extends State<_ShippingAddressView> {
   ) => BlocConsumer<AddressesCubit, AddressesState>(
     listener: (context, state) {
       if (state is AddressesLoaded || state is AddressesFailure) {
-        widget.onChanged?.call(_selectedAddress ?? state.addresses.firstOrNull);
+        widget.onChanged(_selectedAddress ?? state.addresses.firstOrNull);
       }
     },
     builder: (context, state) {
@@ -126,7 +126,7 @@ class _ShippingAddressViewState extends State<_ShippingAddressView> {
     );
     if (mounted && address != null) {
       setState(() => _selectedAddress = address);
-      widget.onChanged?.call(address);
+      widget.onChanged(address);
     }
   }
 }

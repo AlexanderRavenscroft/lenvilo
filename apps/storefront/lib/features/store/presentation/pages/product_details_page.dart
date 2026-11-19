@@ -303,7 +303,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                     : canRetry
                     ? () => context.read<CartCubit>().loadItems()
                     : selectedQuantity > 0
-                    ? () => _addToCart(product, selectedQuantity)
+                    ? () => _addToCart(product.id, selectedQuantity)
                     : null,
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(
@@ -326,9 +326,9 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     );
   }
 
-  Future<void> _addToCart(Product product, int quantity) async {
+  Future<void> _addToCart(int productId, int quantity) async {
     final cubit = context.read<CartCubit>();
-    final saved = await cubit.addProduct(product, quantity: quantity);
+    final saved = await cubit.addProduct(productId, quantity: quantity);
     if (!mounted) return;
     if (!saved) {
       final cartState = cubit.state;

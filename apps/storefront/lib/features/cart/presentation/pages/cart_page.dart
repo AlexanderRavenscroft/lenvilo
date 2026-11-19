@@ -48,14 +48,6 @@ class CartPage extends StatelessWidget {
                     onPressed: state is CartLoaded || state is CartFailure
                         ? () => context.pushNamed(AppRoute.checkout.name)
                         : null,
-                    style: FilledButton.styleFrom(
-                      disabledBackgroundColor: Theme.of(context)
-                          .colorScheme
-                          .primary,
-                      disabledForegroundColor: Theme.of(context)
-                          .colorScheme
-                          .onPrimary,
-                    ),
                     child: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 180),
                       child: state is CartLoading || state is CartSaving
@@ -65,8 +57,7 @@ class CartPage extends StatelessWidget {
                                 width: AppIconSizes.small,
                                 height: AppIconSizes.small,
                               ),
-                              child: CircularProgressIndicator(
-                                color: Theme.of(context).colorScheme.onPrimary,
+                              child: const CircularProgressIndicator(
                                 strokeWidth: 2,
                                 semanticsLabel: 'Loading cart',
                               ),
@@ -106,6 +97,8 @@ class CartPage extends StatelessWidget {
       ];
     }
 
+    final canEdit = state is CartLoaded || state is CartFailure;
+    final cart = context.read<CartCubit>();
     return [
       SliverPadding(
         padding: const EdgeInsets.all(AppSpacing.lg),
@@ -114,7 +107,14 @@ class CartPage extends StatelessWidget {
           separatorBuilder: (context, index) => const Gap(AppSpacing.md),
           itemBuilder: (context, index) {
             final item = state.items[index];
-            return CartItemTile(key: ValueKey(item.product.id), item: item);
+            final productId = item.product.id;
+            return CartItemTile(
+              key: ValueKey(productId),
+              item: item,
+              onQuantityChanged: canEdit
+                  ? (quantity) => cart.setQuantity(productId, quantity)
+                  : null,
+            );
           },
         ),
       ),
@@ -123,7 +123,6 @@ class CartPage extends StatelessWidget {
 
   Widget _buildEmpty(BuildContext context) {
     final theme = Theme.of(context);
-
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
@@ -136,10 +135,10 @@ class CartPage extends StatelessWidget {
               color: theme.colorScheme.onSurfaceVariant,
             ),
             const Gap(AppSpacing.lg),
-            Text('Your bag is empty', style: theme.textTheme.titleLarge),
+            Text('Your cart is empty', style: theme.textTheme.titleLarge),
             const Gap(AppSpacing.sm),
             const Text(
-              'Add products to your bag to get started.',
+              'Add products to your cart to get started.',
               textAlign: TextAlign.center,
             ),
             const Gap(AppSpacing.xl),

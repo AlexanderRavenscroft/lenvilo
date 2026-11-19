@@ -69,12 +69,6 @@ class ReceiptPage extends StatelessWidget {
                 const Gap(AppSpacing.xl),
                 FilledButton(
                   onPressed: () => context.goNamed(AppRoute.store.name),
-                  style: FilledButton.styleFrom(
-                    shape: const StadiumBorder(),
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.lg,
-                    ),
-                  ),
                   child: const Text('Continue shopping'),
                 ),
               ],
@@ -89,6 +83,9 @@ class ReceiptPage extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final address = receipt.shippingAddress;
+    String formatAmount(int amountMinor) =>
+        MoneyFormatter.withCurrencyCode(amountMinor, receipt.currency);
+
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surfaceContainerLow,
@@ -107,52 +104,48 @@ class ReceiptPage extends StatelessWidget {
               ),
             ),
             const Gap(AppSpacing.lg),
-            for (final item in receipt.items)
-              _detailRow(
-                context,
-                '${item.quantity} × ${item.product.name}',
-                MoneyFormatter.withCurrencyCode(
-                  item.totalPriceMinor,
-                  receipt.currency,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.md,
+              children: [
+                for (final item in receipt.items)
+                  _summaryRow(
+                    context,
+                    label: '${item.quantity} × ${item.product.name}',
+                    value: formatAmount(item.totalPriceMinor),
+                  ),
+                if (receipt.couponCode case final code?)
+                  _summaryRow(
+                    context,
+                    label: 'Coupon (${code.toUpperCase()})',
+                    value: '-${formatAmount(receipt.discountMinor)}',
+                  ),
+                _summaryRow(
+                  context,
+                  label: 'Shipping',
+                  value: receipt.shippingMinor == 0
+                      ? 'Free'
+                      : formatAmount(receipt.shippingMinor),
                 ),
-              ),
-            if (receipt.couponCode case final code?)
-              _detailRow(
-                context,
-                'Coupon (${code.toUpperCase()})',
-                '-${MoneyFormatter.withCurrencyCode(receipt.discountMinor, receipt.currency)}',
-              ),
-            _detailRow(
-              context,
-              'Shipping',
-              receipt.shippingMinor == 0
-                  ? 'Free'
-                  : MoneyFormatter.withCurrencyCode(
-                      receipt.shippingMinor,
-                      receipt.currency,
-                    ),
+                _summaryRow(
+                  context,
+                  label: 'Tax',
+                  value: formatAmount(receipt.taxMinor),
+                ),
+                Divider(height: 1, color: colors.outlineVariant),
+                _summaryRow(
+                  context,
+                  label: 'Total paid',
+                  value: formatAmount(receipt.totalMinor),
+                  emphasized: true,
+                ),
+                _summaryRow(
+                  context,
+                  label: 'Date',
+                  value: _formatDate(receipt.paidAt),
+                ),
+              ],
             ),
-            _detailRow(
-              context,
-              'Tax',
-              MoneyFormatter.withCurrencyCode(
-                receipt.taxMinor,
-                receipt.currency,
-              ),
-            ),
-            const Gap(AppSpacing.sm),
-            Divider(height: 1, color: colors.outlineVariant),
-            const Gap(AppSpacing.sm),
-            _detailRow(
-              context,
-              'Total paid',
-              MoneyFormatter.withCurrencyCode(
-                receipt.totalMinor,
-                receipt.currency,
-              ),
-              emphasized: true,
-            ),
-            _detailRow(context, 'Date', _formatDate(receipt.paidAt)),
             const Gap(AppSpacing.lg),
             Text(
               'Shipping to',
@@ -180,28 +173,26 @@ class ReceiptPage extends StatelessWidget {
     );
   }
 
-  Widget _detailRow(
-    BuildContext context,
-    String label,
-    String value, {
+  Widget _summaryRow(
+    BuildContext context, {
+    required String label,
+    required String value,
     bool emphasized = false,
   }) {
-    final theme = Theme.of(context);
+    final textTheme = Theme.of(context).textTheme;
     final style = emphasized
-        ? theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)
-        : theme.textTheme.bodyMedium;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(child: Text(label, style: style)),
-          const Gap(AppSpacing.lg),
-          Flexible(
-            child: Text(value, textAlign: TextAlign.end, style: style),
-          ),
-        ],
-      ),
+        ? textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)
+        : textTheme.bodyMedium;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: Text(label, style: style)),
+        const Gap(AppSpacing.lg),
+        Expanded(
+          child: Text(value, textAlign: TextAlign.end, style: style),
+        ),
+      ],
     );
   }
 

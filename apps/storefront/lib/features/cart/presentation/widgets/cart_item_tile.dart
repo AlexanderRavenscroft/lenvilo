@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:storefront/features/cart/domain/cart_item.dart';
-import 'package:storefront/features/cart/presentation/cubits/cart/cart_cubit.dart';
 import 'package:storefront/features/store/presentation/widgets/brand_label.dart';
 import 'package:storefront/shared/formatters/money_formatter.dart';
 import 'package:storefront/theme/app_icons.dart';
@@ -11,8 +9,9 @@ import 'package:storefront/theme/app_spacing.dart';
 
 class CartItemTile extends StatelessWidget {
   final CartItem item;
+  final ValueChanged<int>? onQuantityChanged;
 
-  const CartItemTile({super.key, required this.item});
+  const CartItemTile({super.key, required this.item, this.onQuantityChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -73,6 +72,36 @@ class CartItemTile extends StatelessWidget {
     );
   }
 
+  Widget _buildProductImage(BuildContext context) {
+    final product = item.product;
+    final imageUrl = product.imageUrls.firstOrNull;
+    final placeholder = Center(
+      child: Icon(
+        AppIcons.imageUnavailable,
+        size: AppIconSizes.large,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
+    );
+
+    return SizedBox.square(
+      dimension: 100,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        child: imageUrl == null
+            ? placeholder
+            : ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+                child: Image.network(
+                  imageUrl,
+                  fit: BoxFit.contain,
+                  semanticLabel: product.name,
+                  errorBuilder: (_, _, _) => placeholder,
+                ),
+              ),
+      ),
+    );
+  }
+
   Widget _buildProductDetails(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
@@ -109,32 +138,8 @@ class CartItemTile extends StatelessWidget {
     );
   }
 
-  Widget _buildProductImage(BuildContext context) {
-    final product = item.product;
-
-    return ConstrainedBox(
-      constraints: const BoxConstraints.tightFor(width: 100, height: 100),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        child: product.imageUrls.isEmpty
-            ? _buildImagePlaceholder(context)
-            : ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-                child: Image.network(
-                  product.imageUrls.first,
-                  fit: BoxFit.contain,
-                  semanticLabel: product.name,
-                  errorBuilder: (context, error, stackTrace) =>
-                      _buildImagePlaceholder(context),
-                ),
-              ),
-      ),
-    );
-  }
-
   Widget _buildQuantityControls(BuildContext context) {
-    final cubit = context.read<CartCubit>();
-    final canModify = cubit.state is CartLoaded || cubit.state is CartFailure;
+    final onChanged = onQuantityChanged;
     final product = item.product;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
@@ -162,11 +167,11 @@ class CartItemTile extends StatelessWidget {
           IconButton(
             style: buttonStyle,
             iconSize: AppIconSizes.small,
-            onPressed: canModify
-                ? () => cubit.setQuantity(product.id, item.quantity - 1)
-                : null,
+            onPressed: onChanged == null
+                ? null
+                : () => onChanged(item.quantity - 1),
             tooltip: item.quantity == 1
-                ? 'Remove from bag'
+                ? 'Remove from cart'
                 : 'Decrease quantity',
             icon: const Icon(AppIcons.remove),
           ),
@@ -190,8 +195,9 @@ class CartItemTile extends StatelessWidget {
           IconButton(
             style: buttonStyle,
             iconSize: AppIconSizes.small,
-            onPressed: canModify && item.quantity < product.stockQuantity
-                ? () => cubit.setQuantity(product.id, item.quantity + 1)
+            onPressed:
+                onChanged != null && item.quantity < product.stockQuantity
+                ? () => onChanged(item.quantity + 1)
                 : null,
             tooltip: 'Increase quantity',
             icon: const Icon(AppIcons.add),
@@ -200,12 +206,4 @@ class CartItemTile extends StatelessWidget {
       ),
     );
   }
-
-  Widget _buildImagePlaceholder(BuildContext context) => Center(
-    child: Icon(
-      AppIcons.imageUnavailable,
-      size: AppIconSizes.xLarge,
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-    ),
-  );
 }

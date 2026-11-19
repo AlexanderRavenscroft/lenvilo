@@ -8,7 +8,5 @@ abstract interface class CartRepository {
 
   Future<CartItem> setQuantity(String userId, int productId, int quantity);
 
-  Future<void> removeProduct(String userId, int productId);
-
   Future<void> removeProducts(String userId, List<int> productIds);
 }

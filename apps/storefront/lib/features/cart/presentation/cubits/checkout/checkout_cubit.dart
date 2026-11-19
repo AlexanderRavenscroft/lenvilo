@@ -4,11 +4,10 @@ import 'package:storefront/features/cart/domain/cart_exception.dart';
 import 'package:storefront/features/cart/domain/cart_item.dart';
 import 'package:storefront/features/cart/domain/cart_repository.dart';
 import 'package:storefront/features/cart/domain/checkout_receipt.dart';
+import 'package:storefront/features/cart/domain/checkout_totals.dart';
 import 'package:storefront/features/cart/domain/coupon.dart';
 import 'package:storefront/features/cart/domain/payment_exception.dart';
 import 'package:storefront/features/cart/domain/payment_repository.dart';
-import 'package:storefront/features/cart/presentation/cart_failure_message_mapper.dart';
-import 'package:storefront/features/cart/presentation/payment_failure_message_mapper.dart';
 import 'package:storefront/features/profiles/domain/user_address.dart';
 import 'package:storefront/utils/app_logger.dart';
 
@@ -21,27 +20,18 @@ class CheckoutCubit extends Cubit<CheckoutState> {
   CheckoutCubit({
     required this._paymentRepository,
     required this._cartRepository,
-  }) : super(const CheckoutInitial());
+  }) : super(const CheckoutReady());
 
   void selectAddress(UserAddress? address) {
     if (isClosed || state.isBusy) return;
-    emit(CheckoutInitial(address: address, coupon: state.coupon));
+    emit(CheckoutReady(address: address, coupon: state.coupon));
   }
-
-  UserAddress? get _address => switch (state) {
-    CheckoutInitial(:final address) => address,
-    CheckoutApplyingCoupon(:final address) => address,
-    CheckoutPreparingPayment(:final address) => address,
-    CheckoutAwaitingPayment(:final address) => address,
-    CheckoutSuccess(:final receipt) => receipt.shippingAddress,
-    CheckoutFailure(:final address) => address,
-  };
 
   Future<void> applyCoupon(String code, List<CartItem> items) async {
     if (isClosed || state.isBusy) return;
-    final address = _address;
-    final previous = state.coupon;
-    emit(CheckoutApplyingCoupon(address: address, coupon: previous));
+    final address = state.address;
+    final previousCoupon = state.coupon;
+    emit(CheckoutApplyingCoupon(address: address, coupon: previousCoupon));
     try {
       final coupon = await _cartRepository.getCoupon(code);
       if (isClosed) return;
@@ -50,23 +40,19 @@ class CheckoutCubit extends Cubit<CheckoutState> {
         emit(
           CheckoutFailure(
             coupon == null
-                ? 'This coupon code is not valid.'
-                : 'This coupon applies to a product that is not in your cart.',
+                ? CheckoutFailureCode.invalidCoupon
+                : CheckoutFailureCode.couponProductMissing,
             address: address,
-            coupon: previous,
+            coupon: previousCoupon,
           ),
         );
         return;
       }
-      emit(CheckoutInitial(address: address, coupon: coupon));
+      emit(CheckoutReady(address: address, coupon: coupon));
     } on CartException catch (error) {
       if (!isClosed) {
         emit(
-          CheckoutFailure(
-            CartFailureMessageMapper.forCoupon(error.code),
-            address: address,
-            coupon: previous,
-          ),
+          CheckoutFailure(error.code, address: address, coupon: previousCoupon),
         );
       }
     }
@@ -74,17 +60,17 @@ class CheckoutCubit extends Cubit<CheckoutState> {
 
   void removeCoupon() {
     if (isClosed || state.isBusy) return;
-    emit(CheckoutInitial(address: _address));
+    emit(CheckoutReady(address: state.address));
   }
 
   Future<void> pay(List<CartItem> cartItems) async {
     if (isClosed || state.isBusy || cartItems.isEmpty) return;
-    final address = _address;
+    final address = state.address;
     final coupon = state.coupon;
     if (address == null) {
       emit(
         CheckoutFailure(
-          'Add a shipping address in Profile settings before paying.',
+          CheckoutFailureCode.missingShippingAddress,
           coupon: coupon,
         ),
       );
@@ -95,21 +81,17 @@ class CheckoutCubit extends Cubit<CheckoutState> {
         !items.any((item) => item.product.id == coupon.productId)) {
       emit(
         CheckoutFailure(
-          'The coupon product is no longer in your cart.',
+          CheckoutFailureCode.couponProductRemoved,
           address: address,
         ),
       );
       return;
     }
-    final discount = coupon?.discountMinor(items) ?? 0;
-    final totals = CheckoutTotals(
-      subtotalMinor: items.fold(0, (sum, item) => sum + item.totalPriceMinor),
-      discountMinor: discount,
-    );
+    final totals = CheckoutTotals.fromItems(items, coupon: coupon);
     emit(CheckoutPreparingPayment(address: address, coupon: coupon));
     try {
       final payment = await _paymentRepository.pay(
-        amountMinor: totals.totalMinor,
+        expectedAmountMinor: totals.totalMinor,
         couponCode: coupon?.code,
         onPaymentSheetReady: () {
           if (!isClosed) {
@@ -119,7 +101,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
       );
       if (isClosed) return;
       if (payment == null) {
-        emit(CheckoutInitial(address: address, coupon: coupon));
+        emit(CheckoutReady(address: address, coupon: coupon));
         return;
       }
       emit(
@@ -132,7 +114,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
             totalMinor: payment.amountMinor,
             currency: payment.currency,
             couponCode: coupon?.code,
-            discountMinor: discount,
+            discountMinor: totals.discountMinor,
             shippingMinor: totals.shippingMinor,
             taxMinor: totals.taxMinor,
           ),
@@ -140,13 +122,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
       );
     } on PaymentException catch (error) {
       if (!isClosed) {
-        emit(
-          CheckoutFailure(
-            PaymentFailureMessageMapper.forPayment(error.code),
-            address: address,
-            coupon: coupon,
-          ),
-        );
+        emit(CheckoutFailure(error.code, address: address, coupon: coupon));
       }
     } catch (error, stackTrace) {
       log.e(
@@ -157,7 +133,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
       if (!isClosed) {
         emit(
           CheckoutFailure(
-            'Could not complete payment. Please try again.',
+            CheckoutFailureCode.unexpectedPaymentFailure,
             address: address,
             coupon: coupon,
           ),
