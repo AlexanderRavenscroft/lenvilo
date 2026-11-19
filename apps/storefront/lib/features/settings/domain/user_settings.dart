@@ -1,6 +1,14 @@
 enum UserTheme { light, dark, system }
 
-enum UserLanguage { english, polish, spanish }
+enum UserLanguage {
+  english('en'),
+  polish('pl'),
+  spanish('es');
+
+  final String languageCode;
+
+  const UserLanguage(this.languageCode);
+}
 
 class UserSettings {
   final UserTheme theme;

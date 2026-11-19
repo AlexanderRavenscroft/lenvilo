@@ -6,6 +6,7 @@ import 'package:storefront/app/app_routing.dart';
 import 'package:storefront/features/cart/presentation/cart_failure_message_mapper.dart';
 import 'package:storefront/features/cart/presentation/cubits/cart/cart_cubit.dart';
 import 'package:storefront/features/cart/presentation/widgets/cart_item_tile.dart';
+import 'package:storefront/l10n/app_localizations.dart';
 import 'package:storefront/shared/formatters/money_formatter.dart';
 import 'package:storefront/shared/widgets/app_message_view.dart';
 import 'package:storefront/shared/widgets/app_snack_bar.dart';
@@ -22,13 +23,16 @@ class CartPage extends StatelessWidget {
         if (state is CartFailure && state.previousItems != null) {
           AppSnackBar.showSnackBar(
             context,
-            CartFailureMessageMapper.forUpdate(state.error),
+            CartFailureMessageMapper.forUpdate(
+              AppLocalizations.of(context),
+              state.error,
+            ),
             type: SnackBarType.error,
           );
         }
       },
       builder: (context, state) => Scaffold(
-        appBar: AppBar(title: const Text('My cart')),
+        appBar: AppBar(title: Text(AppLocalizations.of(context).myCart)),
         body: SafeArea(
           child: RefreshIndicator(
             onRefresh: context.read<CartCubit>().loadItems,
@@ -57,13 +61,16 @@ class CartPage extends StatelessWidget {
                                 width: AppIconSizes.small,
                                 height: AppIconSizes.small,
                               ),
-                              child: const CircularProgressIndicator(
+                              child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                semanticsLabel: 'Loading cart',
+                                semanticsLabel: AppLocalizations.of(context)
+                                    .loadingCartSemantics,
                               ),
                             )
                           : Text(
-                              'Checkout ${MoneyFormatter.usd(state.totalPriceMinor)}',
+                              AppLocalizations.of(context).checkoutWithTotal(
+                                MoneyFormatter.usd(state.totalPriceMinor),
+                              ),
                               key: const ValueKey('total'),
                             ),
                     ),
@@ -135,16 +142,19 @@ class CartPage extends StatelessWidget {
               color: theme.colorScheme.onSurfaceVariant,
             ),
             const Gap(AppSpacing.lg),
-            Text('Your cart is empty', style: theme.textTheme.titleLarge),
+            Text(
+              AppLocalizations.of(context).cartEmpty,
+              style: theme.textTheme.titleLarge,
+            ),
             const Gap(AppSpacing.sm),
-            const Text(
-              'Add products to your cart to get started.',
+            Text(
+              AppLocalizations.of(context).cartEmptyDescription,
               textAlign: TextAlign.center,
             ),
             const Gap(AppSpacing.xl),
             FilledButton(
               onPressed: () => context.goNamed(AppRoute.store.name),
-              child: const Text('Browse products'),
+              child: Text(AppLocalizations.of(context).browseProducts),
             ),
           ],
         ),
@@ -154,7 +164,10 @@ class CartPage extends StatelessWidget {
 
   Widget _buildLoadFailure(BuildContext context, CartFailure state) =>
       AppMessageView(
-        message: CartFailureMessageMapper.forLoad(state.error),
+        message: CartFailureMessageMapper.forLoad(
+          AppLocalizations.of(context),
+          state.error,
+        ),
         onRetry: context.read<CartCubit>().loadItems,
         padding: const EdgeInsets.all(AppSpacing.xl),
         filledRetryButton: true,

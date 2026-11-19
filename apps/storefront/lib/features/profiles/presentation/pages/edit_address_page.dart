@@ -8,6 +8,7 @@ import 'package:storefront/features/profiles/domain/address_repository.dart';
 import 'package:storefront/features/profiles/domain/user_address.dart';
 import 'package:storefront/features/profiles/presentation/cubits/edit_address/edit_address_cubit.dart';
 import 'package:storefront/features/profiles/presentation/profile_failure_message_mapper.dart';
+import 'package:storefront/l10n/app_localizations.dart';
 import 'package:storefront/shared/widgets/app_snack_bar.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_spacing.dart';
@@ -96,18 +97,24 @@ class _EditAddressViewState extends State<EditAddressView> {
       listener: (context, state) {
         if (state is EditAddressSaving) {
           EasyLoading.show(
-            status: 'Saving...',
+            status: AppLocalizations.of(context).saving,
             maskType: EasyLoadingMaskType.black,
           );
         } else if (state is EditAddressSuccess) {
           EasyLoading.dismiss();
-          AppSnackBar.showSnackBar(context, 'Address saved.');
+          AppSnackBar.showSnackBar(
+            context,
+            AppLocalizations.of(context).addressSaved,
+          );
           context.pop<UserAddress>(state.address);
         } else if (state is EditAddressFailure) {
           EasyLoading.dismiss();
           AppSnackBar.showSnackBar(
             context,
-            ProfileFailureMessageMapper.forAddressSave(state.code),
+            ProfileFailureMessageMapper.forAddressSave(
+              AppLocalizations.of(context),
+              state.code,
+            ),
             type: SnackBarType.error,
           );
         }
@@ -119,13 +126,15 @@ class _EditAddressViewState extends State<EditAddressView> {
           child: Scaffold(
             appBar: AppBar(
               title: Text(
-                widget.address == null ? 'Add address' : 'Edit address',
+                widget.address == null
+                    ? AppLocalizations.of(context).addAddress
+                    : AppLocalizations.of(context).editAddress,
               ),
               automaticallyImplyLeading: false,
               actions: [
                 IconButton(
                   onPressed: isSaving ? null : () => context.pop(),
-                  tooltip: 'Close',
+                  tooltip: AppLocalizations.of(context).close,
                   icon: const Icon(AppIcons.close),
                 ),
               ],
@@ -146,7 +155,7 @@ class _EditAddressViewState extends State<EditAddressView> {
                       children: [
                         _field(
                           controller: _recipientNameController,
-                          label: 'Name',
+                          label: AppLocalizations.of(context).addressName,
                           icon: AppIcons.profile,
                           isSaving: isSaving,
                           autofillHints: const [AutofillHints.name],
@@ -154,7 +163,7 @@ class _EditAddressViewState extends State<EditAddressView> {
                         const Gap(AppSpacing.lg),
                         _field(
                           controller: _phoneNumberController,
-                          label: 'Phone number',
+                          label: AppLocalizations.of(context).phoneNumber,
                           icon: AppIcons.phone,
                           isSaving: isSaving,
                           keyboardType: TextInputType.phone,
@@ -164,7 +173,7 @@ class _EditAddressViewState extends State<EditAddressView> {
                         _pair(
                           _field(
                             controller: _addressLine1Controller,
-                            label: 'Street',
+                            label: AppLocalizations.of(context).street,
                             icon: AppIcons.address,
                             isSaving: isSaving,
                             autofillHints: const [
@@ -173,7 +182,7 @@ class _EditAddressViewState extends State<EditAddressView> {
                           ),
                           _field(
                             controller: _postalCodeController,
-                            label: 'Postal code',
+                            label: AppLocalizations.of(context).postalCode,
                             icon: AppIcons.postalCode,
                             isSaving: isSaving,
                             optional: true,
@@ -183,7 +192,7 @@ class _EditAddressViewState extends State<EditAddressView> {
                         const Gap(AppSpacing.lg),
                         _field(
                           controller: _addressLine2Controller,
-                          label: 'Apartment, suite, etc.',
+                          label: AppLocalizations.of(context).apartment,
                           icon: AppIcons.apartment,
                           isSaving: isSaving,
                           optional: true,
@@ -195,14 +204,14 @@ class _EditAddressViewState extends State<EditAddressView> {
                         _pair(
                           _field(
                             controller: _cityController,
-                            label: 'City',
+                            label: AppLocalizations.of(context).city,
                             icon: AppIcons.city,
                             isSaving: isSaving,
                             autofillHints: const [AutofillHints.addressCity],
                           ),
                           _field(
                             controller: _regionController,
-                            label: 'State',
+                            label: AppLocalizations.of(context).addressState,
                             icon: AppIcons.region,
                             isSaving: isSaving,
                             optional: true,
@@ -212,7 +221,7 @@ class _EditAddressViewState extends State<EditAddressView> {
                         const Gap(AppSpacing.lg),
                         _field(
                           controller: _countryCodeController,
-                          label: 'Country',
+                          label: AppLocalizations.of(context).country,
                           icon: AppIcons.country,
                           isSaving: isSaving,
                           textCapitalization: TextCapitalization.characters,
@@ -221,12 +230,16 @@ class _EditAddressViewState extends State<EditAddressView> {
                               RegExp(r'^[A-Za-z]{2}$')
                                   .hasMatch(value?.trim() ?? '')
                               ? null
-                              : 'Enter a two-letter country code.',
+                              : AppLocalizations.of(context).countryCodeError,
                         ),
                         const Gap(AppSpacing.xl),
                         FilledButton(
                           onPressed: isSaving ? null : _saveAddress,
-                          child: Text(isSaving ? 'Saving...' : 'Save'),
+                          child: Text(
+                            isSaving
+                                ? AppLocalizations.of(context).saving
+                                : AppLocalizations.of(context).save,
+                          ),
                         ),
                       ],
                     ),
@@ -289,7 +302,8 @@ class _EditAddressViewState extends State<EditAddressView> {
           validator ??
           (value) => optional || (value?.trim().isNotEmpty ?? false)
               ? null
-              : 'Enter ${label.toLowerCase()}.',
+              : AppLocalizations.of(context)
+                    .requiredAddressField(label.toLowerCase()),
       onFieldSubmitted: textInputAction == TextInputAction.done
           ? (_) => _saveAddress()
           : null,

@@ -7,6 +7,7 @@ import 'package:storefront/features/auth/domain/auth_repository.dart';
 import 'package:storefront/features/auth/presentation/auth_failure_message_mapper.dart';
 import 'package:storefront/features/auth/presentation/cubits/login/login_cubit.dart';
 import 'package:storefront/features/auth/presentation/widgets/oauth_login_button.dart';
+import 'package:storefront/l10n/app_localizations.dart';
 import 'package:storefront/shared/widgets/app_snack_bar.dart';
 import 'package:storefront/shared/widgets/slideshow.dart';
 import 'package:storefront/theme/app_spacing.dart';
@@ -25,21 +26,21 @@ class LoginPage extends StatelessWidget {
 }
 
 class LoginView extends StatelessWidget {
-  static final _slides = [
+  static List<SlideshowLottieSlide> _slides(AppLocalizations l10n) => [
     SlideshowLottieSlide(
       animation: AssetLottie('assets/animations/onboarding_1.json'),
-      title: 'Discover your next favorite',
-      description: 'Explore new arrivals and find everyday essentials that fit your style.',
+      title: l10n.onboardingDiscoverTitle,
+      description: l10n.onboardingDiscoverDescription,
     ),
     SlideshowLottieSlide(
       animation: AssetLottie('assets/animations/onboarding_2.json'),
-      title: 'Step into something new',
-      description: 'Refresh your rotation with standout picks for wherever the day takes you.',
+      title: l10n.onboardingRefreshTitle,
+      description: l10n.onboardingRefreshDescription,
     ),
     SlideshowLottieSlide(
       animation: AssetLottie('assets/animations/onboarding_3.json'),
-      title: 'Make it yours',
-      description: 'Discover pieces you love and save your favorites for your next visit.',
+      title: l10n.onboardingFavoritesTitle,
+      description: l10n.onboardingFavoritesDescription,
     ),
   ];
 
@@ -47,6 +48,7 @@ class LoginView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final slides = _slides(AppLocalizations.of(context));
     return BlocConsumer<LoginCubit, LoginState>(
       listener: (context, state) {
         switch (state) {
@@ -54,12 +56,15 @@ class LoginView extends StatelessWidget {
             EasyLoading.dismiss();
             AppSnackBar.showSnackBar(
               context,
-              AuthFailureMessageMapper.forSocialSignIn(state.code),
+              AuthFailureMessageMapper.forSocialSignIn(
+                AppLocalizations.of(context),
+                state.code,
+              ),
               type: SnackBarType.error,
             );
           case LoginSubmitting():
             EasyLoading.show(
-              status: 'Loading...',
+              status: AppLocalizations.of(context).signInLoading,
               maskType: EasyLoadingMaskType.black,
             );
           case LoginInitial():
@@ -78,7 +83,7 @@ class LoginView extends StatelessWidget {
               child: Column(
                 children: [
                   Slideshow<SlideshowLottieSlide>.lottie(
-                    slides: _slides,
+                    slides: slides,
                     titleBuilder: (slide) => slide.title,
                     descriptionBuilder: (slide) => slide.description,
                     animationBuilder: (slide) => slide.animation,

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:storefront/features/store/domain/product.dart';
 import 'package:storefront/features/store/presentation/cubits/wishlist/wishlist_cubit.dart';
 import 'package:storefront/features/store/presentation/store_failure_message_mapper.dart';
+import 'package:storefront/l10n/app_localizations.dart';
 import 'package:storefront/shared/widgets/app_snack_bar.dart';
 import 'package:storefront/theme/app_icons.dart';
 
@@ -38,7 +39,10 @@ class WishlistButton extends StatelessWidget {
                     if (error != null && context.mounted) {
                       AppSnackBar.showSnackBar(
                         context,
-                        StoreFailureMessageMapper.forWishlistUpdate(error),
+                        StoreFailureMessageMapper.forWishlistUpdate(
+                          AppLocalizations.of(context),
+                          error,
+                        ),
                         type: SnackBarType.error,
                       );
                     }
@@ -46,10 +50,10 @@ class WishlistButton extends StatelessWidget {
                 },
           isSelected: isSaved,
           tooltip: canRetry
-              ? 'Retry loading wishlist'
+              ? AppLocalizations.of(context).retryLoadingWishlist
               : isSaved
-              ? 'Remove from wishlist'
-              : 'Add to wishlist',
+              ? AppLocalizations.of(context).removeFromWishlist
+              : AppLocalizations.of(context).addToWishlist,
           style: IconButton.styleFrom(
             backgroundColor: colors.surface,
             foregroundColor: isSaved ? colors.primary : colors.onSurface,

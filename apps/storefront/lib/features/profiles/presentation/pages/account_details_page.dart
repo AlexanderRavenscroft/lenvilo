@@ -6,6 +6,7 @@ import 'package:storefront/app/app_routing.dart';
 import 'package:storefront/app/session/session_cubit.dart';
 import 'package:storefront/features/profiles/domain/user_profile.dart';
 import 'package:storefront/features/profiles/presentation/profile_gender_label.dart';
+import 'package:storefront/l10n/app_localizations.dart';
 import 'package:storefront/shared/widgets/app_tile.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
@@ -15,7 +16,7 @@ class AccountDetailsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Account details')),
+      appBar: AppBar(title: Text(AppLocalizations.of(context).accountDetails)),
       body: SafeArea(
         child: BlocBuilder<SessionCubit, SessionState>(
           builder: (context, state) {
@@ -28,16 +29,18 @@ class AccountDetailsPage extends StatelessWidget {
               padding: const EdgeInsets.all(AppSpacing.lg),
               children: [
                 AppTile(
-                  title: 'Full name',
+                  title: AppLocalizations.of(context).fullName,
                   subtitle: profile.fullName,
-                  trailingLabel: 'Edit',
+                  trailingLabel: AppLocalizations.of(context).edit,
                   onPressed: () => _edit(context, AppRoute.editName),
                 ),
                 const Gap(AppSpacing.lg),
                 AppTile(
-                  title: 'Gender',
-                  subtitle: profile.gender?.label ?? 'Not set',
-                  trailingLabel: 'Edit',
+                  title: AppLocalizations.of(context).genderLabel,
+                  subtitle:
+                      profile.gender?.label(AppLocalizations.of(context)) ??
+                      AppLocalizations.of(context).notSet,
+                  trailingLabel: AppLocalizations.of(context).edit,
                   onPressed: () => _edit(context, AppRoute.editGender),
                 ),
               ],

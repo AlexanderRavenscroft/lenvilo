@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
+import 'package:storefront/l10n/app_localizations.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';
@@ -31,25 +32,25 @@ class MainShell extends StatelessWidget {
               _buildDestination(
                 context,
                 index: 0,
-                label: 'Home',
+                label: AppLocalizations.of(context).homeLabel,
                 icon: AppIcons.home,
               ),
               _buildDestination(
                 context,
                 index: 1,
-                label: 'Store',
+                label: AppLocalizations.of(context).storeTabLabel,
                 icon: AppIcons.store,
               ),
               _buildDestination(
                 context,
                 index: 2,
-                label: 'Wishlist',
+                label: AppLocalizations.of(context).wishlistLabel,
                 icon: AppIcons.wishlist,
               ),
               _buildDestination(
                 context,
                 index: 3,
-                label: 'Profile',
+                label: AppLocalizations.of(context).profileTabLabel,
                 icon: AppIcons.profile,
               ),
             ],

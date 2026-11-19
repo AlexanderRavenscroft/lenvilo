@@ -8,6 +8,7 @@ import 'package:storefront/features/profiles/domain/profile_repository.dart';
 import 'package:storefront/features/profiles/domain/user_profile.dart';
 import 'package:storefront/features/profiles/presentation/cubits/edit_profile/edit_profile_cubit.dart';
 import 'package:storefront/features/profiles/presentation/profile_failure_message_mapper.dart';
+import 'package:storefront/l10n/app_localizations.dart';
 import 'package:storefront/shared/widgets/app_snack_bar.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_spacing.dart';
@@ -69,18 +70,24 @@ class _EditNameViewState extends State<EditNameView> {
         if (state is EditProfileSuccess) {
           EasyLoading.dismiss();
 
-          AppSnackBar.showSnackBar(context, 'Profile updated.');
+          AppSnackBar.showSnackBar(
+            context,
+            AppLocalizations.of(context).profileUpdated,
+          );
           context.pop<UserProfile>(state.profile);
         } else if (state is EditProfileSaving) {
           EasyLoading.show(
-            status: 'Saving...',
+            status: AppLocalizations.of(context).saving,
             maskType: EasyLoadingMaskType.black,
           );
         } else if (state is EditProfileFailure) {
           EasyLoading.dismiss();
           AppSnackBar.showSnackBar(
             context,
-            ProfileFailureMessageMapper.forSave(state.code),
+            ProfileFailureMessageMapper.forSave(
+              AppLocalizations.of(context),
+              state.code,
+            ),
             type: SnackBarType.error,
           );
         }
@@ -92,12 +99,12 @@ class _EditNameViewState extends State<EditNameView> {
           canPop: !isSaving,
           child: Scaffold(
             appBar: AppBar(
-              title: const Text('Edit full name'),
+              title: Text(AppLocalizations.of(context).editFullName),
               automaticallyImplyLeading: false,
               actions: [
                 IconButton(
                   onPressed: isSaving ? null : () => context.pop(),
-                  tooltip: 'Close',
+                  tooltip: AppLocalizations.of(context).close,
                   icon: const Icon(AppIcons.close),
                 ),
               ],
@@ -115,7 +122,7 @@ class _EditNameViewState extends State<EditNameView> {
                     children: [
                       const Gap(AppSpacing.sm),
                       Text(
-                        'Full name',
+                        AppLocalizations.of(context).fullName,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -131,19 +138,24 @@ class _EditNameViewState extends State<EditNameView> {
                           color: colors.onSurface,
                         ),
                         cursorColor: colors.primary,
-                        decoration: const InputDecoration(
-                          hintText: 'Enter your full name',
+                        decoration: InputDecoration(
+                          hintText: AppLocalizations.of(context)
+                              .enterFullNameHint,
                         ),
                         validator: (value) =>
                             value == null || value.trim().isEmpty
-                            ? 'Enter your full name.'
+                            ? AppLocalizations.of(context).enterFullNameError
                             : null,
                         onFieldSubmitted: (_) => _saveName(),
                       ),
                       const Gap(AppSpacing.xl),
                       FilledButton(
                         onPressed: isSaving ? null : _saveName,
-                        child: Text(isSaving ? 'Saving...' : 'Save'),
+                        child: Text(
+                          isSaving
+                              ? AppLocalizations.of(context).saving
+                              : AppLocalizations.of(context).save,
+                        ),
                       ),
                     ],
                   ),

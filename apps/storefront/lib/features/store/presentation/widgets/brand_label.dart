@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:storefront/features/store/domain/brand.dart';
+import 'package:storefront/l10n/app_localizations.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
@@ -60,7 +61,7 @@ class BrandLabel extends StatelessWidget {
             fill: 1,
             size: iconSize,
             color: theme.colorScheme.primary,
-            semanticLabel: 'Verified brand',
+            semanticLabel: AppLocalizations.of(context).verifiedBrand,
           ),
         ],
       ],

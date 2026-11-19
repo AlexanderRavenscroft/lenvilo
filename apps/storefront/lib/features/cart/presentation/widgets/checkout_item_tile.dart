@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:storefront/features/cart/domain/cart_item.dart';
 import 'package:storefront/features/store/presentation/widgets/brand_label.dart';
+import 'package:storefront/l10n/app_localizations.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';
@@ -57,7 +58,8 @@ class CheckoutItemTile extends StatelessWidget {
           ),
           child: Text(
             '×${item.quantity}',
-            semanticsLabel: 'Quantity: ${item.quantity}',
+            semanticsLabel: AppLocalizations.of(context)
+                .quantitySemantics(item.quantity),
             style: theme.textTheme.labelMedium?.copyWith(
               color: colors.onSurfaceVariant,
               fontWeight: FontWeight.w600,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:storefront/features/cart/domain/cart_item.dart';
 import 'package:storefront/features/store/presentation/widgets/brand_label.dart';
+import 'package:storefront/l10n/app_localizations.dart';
 import 'package:storefront/shared/formatters/money_formatter.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_radius.dart';
@@ -50,7 +51,7 @@ class CartItemTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Item total',
+                      AppLocalizations.of(context).itemTotal,
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
@@ -129,7 +130,8 @@ class CartItemTile extends StatelessWidget {
         ),
         const Gap(AppSpacing.xs),
         Text(
-          '${MoneyFormatter.usd(product.priceMinor)} each',
+          AppLocalizations.of(context)
+              .unitPrice(MoneyFormatter.usd(product.priceMinor)),
           style: theme.textTheme.bodySmall?.copyWith(
             color: colors.onSurfaceVariant,
           ),
@@ -171,8 +173,8 @@ class CartItemTile extends StatelessWidget {
                 ? null
                 : () => onChanged(item.quantity - 1),
             tooltip: item.quantity == 1
-                ? 'Remove from cart'
-                : 'Decrease quantity',
+                ? AppLocalizations.of(context).removeFromCart
+                : AppLocalizations.of(context).decreaseQuantity,
             icon: const Icon(AppIcons.remove),
           ),
           Flexible(
@@ -199,7 +201,7 @@ class CartItemTile extends StatelessWidget {
                 onChanged != null && item.quantity < product.stockQuantity
                 ? () => onChanged(item.quantity + 1)
                 : null,
-            tooltip: 'Increase quantity',
+            tooltip: AppLocalizations.of(context).increaseQuantity,
             icon: const Icon(AppIcons.add),
           ),
         ],

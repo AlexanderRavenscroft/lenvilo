@@ -9,6 +9,7 @@ import 'package:storefront/features/profiles/domain/user_profile.dart';
 import 'package:storefront/features/profiles/presentation/cubits/edit_profile/edit_profile_cubit.dart';
 import 'package:storefront/features/profiles/presentation/profile_failure_message_mapper.dart';
 import 'package:storefront/features/profiles/presentation/profile_gender_label.dart';
+import 'package:storefront/l10n/app_localizations.dart';
 import 'package:storefront/shared/widgets/app_snack_bar.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_radius.dart';
@@ -62,18 +63,24 @@ class _EditGenderViewState extends State<EditGenderView> {
       listener: (context, state) {
         if (state is EditProfileSuccess) {
           EasyLoading.dismiss();
-          AppSnackBar.showSnackBar(context, 'Gender updated.');
+          AppSnackBar.showSnackBar(
+            context,
+            AppLocalizations.of(context).genderUpdated,
+          );
           context.pop<UserProfile>(state.profile);
         } else if (state is EditProfileSaving) {
           EasyLoading.show(
-            status: 'Saving...',
+            status: AppLocalizations.of(context).saving,
             maskType: EasyLoadingMaskType.black,
           );
         } else if (state is EditProfileFailure) {
           EasyLoading.dismiss();
           AppSnackBar.showSnackBar(
             context,
-            ProfileFailureMessageMapper.forSave(state.code),
+            ProfileFailureMessageMapper.forSave(
+              AppLocalizations.of(context),
+              state.code,
+            ),
             type: SnackBarType.error,
           );
         }
@@ -89,12 +96,12 @@ class _EditGenderViewState extends State<EditGenderView> {
           canPop: !isSaving,
           child: Scaffold(
             appBar: AppBar(
-              title: const Text('Edit gender'),
+              title: Text(AppLocalizations.of(context).editGender),
               automaticallyImplyLeading: false,
               actions: [
                 IconButton(
                   onPressed: isSaving ? null : () => context.pop(),
-                  tooltip: 'Close',
+                  tooltip: AppLocalizations.of(context).close,
                   icon: const Icon(AppIcons.close),
                 ),
               ],
@@ -107,7 +114,7 @@ class _EditGenderViewState extends State<EditGenderView> {
                   children: [
                     const Gap(AppSpacing.sm),
                     Text(
-                      'Edit gender',
+                      AppLocalizations.of(context).editGender,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -142,7 +149,7 @@ class _EditGenderViewState extends State<EditGenderView> {
                                   vertical: AppSpacing.sm,
                                 ),
                                 title: Text(
-                                  gender.label,
+                                  gender.label(AppLocalizations.of(context)),
                                   style: theme.textTheme.titleSmall,
                                 ),
                               ),
@@ -161,7 +168,11 @@ class _EditGenderViewState extends State<EditGenderView> {
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: FilledButton(
                   onPressed: canSave ? _saveGender : null,
-                  child: Text(isSaving ? 'Saving...' : 'Save'),
+                  child: Text(
+                    isSaving
+                        ? AppLocalizations.of(context).saving
+                        : AppLocalizations.of(context).save,
+                  ),
                 ),
               ),
             ),

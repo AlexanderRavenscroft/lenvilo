@@ -3,6 +3,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:storefront/app/app_routing.dart';
 import 'package:storefront/features/cart/domain/checkout_receipt.dart';
+import 'package:storefront/l10n/app_localizations.dart';
 import 'package:storefront/shared/formatters/money_formatter.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_radius.dart';
@@ -18,7 +19,9 @@ class ReceiptPage extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Payment confirmation')),
+      appBar: AppBar(
+        title: Text(AppLocalizations.of(context).paymentConfirmation),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
@@ -50,7 +53,7 @@ class ReceiptPage extends StatelessWidget {
                 ),
                 const Gap(AppSpacing.xl),
                 Text(
-                  'Your payment was successful',
+                  AppLocalizations.of(context).paymentSuccessful,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w700,
@@ -58,7 +61,7 @@ class ReceiptPage extends StatelessWidget {
                 ),
                 const Gap(AppSpacing.sm),
                 Text(
-                  'Thank you for shopping with Lenvilo.',
+                  AppLocalizations.of(context).thankYouForShopping,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colors.onSurfaceVariant,
@@ -69,7 +72,7 @@ class ReceiptPage extends StatelessWidget {
                 const Gap(AppSpacing.xl),
                 FilledButton(
                   onPressed: () => context.goNamed(AppRoute.store.name),
-                  child: const Text('Continue shopping'),
+                  child: Text(AppLocalizations.of(context).continueShopping),
                 ),
               ],
             ),
@@ -98,7 +101,7 @@ class ReceiptPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Order summary',
+              AppLocalizations.of(context).orderSummary,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
@@ -117,38 +120,39 @@ class ReceiptPage extends StatelessWidget {
                 if (receipt.couponCode case final code?)
                   _summaryRow(
                     context,
-                    label: 'Coupon (${code.toUpperCase()})',
+                    label: AppLocalizations.of(context)
+                        .couponWithCode(code.toUpperCase()),
                     value: '-${formatAmount(receipt.discountMinor)}',
                   ),
                 _summaryRow(
                   context,
-                  label: 'Shipping',
+                  label: AppLocalizations.of(context).shipping,
                   value: receipt.shippingMinor == 0
-                      ? 'Free'
+                      ? AppLocalizations.of(context).freeShipping
                       : formatAmount(receipt.shippingMinor),
                 ),
                 _summaryRow(
                   context,
-                  label: 'Tax',
+                  label: AppLocalizations.of(context).tax,
                   value: formatAmount(receipt.taxMinor),
                 ),
                 Divider(height: 1, color: colors.outlineVariant),
                 _summaryRow(
                   context,
-                  label: 'Total paid',
+                  label: AppLocalizations.of(context).totalPaid,
                   value: formatAmount(receipt.totalMinor),
                   emphasized: true,
                 ),
                 _summaryRow(
                   context,
-                  label: 'Date',
+                  label: AppLocalizations.of(context).receiptDate,
                   value: _formatDate(receipt.paidAt),
                 ),
               ],
             ),
             const Gap(AppSpacing.lg),
             Text(
-              'Shipping to',
+              AppLocalizations.of(context).shippingTo,
               style: theme.textTheme.labelLarge?.copyWith(
                 color: colors.onSurfaceVariant,
               ),

@@ -12,6 +12,7 @@ import 'package:storefront/features/store/presentation/store_failure_message_map
 import 'package:storefront/features/store/presentation/widgets/brand_label.dart';
 import 'package:storefront/features/store/presentation/widgets/product_image_gallery.dart';
 import 'package:storefront/features/store/presentation/widgets/wishlist_button.dart';
+import 'package:storefront/l10n/app_localizations.dart';
 import 'package:storefront/shared/formatters/money_formatter.dart';
 import 'package:storefront/shared/widgets/app_message_view.dart';
 import 'package:storefront/shared/widgets/app_snack_bar.dart';
@@ -58,6 +59,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
           return _buildStatus(
             context,
             message: StoreFailureMessageMapper.forLoad(
+              AppLocalizations.of(context),
               error is StoreException ? error.code : StoreExceptionCode.unknown,
             ),
           );
@@ -77,7 +79,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
 
   Widget _buildStatus(BuildContext context, {String? message}) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Product')),
+      appBar: AppBar(title: Text(AppLocalizations.of(context).productTitle)),
       body: Center(
         child: message == null
             ? const CircularProgressIndicator()
@@ -95,8 +97,12 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   Widget _buildProduct(BuildContext context, Product? product) {
     if (product == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Product not found')),
-        body: const Center(child: Text('This product is unavailable.')),
+        appBar: AppBar(
+          title: Text(AppLocalizations.of(context).productNotFound),
+        ),
+        body: Center(
+          child: Text(AppLocalizations.of(context).productUnavailable),
+        ),
       );
     }
     final theme = Theme.of(context);
@@ -127,7 +133,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                           context.goNamed(AppRoute.home.name);
                         }
                       },
-                      tooltip: 'Back',
+                      tooltip: AppLocalizations.of(context).back,
                       style: IconButton.styleFrom(
                         backgroundColor: colors.surface,
                         foregroundColor: colors.onSurface,
@@ -163,7 +169,8 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                               borderRadius: BorderRadius.circular(AppRadius.sm),
                             ),
                             child: Text(
-                              '$discount% OFF',
+                              AppLocalizations.of(context)
+                                  .discountBadge(discount),
                               style: theme.textTheme.labelMedium?.copyWith(
                                 color: colors.onSecondary,
                                 fontWeight: FontWeight.w700,
@@ -192,12 +199,12 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                     const Gap(AppSpacing.md),
                     Text.rich(
                       TextSpan(
-                        text: 'Stock: ',
+                        text: AppLocalizations.of(context).stockLabel,
                         children: [
                           TextSpan(
                             text: product.isInStock
-                                ? 'In stock'
-                                : 'Out of stock',
+                                ? AppLocalizations.of(context).inStock
+                                : AppLocalizations.of(context).outOfStock,
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
                               color: product.isInStock
@@ -217,7 +224,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                     ),
                     const Gap(AppSpacing.md),
                     Text(
-                      'Description',
+                      AppLocalizations.of(context).productDescription,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -282,7 +289,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                     onPressed: selectedQuantity > 1
                         ? () => setState(() => _quantity = selectedQuantity - 1)
                         : null,
-                    tooltip: 'Decrease quantity',
+                    tooltip: AppLocalizations.of(context).decreaseQuantity,
                     icon: const Icon(AppIcons.remove),
                   ),
                   const Gap(AppSpacing.sm),
@@ -292,7 +299,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                     onPressed: selectedQuantity < availableQuantity
                         ? () => setState(() => _quantity = selectedQuantity + 1)
                         : null,
-                    tooltip: 'Increase quantity',
+                    tooltip: AppLocalizations.of(context).increaseQuantity,
                     icon: const Icon(AppIcons.add),
                   ),
                 ],
@@ -313,10 +320,12 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                 ),
                 icon: const Icon(AppIcons.cart),
                 label: Text(switch (cartState) {
-                  CartSaving() => 'Adding...',
-                  CartLoading() => 'Loading cart...',
-                  CartFailure(previousItems: null) => 'Retry loading cart',
-                  _ => 'Add to bag',
+                  CartSaving() => AppLocalizations.of(context).addingToCart,
+                  CartLoading() => AppLocalizations.of(context).loadingCart,
+                  CartFailure(previousItems: null) => AppLocalizations.of(
+                    context,
+                  ).retryLoadingCart,
+                  _ => AppLocalizations.of(context).addToBag,
                 }),
               ),
             ],
@@ -335,7 +344,10 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       if (cartState is CartFailure) {
         AppSnackBar.showSnackBar(
           context,
-          CartFailureMessageMapper.forUpdate(cartState.error),
+          CartFailureMessageMapper.forUpdate(
+            AppLocalizations.of(context),
+            cartState.error,
+          ),
           type: SnackBarType.error,
         );
       }

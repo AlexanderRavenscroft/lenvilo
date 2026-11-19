@@ -17,6 +17,7 @@ import 'package:storefront/features/cart/presentation/payment_failure_message_ma
 import 'package:storefront/features/cart/presentation/widgets/checkout_item_tile.dart';
 import 'package:storefront/features/cart/presentation/widgets/shipping_address_section.dart';
 import 'package:storefront/features/profiles/domain/user_address.dart';
+import 'package:storefront/l10n/app_localizations.dart';
 import 'package:storefront/shared/formatters/money_formatter.dart';
 import 'package:storefront/shared/widgets/app_snack_bar.dart';
 import 'package:storefront/theme/app_icons.dart';
@@ -58,32 +59,32 @@ class _CheckoutViewState extends State<_CheckoutView> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      BlocConsumer<CheckoutCubit, CheckoutState>(
-        listener: _onCheckoutChanged,
-        builder: (context, checkout) => PopScope(
-          canPop: !checkout.isBusy,
-          child: BlocBuilder<CartCubit, CartState>(
-            builder: (context, cart) => Scaffold(
-              appBar: AppBar(title: const Text('Order review')),
-              body: SafeArea(
-                child: CustomScrollView(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  slivers: cart.isEmpty
-                      ? [
-                          SliverFillRemaining(
-                            hasScrollBody: false,
-                            child: _buildEmpty(context),
-                          ),
-                        ]
-                      : _buildSlivers(context, cart, checkout),
-                ),
-              ),
+  Widget build(
+    BuildContext context,
+  ) => BlocConsumer<CheckoutCubit, CheckoutState>(
+    listener: _onCheckoutChanged,
+    builder: (context, checkout) => PopScope(
+      canPop: !checkout.isBusy,
+      child: BlocBuilder<CartCubit, CartState>(
+        builder: (context, cart) => Scaffold(
+          appBar: AppBar(title: Text(AppLocalizations.of(context).orderReview)),
+          body: SafeArea(
+            child: CustomScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              slivers: cart.isEmpty
+                  ? [
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: _buildEmpty(context),
+                      ),
+                    ]
+                  : _buildSlivers(context, cart, checkout),
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 
   List<Widget> _buildSlivers(
     BuildContext context,
@@ -134,7 +135,10 @@ class _CheckoutViewState extends State<_CheckoutView> {
                 children: [
                   Expanded(
                     child: Text(
-                      '${coupon.code.toUpperCase()}: ${coupon.discountPercentage}% off matching product',
+                      AppLocalizations.of(context).appliedCoupon(
+                        coupon.code.toUpperCase(),
+                        coupon.discountPercentage,
+                      ),
                     ),
                   ),
                   TextButton(
@@ -144,7 +148,7 @@ class _CheckoutViewState extends State<_CheckoutView> {
                             _couponController.clear();
                             context.read<CheckoutCubit>().removeCoupon();
                           },
-                    child: const Text('Remove'),
+                    child: Text(AppLocalizations.of(context).remove),
                   ),
                 ],
               ),
@@ -175,7 +179,7 @@ class _CheckoutViewState extends State<_CheckoutView> {
     CheckoutState checkout,
   ) async {
     if (checkout is CheckoutPreparingPayment) {
-      _showLoading('Preparing payment...');
+      _showLoading(AppLocalizations.of(context).preparingPayment);
       return;
     }
     if (checkout is! CheckoutSuccess) {
@@ -184,14 +188,14 @@ class _CheckoutViewState extends State<_CheckoutView> {
       if (checkout is CheckoutFailure) {
         AppSnackBar.showSnackBar(
           context,
-          _failureMessage(checkout.code),
+          _failureMessage(AppLocalizations.of(context), checkout.code),
           type: SnackBarType.error,
         );
       }
       return;
     }
     final receipt = checkout.receipt;
-    _showLoading('Finishing checkout...');
+    _showLoading(AppLocalizations.of(context).finishingCheckout);
     final cleared = await context.read<CartCubit>().removePurchasedItems(
       receipt.items,
     );
@@ -200,31 +204,29 @@ class _CheckoutViewState extends State<_CheckoutView> {
     if (!cleared) {
       AppSnackBar.showSnackBar(
         context,
-        'Payment succeeded, but your cart could not be cleared. Remove the purchased items before paying again.',
+        AppLocalizations.of(context).paidCartNotCleared,
         duration: const Duration(seconds: 8),
       );
     }
     context.goNamed(AppRoute.receipt.name, extra: receipt);
   }
 
-  String _failureMessage(Enum code) => switch (code) {
+  String _failureMessage(AppLocalizations l10n, Enum code) => switch (code) {
     final CartExceptionCode cartCode => CartFailureMessageMapper.forCoupon(
+      l10n,
       cartCode,
     ),
     final PaymentExceptionCode paymentCode =>
-      PaymentFailureMessageMapper.forPayment(paymentCode),
+      PaymentFailureMessageMapper.forPayment(l10n, paymentCode),
     final CheckoutFailureCode checkoutCode => switch (checkoutCode) {
-      CheckoutFailureCode.invalidCoupon => 'This coupon code is not valid.',
-      CheckoutFailureCode.couponProductMissing =>
-        'This coupon applies to a product that is not in your cart.',
-      CheckoutFailureCode.couponProductRemoved =>
-        'The coupon product is no longer in your cart.',
-      CheckoutFailureCode.missingShippingAddress =>
-        'Add a shipping address in Profile settings before paying.',
+      CheckoutFailureCode.invalidCoupon => l10n.invalidCouponCode,
+      CheckoutFailureCode.couponProductMissing => l10n.couponProductMissing,
+      CheckoutFailureCode.couponProductRemoved => l10n.couponProductRemoved,
+      CheckoutFailureCode.missingShippingAddress => l10n.missingShippingAddress,
       CheckoutFailureCode.unexpectedPaymentFailure =>
-        'Could not complete payment. Please try again.',
+        l10n.paymentCompletionFailed,
     },
-    _ => 'Something went wrong. Please try again.',
+    _ => l10n.checkoutUnknownError,
   };
 
   void _showLoading(String status) {
@@ -252,16 +254,19 @@ class _CheckoutViewState extends State<_CheckoutView> {
               color: theme.colorScheme.onSurfaceVariant,
             ),
             const Gap(AppSpacing.lg),
-            Text('Your cart is empty', style: theme.textTheme.titleLarge),
+            Text(
+              AppLocalizations.of(context).cartEmpty,
+              style: theme.textTheme.titleLarge,
+            ),
             const Gap(AppSpacing.sm),
-            const Text(
-              'Add products to your cart to get started.',
+            Text(
+              AppLocalizations.of(context).cartEmptyDescription,
               textAlign: TextAlign.center,
             ),
             const Gap(AppSpacing.xl),
             FilledButton(
               onPressed: () => context.goNamed(AppRoute.store.name),
-              child: const Text('Browse products'),
+              child: Text(AppLocalizations.of(context).browseProducts),
             ),
           ],
         ),
@@ -303,7 +308,7 @@ class _PromoCodeField extends StatelessWidget {
       enableSuggestions: false,
       style: theme.textTheme.bodyMedium,
       decoration: InputDecoration(
-        hintText: 'Have a promo code? Enter here',
+        hintText: AppLocalizations.of(context).promoCodeHint,
         filled: false,
         hintStyle: theme.textTheme.bodyMedium?.copyWith(
           color: colors.onSurfaceVariant,
@@ -323,7 +328,11 @@ class _PromoCodeField extends StatelessWidget {
               minimumSize: const Size(72, 48),
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             ),
-            child: Text(isApplying ? 'Checking...' : 'Apply'),
+            child: Text(
+              isApplying
+                  ? AppLocalizations.of(context).checkingCoupon
+                  : AppLocalizations.of(context).applyCoupon,
+            ),
           ),
         ),
       ),
@@ -362,35 +371,36 @@ class _OrderReviewDetails extends StatelessWidget {
               children: [
                 _summaryRow(
                   context,
-                  label: 'Subtotal',
+                  label: AppLocalizations.of(context).subtotal,
                   value: MoneyFormatter.usd(totals.subtotalMinor),
                 ),
                 if (totals.discountMinor > 0) ...[
                   const Gap(AppSpacing.sm),
                   _summaryRow(
                     context,
-                    label: 'Coupon discount',
+                    label: AppLocalizations.of(context).couponDiscount,
                     value: '-${MoneyFormatter.usd(totals.discountMinor)}',
                   ),
                 ],
                 const Gap(AppSpacing.sm),
                 _summaryRow(
                   context,
-                  label: 'Shipping',
+                  label: AppLocalizations.of(context).shipping,
                   value: totals.shippingMinor == 0
-                      ? 'Free'
+                      ? AppLocalizations.of(context).freeShipping
                       : MoneyFormatter.usd(totals.shippingMinor),
                 ),
                 const Gap(AppSpacing.sm),
                 _summaryRow(
                   context,
-                  label: 'Tax (${CheckoutTotals.taxPercentage}%)',
+                  label: AppLocalizations.of(context)
+                      .taxWithRate(CheckoutTotals.taxPercentage),
                   value: MoneyFormatter.usd(totals.taxMinor),
                 ),
                 const Gap(AppSpacing.lg),
                 _summaryRow(
                   context,
-                  label: 'Order total',
+                  label: AppLocalizations.of(context).orderTotal,
                   value: MoneyFormatter.usd(totals.totalMinor),
                   emphasized: true,
                 ),
@@ -412,7 +422,10 @@ class _OrderReviewDetails extends StatelessWidget {
             runSpacing: AppSpacing.xs,
             children: [
               const Icon(AppIcons.payment, size: AppIconSizes.small),
-              const Text('Pay with card', textAlign: TextAlign.center),
+              Text(
+                AppLocalizations.of(context).payWithCard,
+                textAlign: TextAlign.center,
+              ),
               Text(MoneyFormatter.usd(totals.totalMinor)),
             ],
           ),

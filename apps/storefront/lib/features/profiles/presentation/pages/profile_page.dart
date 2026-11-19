@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:storefront/app/app_routing.dart';
 import 'package:storefront/app/session/session_cubit.dart';
 import 'package:storefront/features/profiles/presentation/profile_failure_message_mapper.dart';
+import 'package:storefront/l10n/app_localizations.dart';
 import 'package:storefront/shared/widgets/app_tile.dart';
 import 'package:storefront/shared/widgets/curved_background.dart';
 import 'package:storefront/theme/app_icons.dart';
@@ -26,7 +27,7 @@ class ProfilePage extends StatelessWidget {
 
     final appBar = AppBar(
       title: Text(
-        'Profile',
+        AppLocalizations.of(context).profileTabLabel,
         style: theme.appBarTheme.titleTextStyle?.copyWith(
           color: theme.colorScheme.onPrimary,
         ),
@@ -68,56 +69,62 @@ class ProfilePage extends StatelessWidget {
                     ),
                     const Gap(AppSpacing.xxxl),
                     AppTile(
-                      title: 'Your favorites',
-                      subtitle: 'Saved finds',
+                      title: AppLocalizations.of(context).yourFavorites,
+                      subtitle: AppLocalizations.of(context).savedFinds,
                       icon: AppIcons.wishlist,
                       emphasized: true,
                       onPressed: () => context.goNamed(AppRoute.wishlist.name),
                     ),
                     const Gap(_tileSpacing),
                     AppTile(
-                      title: 'Your cart',
+                      title: AppLocalizations.of(context).yourCart,
                       icon: AppIcons.cart,
                       emphasized: true,
                       onPressed: () => context.pushNamed(AppRoute.cart.name),
                     ),
                     const Gap(AppSpacing.xl),
 
-                    Text('Settings', style: sectionTitleStyle),
+                    Text(
+                      AppLocalizations.of(context).settingsSection,
+                      style: sectionTitleStyle,
+                    ),
                     const Gap(_headerSpacing),
                     AppTile(
-                      title: 'Account details',
+                      title: AppLocalizations.of(context).accountDetails,
                       onPressed: () =>
                           context.pushNamed(AppRoute.accountDetails.name),
                     ),
                     const Gap(_tileSpacing),
                     AppTile(
-                      title: 'Saved addresses',
+                      title: AppLocalizations.of(context).savedAddresses,
                       onPressed: () =>
                           context.pushNamed(AppRoute.addresses.name),
                     ),
                     const Gap(_tileSpacing),
                     AppTile(
-                      title: 'App settings',
+                      title: AppLocalizations.of(context).appSettings,
                       onPressed: () =>
                           context.pushNamed(AppRoute.settings.name),
                     ),
                     const Gap(AppSpacing.xxl),
 
-                    Text('Shortcuts', style: sectionTitleStyle),
+                    Text(
+                      AppLocalizations.of(context).shortcuts,
+                      style: sectionTitleStyle,
+                    ),
                     const Gap(_headerSpacing),
                     AppTile(
-                      title: 'Browse products',
+                      title: AppLocalizations.of(context).browseProducts,
                       onPressed: () => context.goNamed(AppRoute.store.name),
                     ),
                     const Gap(_tileSpacing),
                     AppTile(
-                      title: 'Store home',
+                      title: AppLocalizations.of(context).storeHome,
                       onPressed: () => context.goNamed(AppRoute.home.name),
                     ),
                     const Gap(_tileSpacing),
                     AppTile(
-                      title: 'Review checkout',
+                      title: AppLocalizations.of(context).reviewCheckout,
                       onPressed: () =>
                           context.pushNamed(AppRoute.checkout.name),
                     ),
@@ -130,7 +137,7 @@ class ProfilePage extends StatelessWidget {
                           overlayColor: theme.colorScheme.error,
                         ),
                         child: Text(
-                          'Sign out',
+                          AppLocalizations.of(context).signOut,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: theme.colorScheme.error,
                             fontWeight: FontWeight.w500,
@@ -158,7 +165,9 @@ class ProfilePage extends StatelessWidget {
       final firstName = fullName.split(RegExp(r'\s+')).first;
 
       return Text(
-        fullName.isEmpty ? 'Welcome!' : 'Welcome, $firstName!',
+        fullName.isEmpty
+            ? AppLocalizations.of(context).welcome
+            : AppLocalizations.of(context).welcomeByName(firstName),
         textAlign: TextAlign.center,
         style: theme.textTheme.headlineLarge?.copyWith(
           color: foregroundColor,
@@ -168,7 +177,10 @@ class ProfilePage extends StatelessWidget {
     }
 
     if (state is SessionProfileFailure) {
-      final message = ProfileFailureMessageMapper.forLoad(state.code);
+      final message = ProfileFailureMessageMapper.forLoad(
+        AppLocalizations.of(context),
+        state.code,
+      );
 
       return Column(
         children: [
@@ -181,7 +193,7 @@ class ProfilePage extends StatelessWidget {
           TextButton(
             style: TextButton.styleFrom(foregroundColor: foregroundColor),
             onPressed: () => context.read<SessionCubit>().retry(),
-            child: const Text('Try again'),
+            child: Text(AppLocalizations.of(context).tryAgain),
           ),
         ],
       );

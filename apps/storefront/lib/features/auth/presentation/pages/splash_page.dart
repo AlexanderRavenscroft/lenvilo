@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:storefront/app/session/session_cubit.dart';
+import 'package:storefront/l10n/app_localizations.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 class SplashPage extends StatelessWidget {
@@ -20,14 +21,14 @@ class SplashPage extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'Could not check your session. Please try again.',
+                          AppLocalizations.of(context).sessionCheckFailed,
                           style: Theme.of(context).textTheme.titleMedium,
                           textAlign: TextAlign.center,
                         ),
                         const Gap(AppSpacing.lg),
                         FilledButton(
                           onPressed: () => context.read<SessionCubit>().retry(),
-                          child: const Text('Try again'),
+                          child: Text(AppLocalizations.of(context).tryAgain),
                         ),
                       ],
                     ),

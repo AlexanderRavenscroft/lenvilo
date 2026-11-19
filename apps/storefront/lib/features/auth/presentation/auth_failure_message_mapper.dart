@@ -1,17 +1,15 @@
 import 'package:storefront/features/auth/domain/auth_exception.dart';
+import 'package:storefront/l10n/app_localizations.dart';
 
 abstract final class AuthFailureMessageMapper {
-  static String forSocialSignIn(AuthExceptionCode code) {
+  static String forSocialSignIn(AppLocalizations l10n, AuthExceptionCode code) {
     return switch (code) {
-      AuthExceptionCode.emailNotConfirmed =>
-        'Please confirm your email before signing in.',
-      AuthExceptionCode.userDisabled => 'This account has been disabled.',
-      AuthExceptionCode.tooManyRequests =>
-        'Too many attempts. Try again later.',
-      AuthExceptionCode.network => 'Check your internet connection.',
-      AuthExceptionCode.operationNotAllowed =>
-        'This sign-in provider is currently unavailable.',
-      AuthExceptionCode.unknown => 'Could not sign in. Try again.',
+      AuthExceptionCode.emailNotConfirmed => l10n.confirmEmailBeforeSignIn,
+      AuthExceptionCode.userDisabled => l10n.accountDisabled,
+      AuthExceptionCode.tooManyRequests => l10n.tooManySignInAttempts,
+      AuthExceptionCode.network => l10n.signInNetworkError,
+      AuthExceptionCode.operationNotAllowed => l10n.signInProviderUnavailable,
+      AuthExceptionCode.unknown => l10n.signInFailed,
     };
   }
 }

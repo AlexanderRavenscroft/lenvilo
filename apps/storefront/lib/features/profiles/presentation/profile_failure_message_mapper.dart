@@ -1,45 +1,50 @@
 import 'package:storefront/features/profiles/domain/profile_exception.dart';
+import 'package:storefront/l10n/app_localizations.dart';
 
 abstract final class ProfileFailureMessageMapper {
-  static String forAddressLoad(ProfileExceptionCode code) =>
-      _addressMessage(code) ??
-      'Could not load your addresses. Please try again.';
+  static String forAddressLoad(
+    AppLocalizations l10n,
+    ProfileExceptionCode code,
+  ) => _addressMessage(l10n, code) ?? l10n.addressLoadFailed;
 
-  static String forAddressSave(ProfileExceptionCode code) =>
-      _addressMessage(code) ?? 'Could not save your address. Please try again.';
+  static String forAddressSave(
+    AppLocalizations l10n,
+    ProfileExceptionCode code,
+  ) => _addressMessage(l10n, code) ?? l10n.addressSaveFailed;
 
-  static String forAddressDelete(ProfileExceptionCode code) =>
-      _addressMessage(code) ??
-      'Could not remove your address. Please try again.';
+  static String forAddressDelete(
+    AppLocalizations l10n,
+    ProfileExceptionCode code,
+  ) => _addressMessage(l10n, code) ?? l10n.addressDeleteFailed;
 
-  static String? _addressMessage(ProfileExceptionCode code) => switch (code) {
-    ProfileExceptionCode.notFound => 'This address no longer exists.',
-    ProfileExceptionCode.permissionDenied =>
-      'You do not have permission to access this address.',
-    _ => _sharedMessage(code),
+  static String? _addressMessage(
+    AppLocalizations l10n,
+    ProfileExceptionCode code,
+  ) => switch (code) {
+    ProfileExceptionCode.notFound => l10n.addressNotFound,
+    ProfileExceptionCode.permissionDenied => l10n.addressAccessDenied,
+    _ => _sharedMessage(l10n, code),
   };
 
-  static String forLoad(ProfileExceptionCode code) {
-    return _sharedMessage(code) ??
-        'Could not load your profile. Please try again.';
+  static String forLoad(AppLocalizations l10n, ProfileExceptionCode code) {
+    return _sharedMessage(l10n, code) ?? l10n.profileLoadFailed;
   }
 
-  static String forSave(ProfileExceptionCode code) {
-    return _sharedMessage(code) ??
-        'Could not save your profile. Please try again.';
+  static String forSave(AppLocalizations l10n, ProfileExceptionCode code) {
+    return _sharedMessage(l10n, code) ?? l10n.profileSaveFailed;
   }
 
-  static String? _sharedMessage(ProfileExceptionCode code) {
+  static String? _sharedMessage(
+    AppLocalizations l10n,
+    ProfileExceptionCode code,
+  ) {
     return switch (code) {
-      ProfileExceptionCode.network =>
-        'Check your internet connection and try again.',
-      ProfileExceptionCode.unauthenticated => 'Please sign in again.',
-      ProfileExceptionCode.permissionDenied =>
-        'You do not have permission to access this profile.',
-      ProfileExceptionCode.notFound => 'Your profile could not be found.',
-      ProfileExceptionCode.invalidFullName => 'Enter your full name.',
-      ProfileExceptionCode.invalidAddress =>
-        'Check the required fields and two-letter country code.',
+      ProfileExceptionCode.network => l10n.networkErrorRetry,
+      ProfileExceptionCode.unauthenticated => l10n.signInAgain,
+      ProfileExceptionCode.permissionDenied => l10n.profileAccessDenied,
+      ProfileExceptionCode.notFound => l10n.profileNotFound,
+      ProfileExceptionCode.invalidFullName => l10n.enterFullNameError,
+      ProfileExceptionCode.invalidAddress => l10n.invalidAddress,
       ProfileExceptionCode.unknown => null,
     };
   }

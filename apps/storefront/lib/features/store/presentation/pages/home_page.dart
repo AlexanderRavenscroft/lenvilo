@@ -10,6 +10,7 @@ import 'package:storefront/features/store/presentation/cubits/home_banners/home_
 import 'package:storefront/features/store/presentation/cubits/product_list/product_list_cubit.dart';
 import 'package:storefront/features/store/presentation/store_failure_message_mapper.dart';
 import 'package:storefront/features/store/presentation/widgets/product_grid.dart';
+import 'package:storefront/l10n/app_localizations.dart';
 import 'package:storefront/shared/widgets/app_message_view.dart';
 import 'package:storefront/shared/widgets/slideshow.dart';
 import 'package:storefront/theme/app_spacing.dart';
@@ -45,7 +46,10 @@ class _HomeView extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Home'), actions: const [CartButton()]),
+      appBar: AppBar(
+        title: Text(AppLocalizations.of(context).homeLabel),
+        actions: const [CartButton()],
+      ),
       body: RefreshIndicator(
         onRefresh: () async {
           await Future.wait([
@@ -69,7 +73,7 @@ class _HomeView extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'Latest Products',
+                        AppLocalizations.of(context).latestProducts,
                         overflow: TextOverflow.ellipsis,
                         maxLines: 2,
                         style: theme.textTheme.titleMedium?.copyWith(
@@ -79,7 +83,7 @@ class _HomeView extends StatelessWidget {
                     ),
                     TextButton(
                       onPressed: () => context.goNamed(AppRoute.store.name),
-                      child: const Text('View all'),
+                      child: Text(AppLocalizations.of(context).viewAll),
                     ),
                   ],
                 ),
@@ -97,7 +101,10 @@ class _HomeView extends StatelessWidget {
                 if (state is ProductListFailure) {
                   return _buildProductsMessage(
                     context,
-                    StoreFailureMessageMapper.forLoad(state.code),
+                    StoreFailureMessageMapper.forLoad(
+                      AppLocalizations.of(context),
+                      state.code,
+                    ),
                     canRetry: true,
                   );
                 }
@@ -106,7 +113,7 @@ class _HomeView extends StatelessWidget {
                 if (products.isEmpty) {
                   return _buildProductsMessage(
                     context,
-                    'No products available yet.',
+                    AppLocalizations.of(context).noProducts,
                   );
                 }
 
@@ -155,7 +162,10 @@ class _HomeBanners extends StatelessWidget {
         }
         if (state is HomeBannersFailure) {
           return AppMessageView(
-            message: StoreFailureMessageMapper.forBanners(state.code),
+            message: StoreFailureMessageMapper.forBanners(
+              AppLocalizations.of(context),
+              state.code,
+            ),
             onRetry: () => context.read<HomeBannersCubit>().loadBanners(),
           );
         }

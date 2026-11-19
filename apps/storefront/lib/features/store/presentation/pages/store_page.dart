@@ -8,6 +8,7 @@ import 'package:storefront/features/store/presentation/cubits/product_list/produ
 import 'package:storefront/features/store/presentation/store_failure_message_mapper.dart';
 import 'package:storefront/features/store/presentation/widgets/category_filters.dart';
 import 'package:storefront/features/store/presentation/widgets/product_grid.dart';
+import 'package:storefront/l10n/app_localizations.dart';
 import 'package:storefront/shared/widgets/app_message_view.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_radius.dart';
@@ -80,7 +81,7 @@ class _StoreViewState extends State<_StoreView> {
               style: theme.textTheme.bodyLarge,
               textAlignVertical: TextAlignVertical.center,
               decoration: InputDecoration(
-                hintText: 'Search products',
+                hintText: AppLocalizations.of(context).searchProducts,
                 filled: false,
                 hintStyle: theme.textTheme.bodyLarge?.copyWith(
                   color: colors.onSurfaceVariant,
@@ -99,7 +100,7 @@ class _StoreViewState extends State<_StoreView> {
                 suffixIcon: _searchController.text.isEmpty
                     ? null
                     : IconButton(
-                        tooltip: 'Clear search',
+                        tooltip: AppLocalizations.of(context).clearSearch,
                         onPressed: () {
                           _searchController.clear();
                           _searchProducts('');
@@ -156,7 +157,10 @@ class _StoreViewState extends State<_StoreView> {
     if (state is ProductListFailure) {
       return _buildMessage(
         context,
-        StoreFailureMessageMapper.forLoad(state.code),
+        StoreFailureMessageMapper.forLoad(
+          AppLocalizations.of(context),
+          state.code,
+        ),
         canRetry: true,
       );
     }
@@ -165,10 +169,10 @@ class _StoreViewState extends State<_StoreView> {
       return _buildMessage(
         context,
         state.searchQuery.isNotEmpty
-            ? 'No products match your search.'
+            ? AppLocalizations.of(context).noSearchResults
             : state.selectedCategoryId == null
-            ? 'No products available yet.'
-            : 'No products in this category yet.',
+            ? AppLocalizations.of(context).noProducts
+            : AppLocalizations.of(context).noCategoryProducts,
       );
     }
     return ProductGrid(products: products);

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:storefront/l10n/app_localizations.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 class AppMessageView extends StatelessWidget {
@@ -30,9 +31,15 @@ class AppMessageView extends StatelessWidget {
             if (retry != null) ...[
               const Gap(AppSpacing.md),
               if (filledRetryButton)
-                FilledButton(onPressed: retry, child: const Text('Retry'))
+                FilledButton(
+                  onPressed: retry,
+                  child: Text(AppLocalizations.of(context).retry),
+                )
               else
-                TextButton(onPressed: retry, child: const Text('Retry')),
+                TextButton(
+                  onPressed: retry,
+                  child: Text(AppLocalizations.of(context).retry),
+                ),
             ],
           ],
         ),

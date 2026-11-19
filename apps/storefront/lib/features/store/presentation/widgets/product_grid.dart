@@ -5,6 +5,7 @@ import 'package:storefront/app/app_routing.dart';
 import 'package:storefront/features/store/domain/product.dart';
 import 'package:storefront/features/store/presentation/widgets/brand_label.dart';
 import 'package:storefront/features/store/presentation/widgets/wishlist_button.dart';
+import 'package:storefront/l10n/app_localizations.dart';
 import 'package:storefront/shared/formatters/money_formatter.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_radius.dart';
@@ -116,7 +117,7 @@ class _ProductCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
                         child: Text(
-                          '$discount% OFF',
+                          AppLocalizations.of(context).discountBadge(discount),
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: colors.onSecondary,
                             fontWeight: FontWeight.w700,

@@ -20,6 +20,7 @@ import 'package:storefront/features/settings/presentation/cubits/settings/settin
 import 'package:storefront/features/store/data/store_repository_impl.dart';
 import 'package:storefront/features/store/domain/store_repository.dart';
 import 'package:storefront/features/store/presentation/cubits/wishlist/wishlist_cubit.dart';
+import 'package:storefront/l10n/app_localizations.dart';
 import 'package:storefront/theme/app_theme.dart';
 
 class LenviloApp extends StatefulWidget {
@@ -96,22 +97,35 @@ class _LenviloAppState extends State<LenviloApp> {
         ],
         child: BlocListener<SessionCubit, SessionState>(
           listener: (context, state) => _router.refresh(),
-          child: BlocSelector<SettingsCubit, SettingsState, UserTheme>(
-            selector: (state) => state.settings.theme,
-            builder: (context, theme) => MaterialApp.router(
-              debugShowCheckedModeBanner: false,
-              title: 'Lenvilo',
-              theme: AppTheme.lightTheme,
-              darkTheme: AppTheme.darkTheme,
-              themeMode: switch (theme) {
-                UserTheme.light => ThemeMode.light,
-                UserTheme.dark => ThemeMode.dark,
-                UserTheme.system => ThemeMode.system,
-              },
-              routerConfig: _router,
-              builder: EasyLoading.init(builder: BotToastInit()),
-            ),
-          ),
+          child:
+              BlocSelector<
+                SettingsCubit,
+                SettingsState,
+                ({UserTheme theme, UserLanguage language})
+              >(
+                selector: (state) => (
+                  theme: state.settings.theme,
+                  language: state.settings.language,
+                ),
+                builder: (context, settings) => MaterialApp.router(
+                  debugShowCheckedModeBanner: false,
+                  onGenerateTitle: (context) =>
+                      AppLocalizations.of(context).appName,
+                  theme: AppTheme.lightTheme,
+                  darkTheme: AppTheme.darkTheme,
+                  themeMode: switch (settings.theme) {
+                    UserTheme.light => ThemeMode.light,
+                    UserTheme.dark => ThemeMode.dark,
+                    UserTheme.system => ThemeMode.system,
+                  },
+                  locale: Locale(settings.language.languageCode),
+                  supportedLocales: AppLocalizations.supportedLocales,
+                  localizationsDelegates:
+                      AppLocalizations.localizationsDelegates,
+                  routerConfig: _router,
+                  builder: EasyLoading.init(builder: BotToastInit()),
+                ),
+              ),
         ),
       ),
     );

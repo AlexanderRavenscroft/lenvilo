@@ -8,6 +8,7 @@ import 'package:storefront/features/profiles/domain/address_repository.dart';
 import 'package:storefront/features/profiles/domain/user_address.dart';
 import 'package:storefront/features/profiles/presentation/cubits/addresses/addresses_cubit.dart';
 import 'package:storefront/features/profiles/presentation/profile_failure_message_mapper.dart';
+import 'package:storefront/l10n/app_localizations.dart';
 import 'package:storefront/shared/widgets/app_message_view.dart';
 import 'package:storefront/shared/widgets/app_snack_bar.dart';
 import 'package:storefront/shared/widgets/app_tile.dart';
@@ -36,7 +37,7 @@ class _AddressesView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Addresses')),
+    appBar: AppBar(title: Text(AppLocalizations.of(context).addressesTitle)),
     body: SafeArea(
       child: BlocConsumer<AddressesCubit, AddressesState>(
         listener: (context, state) {
@@ -45,7 +46,10 @@ class _AddressesView extends StatelessWidget {
           }
           AppSnackBar.showSnackBar(
             context,
-            ProfileFailureMessageMapper.forAddressDelete(state.code),
+            ProfileFailureMessageMapper.forAddressDelete(
+              AppLocalizations.of(context),
+              state.code,
+            ),
             type: SnackBarType.error,
           );
         },
@@ -59,7 +63,10 @@ class _AddressesView extends StatelessWidget {
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: AppMessageView(
-                  message: ProfileFailureMessageMapper.forAddressLoad(error),
+                  message: ProfileFailureMessageMapper.forAddressLoad(
+                    AppLocalizations.of(context),
+                    error,
+                  ),
                   onRetry: context.read<AddressesCubit>().loadAddresses,
                   padding: EdgeInsets.zero,
                 ),
@@ -86,7 +93,7 @@ class _AddressesView extends StatelessWidget {
               ],
               FilledButton(
                 onPressed: isDeleting ? null : () => _editAddress(context),
-                child: const Text('Add new address'),
+                child: Text(AppLocalizations.of(context).addNewAddress),
               ),
             ],
           );
@@ -102,7 +109,7 @@ class _AddressesView extends StatelessWidget {
   ) {
     final addressId = address.id;
     return IconButton(
-      tooltip: 'Delete address',
+      tooltip: AppLocalizations.of(context).deleteAddress,
       color: Theme.of(context).colorScheme.error,
       onPressed: isDeleting || addressId == null
           ? null
@@ -127,14 +134,14 @@ class _AddressesView extends StatelessWidget {
             ),
             const Gap(AppSpacing.lg),
             Text(
-              'No saved addresses yet.',
+              AppLocalizations.of(context).noSavedAddresses,
               style: theme.textTheme.titleLarge,
               textAlign: TextAlign.center,
             ),
             const Gap(AppSpacing.xl),
             FilledButton(
               onPressed: () => _editAddress(context),
-              child: const Text('Add new address'),
+              child: Text(AppLocalizations.of(context).addNewAddress),
             ),
           ],
         ),

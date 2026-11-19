@@ -1,0 +1,857 @@
+{
+  "@@locale": "en",
+  "appName": "Lenvilo",
+  "@appName": {
+    "description": "The app name shown by the system and in the About dialog. Keep the brand name."
+  },
+  "homeLabel": "Home",
+  "@homeLabel": {
+    "description": "Label for the home page and its bottom navigation tab."
+  },
+  "storeTabLabel": "Store",
+  "@storeTabLabel": {
+    "description": "Label for the store tab in the bottom navigation bar."
+  },
+  "wishlistLabel": "Wishlist",
+  "@wishlistLabel": {
+    "description": "Label for the wishlist page and its bottom navigation tab."
+  },
+  "profileTabLabel": "Profile",
+  "@profileTabLabel": {
+    "description": "Label for the Profile page and its bottom navigation tab."
+  },
+  "retry": "Retry",
+  "@retry": {
+    "description": "Button to retry a failed operation."
+  },
+  "tryAgain": "Try again",
+  "@tryAgain": {
+    "description": "Button to retry after an error."
+  },
+  "close": "Close",
+  "@close": {
+    "description": "Tooltip for closing an editor."
+  },
+  "save": "Save",
+  "@save": {
+    "description": "Button to save changes in a form."
+  },
+  "saving": "Saving...",
+  "@saving": {
+    "description": "Progress label while form changes are being saved."
+  },
+  "edit": "Edit",
+  "@edit": {
+    "description": "Action to edit a profile field."
+  },
+  "remove": "Remove",
+  "@remove": {
+    "description": "Button to remove an applied coupon."
+  },
+  "browseProducts": "Browse products",
+  "@browseProducts": {
+    "description": "Button or shortcut to open the product catalog."
+  },
+  "enterFullNameError": "Enter your full name.",
+  "@enterFullNameError": {
+    "description": "Validation message when the full name is missing."
+  },
+  "signInAgain": "Please sign in again.",
+  "@signInAgain": {
+    "description": "Error shown when the session no longer authorizes an action."
+  },
+  "networkErrorRetry": "Check your internet connection and try again.",
+  "@networkErrorRetry": {
+    "description": "Error shown after a request fails due to connectivity."
+  },
+  "sessionCheckFailed": "Could not check your session. Please try again.",
+  "@sessionCheckFailed": {
+    "description": "Message on the startup screen when the app cannot check the session."
+  },
+  "onboardingDiscoverTitle": "Discover your next favorite",
+  "@onboardingDiscoverTitle": {
+    "description": "Title of the first welcome slide."
+  },
+  "onboardingDiscoverDescription": "Explore new arrivals and find everyday essentials that fit your style.",
+  "@onboardingDiscoverDescription": {
+    "description": "Description of the first welcome slide."
+  },
+  "onboardingRefreshTitle": "Step into something new",
+  "@onboardingRefreshTitle": {
+    "description": "Title of the second welcome slide."
+  },
+  "onboardingRefreshDescription": "Refresh your rotation with standout picks for wherever the day takes you.",
+  "@onboardingRefreshDescription": {
+    "description": "Description of the second welcome slide."
+  },
+  "onboardingFavoritesTitle": "Make it yours",
+  "@onboardingFavoritesTitle": {
+    "description": "Title of the third welcome slide."
+  },
+  "onboardingFavoritesDescription": "Discover pieces you love and save your favorites for your next visit.",
+  "@onboardingFavoritesDescription": {
+    "description": "Description of the third welcome slide."
+  },
+  "signInLoading": "Loading...",
+  "@signInLoading": {
+    "description": "Progress label while signing in."
+  },
+  "continueWithProvider": "Continue with {providerName}",
+  "@continueWithProvider": {
+    "description": "Sign-in button for an external account provider.",
+    "placeholders": {
+      "providerName": {
+        "type": "String",
+        "description": "The proper name of the account provider, such as Google."
+      }
+    }
+  },
+  "appSettings": "App settings",
+  "@appSettings": {
+    "description": "Title of the app settings screen and the link to it."
+  },
+  "themeLabel": "Theme",
+  "@themeLabel": {
+    "description": "Label for the appearance setting."
+  },
+  "languageLabel": "Language",
+  "@languageLabel": {
+    "description": "Label for the language setting."
+  },
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "English in its own language for the language picker. Keep this name in all locales."
+  },
+  "languagePolish": "Polski",
+  "@languagePolish": {
+    "description": "Polish in its own language for the language picker. Keep this name in all locales."
+  },
+  "languageSpanish": "Español",
+  "@languageSpanish": {
+    "description": "Spanish in its own language for the language picker. Keep this name in all locales."
+  },
+  "autoplayBanners": "Autoplay banners",
+  "@autoplayBanners": {
+    "description": "Label for the home banner autoplay switch."
+  },
+  "autoplayBannersDescription": "Rotate home banners automatically",
+  "@autoplayBannersDescription": {
+    "description": "Description of what the home banner autoplay switch does."
+  },
+  "aboutLenvilo": "About Lenvilo",
+  "@aboutLenvilo": {
+    "description": "Label for the item that opens the About dialog."
+  },
+  "aboutLenviloSubtitle": "App information and open-source licenses",
+  "@aboutLenviloSubtitle": {
+    "description": "Description of the About item in Settings."
+  },
+  "selectTheme": "Select theme",
+  "@selectTheme": {
+    "description": "Title of the theme selection sheet."
+  },
+  "selectLanguage": "Select language",
+  "@selectLanguage": {
+    "description": "Title of the language selection sheet."
+  },
+  "aboutCopyright": "© {year} Lenvilo",
+  "@aboutCopyright": {
+    "description": "Copyright notice in the About dialog.",
+    "placeholders": {
+      "year": {
+        "type": "int",
+        "description": "The current copyright year."
+      }
+    }
+  },
+  "aboutLenviloDescription": "Discover new arrivals, save your favorites, and find everyday essentials with Lenvilo.",
+  "@aboutLenviloDescription": {
+    "description": "App description in the About dialog."
+  },
+  "themeSystem": "System default",
+  "@themeSystem": {
+    "description": "Theme option that follows the device appearance."
+  },
+  "themeLight": "Light",
+  "@themeLight": {
+    "description": "Theme option that uses a light appearance."
+  },
+  "themeDark": "Dark",
+  "@themeDark": {
+    "description": "Theme option that uses a dark appearance."
+  },
+  "wishlistEmpty": "Your wishlist is empty. Tap a heart to save a product.",
+  "@wishlistEmpty": {
+    "description": "Message shown when no products are saved to the wishlist."
+  },
+  "searchProducts": "Search products",
+  "@searchProducts": {
+    "description": "Placeholder in the store search field."
+  },
+  "clearSearch": "Clear search",
+  "@clearSearch": {
+    "description": "Tooltip for clearing the store search field."
+  },
+  "noSearchResults": "No products match your search.",
+  "@noSearchResults": {
+    "description": "Empty state for a search with no matching products."
+  },
+  "noProducts": "No products available yet.",
+  "@noProducts": {
+    "description": "Empty state when the catalog has no products."
+  },
+  "noCategoryProducts": "No products in this category yet.",
+  "@noCategoryProducts": {
+    "description": "Empty state when a store category has no products."
+  },
+  "productTitle": "Product",
+  "@productTitle": {
+    "description": "Generic title for the product details screen when product data cannot be shown."
+  },
+  "productNotFound": "Product not found",
+  "@productNotFound": {
+    "description": "Title when the requested product is missing."
+  },
+  "productUnavailable": "This product is unavailable.",
+  "@productUnavailable": {
+    "description": "Message when the requested product is missing."
+  },
+  "back": "Back",
+  "@back": {
+    "description": "Tooltip for returning from product details."
+  },
+  "discountBadge": "{percentage}% OFF",
+  "@discountBadge": {
+    "description": "Short discount badge over a product image.",
+    "placeholders": {
+      "percentage": {
+        "type": "int",
+        "description": "The whole-number discount percentage without a percent sign."
+      }
+    }
+  },
+  "stockLabel": "Stock: ",
+  "@stockLabel": {
+    "description": "Prefix before the product availability status. Keep the trailing space."
+  },
+  "inStock": "In stock",
+  "@inStock": {
+    "description": "Status for an in-stock product."
+  },
+  "outOfStock": "Out of stock",
+  "@outOfStock": {
+    "description": "Status for an out-of-stock product."
+  },
+  "productDescription": "Description",
+  "@productDescription": {
+    "description": "Heading above the product description."
+  },
+  "decreaseQuantity": "Decrease quantity",
+  "@decreaseQuantity": {
+    "description": "Tooltip for lowering a product quantity by one."
+  },
+  "increaseQuantity": "Increase quantity",
+  "@increaseQuantity": {
+    "description": "Tooltip for increasing a product quantity by one."
+  },
+  "addingToCart": "Adding...",
+  "@addingToCart": {
+    "description": "Progress label while a product is added to the cart."
+  },
+  "loadingCart": "Loading cart...",
+  "@loadingCart": {
+    "description": "Progress label on the add-to-cart button while cart contents are loading."
+  },
+  "retryLoadingCart": "Retry loading cart",
+  "@retryLoadingCart": {
+    "description": "Button to retry loading a cart before adding a product."
+  },
+  "addToBag": "Add to bag",
+  "@addToBag": {
+    "description": "Button to add the chosen product and quantity to the shopping cart."
+  },
+  "retryLoadingWishlist": "Retry loading wishlist",
+  "@retryLoadingWishlist": {
+    "description": "Tooltip for retrying the wishlist request."
+  },
+  "removeFromWishlist": "Remove from wishlist",
+  "@removeFromWishlist": {
+    "description": "Tooltip for removing a saved product from the wishlist."
+  },
+  "addToWishlist": "Add to wishlist",
+  "@addToWishlist": {
+    "description": "Tooltip for saving a product to the wishlist."
+  },
+  "allCategories": "All",
+  "@allCategories": {
+    "description": "Store category tab that shows products from all categories."
+  },
+  "verifiedBrand": "Verified brand",
+  "@verifiedBrand": {
+    "description": "Accessibility label for the icon indicating that a brand is verified."
+  },
+  "latestProducts": "Latest Products",
+  "@latestProducts": {
+    "description": "Heading above the newest products on the home screen."
+  },
+  "viewAll": "View all",
+  "@viewAll": {
+    "description": "Link from the home product preview to the full catalog."
+  },
+  "accountDetails": "Account details",
+  "@accountDetails": {
+    "description": "Account details screen title and profile shortcut."
+  },
+  "fullName": "Full name",
+  "@fullName": {
+    "description": "Label for the user's full name."
+  },
+  "genderLabel": "Gender",
+  "@genderLabel": {
+    "description": "Label for the user's gender setting."
+  },
+  "notSet": "Not set",
+  "@notSet": {
+    "description": "Value shown when the user has not selected a gender option."
+  },
+  "female": "Female",
+  "@female": {
+    "description": "Female option for the user's gender."
+  },
+  "male": "Male",
+  "@male": {
+    "description": "Male option for the user's gender."
+  },
+  "otherGender": "Other",
+  "@otherGender": {
+    "description": "Other option for the user's gender."
+  },
+  "preferNotToSay": "Prefer not to say",
+  "@preferNotToSay": {
+    "description": "Gender option for users who prefer not to disclose it."
+  },
+  "addressesTitle": "Addresses",
+  "@addressesTitle": {
+    "description": "Title of the address management screen."
+  },
+  "addNewAddress": "Add new address",
+  "@addNewAddress": {
+    "description": "Button to open the form for a new address."
+  },
+  "deleteAddress": "Delete address",
+  "@deleteAddress": {
+    "description": "Tooltip for deleting a saved address."
+  },
+  "noSavedAddresses": "No saved addresses yet.",
+  "@noSavedAddresses": {
+    "description": "Empty state on the address management screen."
+  },
+  "selectAddressTitle": "Select Address",
+  "@selectAddressTitle": {
+    "description": "Title of the shipping address selection sheet."
+  },
+  "selectAddressAction": "Select address",
+  "@selectAddressAction": {
+    "description": "Button to confirm the chosen shipping address."
+  },
+  "noSavedShippingAddresses": "No saved addresses yet. Add one in Profile settings.",
+  "@noSavedShippingAddresses": {
+    "description": "Empty state in the shipping address picker."
+  },
+  "yourFavorites": "Your favorites",
+  "@yourFavorites": {
+    "description": "Profile shortcut to the wishlist."
+  },
+  "savedFinds": "Saved finds",
+  "@savedFinds": {
+    "description": "Description of the wishlist shortcut on the profile screen."
+  },
+  "yourCart": "Your cart",
+  "@yourCart": {
+    "description": "Profile shortcut to the shopping cart."
+  },
+  "settingsSection": "Settings",
+  "@settingsSection": {
+    "description": "Heading above the profile settings links."
+  },
+  "savedAddresses": "Saved addresses",
+  "@savedAddresses": {
+    "description": "Profile shortcut to saved addresses."
+  },
+  "shortcuts": "Shortcuts",
+  "@shortcuts": {
+    "description": "Heading above the profile navigation shortcuts."
+  },
+  "storeHome": "Store home",
+  "@storeHome": {
+    "description": "Profile shortcut to the storefront home page."
+  },
+  "reviewCheckout": "Review checkout",
+  "@reviewCheckout": {
+    "description": "Profile shortcut to the checkout review page."
+  },
+  "signOut": "Sign out",
+  "@signOut": {
+    "description": "Button to sign out of the account."
+  },
+  "welcome": "Welcome!",
+  "@welcome": {
+    "description": "Profile greeting when the customer has no saved name."
+  },
+  "welcomeByName": "Welcome, {firstName}!",
+  "@welcomeByName": {
+    "description": "Profile greeting that includes the customer's first name.",
+    "placeholders": {
+      "firstName": {
+        "type": "String",
+        "description": "The first name saved in the customer's profile."
+      }
+    }
+  },
+  "genderUpdated": "Gender updated.",
+  "@genderUpdated": {
+    "description": "Confirmation after saving a gender selection."
+  },
+  "editGender": "Edit gender",
+  "@editGender": {
+    "description": "Heading and title of the gender editor."
+  },
+  "addressSaved": "Address saved.",
+  "@addressSaved": {
+    "description": "Confirmation after saving an address."
+  },
+  "addAddress": "Add address",
+  "@addAddress": {
+    "description": "Title of the form when creating an address."
+  },
+  "editAddress": "Edit address",
+  "@editAddress": {
+    "description": "Title of the form when editing an existing address."
+  },
+  "addressName": "Name",
+  "@addressName": {
+    "description": "Field for the recipient's name in the shipping address form."
+  },
+  "phoneNumber": "Phone number",
+  "@phoneNumber": {
+    "description": "Field for the recipient's phone number."
+  },
+  "street": "Street",
+  "@street": {
+    "description": "Main street address field."
+  },
+  "postalCode": "Postal code",
+  "@postalCode": {
+    "description": "Field for the postal code."
+  },
+  "apartment": "Apartment, suite, etc.",
+  "@apartment": {
+    "description": "Optional second line of an address."
+  },
+  "city": "City",
+  "@city": {
+    "description": "Field for the city."
+  },
+  "addressState": "State",
+  "@addressState": {
+    "description": "Field for an address's state, province, or region."
+  },
+  "country": "Country",
+  "@country": {
+    "description": "Field for the country code of an address."
+  },
+  "countryCodeError": "Enter a two-letter country code.",
+  "@countryCodeError": {
+    "description": "Validation message for an invalid address country code."
+  },
+  "requiredAddressField": "Enter {field}.",
+  "@requiredAddressField": {
+    "description": "Validation message for a missing required address field.",
+    "placeholders": {
+      "field": {
+        "type": "String",
+        "description": "The localized name of the required address field."
+      }
+    }
+  },
+  "profileUpdated": "Profile updated.",
+  "@profileUpdated": {
+    "description": "Confirmation after saving the user's name."
+  },
+  "editFullName": "Edit full name",
+  "@editFullName": {
+    "description": "Title of the full-name editor."
+  },
+  "enterFullNameHint": "Enter your full name",
+  "@enterFullNameHint": {
+    "description": "Placeholder in the full-name editor."
+  },
+  "myCart": "My cart",
+  "@myCart": {
+    "description": "Title of the shopping cart screen."
+  },
+  "loadingCartSemantics": "Loading cart",
+  "@loadingCartSemantics": {
+    "description": "Accessibility label while the cart contents are loading."
+  },
+  "checkoutWithTotal": "Checkout {total}",
+  "@checkoutWithTotal": {
+    "description": "Checkout button that includes the formatted cart total.",
+    "placeholders": {
+      "total": {
+        "type": "String",
+        "description": "The already formatted total price including its currency symbol."
+      }
+    }
+  },
+  "cartEmpty": "Your cart is empty",
+  "@cartEmpty": {
+    "description": "Heading displayed when the shopping cart has no products."
+  },
+  "cartEmptyDescription": "Add products to your cart to get started.",
+  "@cartEmptyDescription": {
+    "description": "Description of the empty cart state."
+  },
+  "orderReview": "Order review",
+  "@orderReview": {
+    "description": "Title of the screen for reviewing the order before paying."
+  },
+  "appliedCoupon": "{code}: {percentage}% off matching product",
+  "@appliedCoupon": {
+    "description": "Description of the applied promo code and its discount on the eligible product.",
+    "placeholders": {
+      "code": {
+        "type": "String",
+        "description": "The coupon code as entered or returned by the store."
+      },
+      "percentage": {
+        "type": "int",
+        "description": "The whole-number coupon discount percentage without a percent sign."
+      }
+    }
+  },
+  "preparingPayment": "Preparing payment...",
+  "@preparingPayment": {
+    "description": "Progress label while preparing to open the payment sheet."
+  },
+  "finishingCheckout": "Finishing checkout...",
+  "@finishingCheckout": {
+    "description": "Progress label while finalizing the order after payment."
+  },
+  "paidCartNotCleared": "Payment succeeded, but your cart could not be cleared. Remove the purchased items before paying again.",
+  "@paidCartNotCleared": {
+    "description": "Warning after a successful payment when purchased items could not be removed from the cart."
+  },
+  "invalidCouponCode": "This coupon code is not valid.",
+  "@invalidCouponCode": {
+    "description": "Error when the entered coupon code is invalid."
+  },
+  "couponProductMissing": "This coupon applies to a product that is not in your cart.",
+  "@couponProductMissing": {
+    "description": "Error when the cart lacks the product covered by the coupon."
+  },
+  "couponProductRemoved": "The coupon product is no longer in your cart.",
+  "@couponProductRemoved": {
+    "description": "Error when the product covered by the applied coupon was removed."
+  },
+  "missingShippingAddress": "Add a shipping address in Profile settings before paying.",
+  "@missingShippingAddress": {
+    "description": "Error when the customer tries to pay without a shipping address."
+  },
+  "paymentCompletionFailed": "Could not complete payment. Please try again.",
+  "@paymentCompletionFailed": {
+    "description": "Fallback error when an unexpected issue prevents completing payment."
+  },
+  "checkoutUnknownError": "Something went wrong. Please try again.",
+  "@checkoutUnknownError": {
+    "description": "Fallback error when checkout returns an unrecognized failure."
+  },
+  "promoCodeHint": "Have a promo code? Enter here",
+  "@promoCodeHint": {
+    "description": "Placeholder in the checkout promo code field."
+  },
+  "checkingCoupon": "Checking...",
+  "@checkingCoupon": {
+    "description": "Progress label while checking a promo code."
+  },
+  "applyCoupon": "Apply",
+  "@applyCoupon": {
+    "description": "Button to apply an entered promo code."
+  },
+  "subtotal": "Subtotal",
+  "@subtotal": {
+    "description": "Label for the order subtotal before discounts, shipping, and tax."
+  },
+  "couponDiscount": "Coupon discount",
+  "@couponDiscount": {
+    "description": "Label for the amount deducted by the promo code."
+  },
+  "shipping": "Shipping",
+  "@shipping": {
+    "description": "Label for the shipping line of the order total."
+  },
+  "freeShipping": "Free",
+  "@freeShipping": {
+    "description": "Value shown when shipping has no cost."
+  },
+  "taxWithRate": "Tax ({percentage}%)",
+  "@taxWithRate": {
+    "description": "Checkout tax line label containing the tax rate as a percent.",
+    "placeholders": {
+      "percentage": {
+        "type": "int",
+        "description": "The whole-number tax rate without a percent sign."
+      }
+    }
+  },
+  "orderTotal": "Order total",
+  "@orderTotal": {
+    "description": "Label for the final order amount before payment."
+  },
+  "payWithCard": "Pay with card",
+  "@payWithCard": {
+    "description": "Button to start a card payment."
+  },
+  "itemTotal": "Item total",
+  "@itemTotal": {
+    "description": "Label for a cart item's price multiplied by its quantity."
+  },
+  "unitPrice": "{price} each",
+  "@unitPrice": {
+    "description": "Unit price of an item in the cart.",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "description": "The already formatted unit price including its currency symbol."
+      }
+    }
+  },
+  "removeFromCart": "Remove from cart",
+  "@removeFromCart": {
+    "description": "Tooltip for removing the last unit of a product from the cart."
+  },
+  "paymentConfirmation": "Payment confirmation",
+  "@paymentConfirmation": {
+    "description": "Title of the payment receipt screen."
+  },
+  "paymentSuccessful": "Your payment was successful",
+  "@paymentSuccessful": {
+    "description": "Heading on the receipt after successful payment."
+  },
+  "thankYouForShopping": "Thank you for shopping with Lenvilo.",
+  "@thankYouForShopping": {
+    "description": "Thank-you message on the payment receipt."
+  },
+  "continueShopping": "Continue shopping",
+  "@continueShopping": {
+    "description": "Button to return to the store from the receipt."
+  },
+  "orderSummary": "Order summary",
+  "@orderSummary": {
+    "description": "Heading above the payment receipt's order breakdown."
+  },
+  "couponWithCode": "Coupon ({code})",
+  "@couponWithCode": {
+    "description": "Receipt line label that includes the applied promo code.",
+    "placeholders": {
+      "code": {
+        "type": "String",
+        "description": "The coupon code as shown on the receipt."
+      }
+    }
+  },
+  "tax": "Tax",
+  "@tax": {
+    "description": "Label for the receipt's tax line."
+  },
+  "totalPaid": "Total paid",
+  "@totalPaid": {
+    "description": "Label for the amount already paid on the receipt."
+  },
+  "receiptDate": "Date",
+  "@receiptDate": {
+    "description": "Label for the payment date on the receipt."
+  },
+  "shippingTo": "Shipping to",
+  "@shippingTo": {
+    "description": "Heading above the recipient and shipping address on the receipt."
+  },
+  "quantitySemantics": "Quantity: {quantity}",
+  "@quantitySemantics": {
+    "description": "Accessibility label for the number of units of a product in checkout.",
+    "placeholders": {
+      "quantity": {
+        "type": "int",
+        "description": "The number of units of this item."
+      }
+    }
+  },
+  "shippingAddress": "Shipping address",
+  "@shippingAddress": {
+    "description": "Heading of the shipping address section in checkout."
+  },
+  "changeShippingAddressButton": "Change",
+  "@changeShippingAddressButton": {
+    "description": "Button to choose a different shipping address."
+  },
+  "changeShippingAddress": "Change shipping address",
+  "@changeShippingAddress": {
+    "description": "Accessibility label for the button that changes the shipping address."
+  },
+  "loadingAddresses": "Loading addresses",
+  "@loadingAddresses": {
+    "description": "Accessibility label while shipping addresses are loading."
+  },
+  "noShippingAddress": "No shipping address yet. Add one in Profile settings.",
+  "@noShippingAddress": {
+    "description": "Message shown in checkout when no shipping address exists."
+  },
+  "confirmEmailBeforeSignIn": "Please confirm your email before signing in.",
+  "@confirmEmailBeforeSignIn": {
+    "description": "Sign-in error when the account email has not been verified."
+  },
+  "accountDisabled": "This account has been disabled.",
+  "@accountDisabled": {
+    "description": "Sign-in error when the account has been disabled."
+  },
+  "tooManySignInAttempts": "Too many attempts. Try again later.",
+  "@tooManySignInAttempts": {
+    "description": "Sign-in error when too many attempts were made."
+  },
+  "signInNetworkError": "Check your internet connection.",
+  "@signInNetworkError": {
+    "description": "Sign-in error caused by a network issue."
+  },
+  "signInProviderUnavailable": "This sign-in provider is currently unavailable.",
+  "@signInProviderUnavailable": {
+    "description": "Sign-in error when the chosen provider is unavailable."
+  },
+  "signInFailed": "Could not sign in. Try again.",
+  "@signInFailed": {
+    "description": "Fallback error when sign-in fails."
+  },
+  "settingsSaveFailed": "Could not save settings on this device. Try again.",
+  "@settingsSaveFailed": {
+    "description": "Error when a settings preference cannot be saved on the device."
+  },
+  "settingsUpdateFailed": "Could not update settings. Try again.",
+  "@settingsUpdateFailed": {
+    "description": "Fallback error when a settings update fails."
+  },
+  "bannerAccessDenied": "You do not have permission to view these banners.",
+  "@bannerAccessDenied": {
+    "description": "Error when access to the home banners is restricted."
+  },
+  "bannerLoadFailed": "Could not load banners. Please try again.",
+  "@bannerLoadFailed": {
+    "description": "Fallback error when home banners cannot be loaded."
+  },
+  "categoryAccessDenied": "You do not have permission to view these categories.",
+  "@categoryAccessDenied": {
+    "description": "Error when access to store categories is restricted."
+  },
+  "categoryLoadFailed": "Could not load categories. Please try again.",
+  "@categoryLoadFailed": {
+    "description": "Fallback error when store categories cannot be loaded."
+  },
+  "productAccessDenied": "You do not have permission to view these products.",
+  "@productAccessDenied": {
+    "description": "Error when access to products is restricted."
+  },
+  "productLoadFailed": "Could not load products. Please try again.",
+  "@productLoadFailed": {
+    "description": "Fallback error when products cannot be loaded."
+  },
+  "wishlistAccessDenied": "You do not have permission to access this wishlist.",
+  "@wishlistAccessDenied": {
+    "description": "Error when access to the wishlist is restricted."
+  },
+  "wishlistLoadFailed": "Could not load your wishlist. Please try again.",
+  "@wishlistLoadFailed": {
+    "description": "Fallback error when the wishlist cannot be loaded."
+  },
+  "wishlistUpdateFailed": "Could not update your wishlist. Please try again.",
+  "@wishlistUpdateFailed": {
+    "description": "Fallback error when a wishlist change fails."
+  },
+  "addressLoadFailed": "Could not load your addresses. Please try again.",
+  "@addressLoadFailed": {
+    "description": "Fallback error when saved addresses cannot be loaded."
+  },
+  "addressSaveFailed": "Could not save your address. Please try again.",
+  "@addressSaveFailed": {
+    "description": "Fallback error when a shipping address cannot be saved."
+  },
+  "addressDeleteFailed": "Could not remove your address. Please try again.",
+  "@addressDeleteFailed": {
+    "description": "Fallback error when a saved address cannot be removed."
+  },
+  "addressNotFound": "This address no longer exists.",
+  "@addressNotFound": {
+    "description": "Error when a previously saved address can no longer be found."
+  },
+  "addressAccessDenied": "You do not have permission to access this address.",
+  "@addressAccessDenied": {
+    "description": "Error when access to a saved address is restricted."
+  },
+  "profileLoadFailed": "Could not load your profile. Please try again.",
+  "@profileLoadFailed": {
+    "description": "Fallback error when the user's profile cannot be loaded."
+  },
+  "profileSaveFailed": "Could not save your profile. Please try again.",
+  "@profileSaveFailed": {
+    "description": "Fallback error when an update to the profile cannot be saved."
+  },
+  "profileAccessDenied": "You do not have permission to access this profile.",
+  "@profileAccessDenied": {
+    "description": "Error when access to a profile is restricted."
+  },
+  "profileNotFound": "Your profile could not be found.",
+  "@profileNotFound": {
+    "description": "Error when the app cannot find the user's profile."
+  },
+  "invalidAddress": "Check the required fields and two-letter country code.",
+  "@invalidAddress": {
+    "description": "Error when an address is rejected as invalid."
+  },
+  "couponCheckFailed": "Could not check the coupon. Please try again.",
+  "@couponCheckFailed": {
+    "description": "Fallback error when the entered coupon cannot be checked."
+  },
+  "cartLoadFailed": "Could not load your cart. Please try again.",
+  "@cartLoadFailed": {
+    "description": "Fallback error when the cart contents cannot be loaded."
+  },
+  "cartUpdateFailed": "Could not update your cart. Please try again.",
+  "@cartUpdateFailed": {
+    "description": "Fallback error when a cart update fails."
+  },
+  "cartAccessDenied": "You do not have permission to access this cart.",
+  "@cartAccessDenied": {
+    "description": "Error when access to the cart is restricted."
+  },
+  "cartChangedBeforePayment": "Your cart or coupon changed. Refresh the cart and reapply your coupon.",
+  "@cartChangedBeforePayment": {
+    "description": "Error when a cart or coupon change prevents starting the payment."
+  },
+  "paymentFailed": "Payment failed. Please try again.",
+  "@paymentFailed": {
+    "description": "Error when the payment attempt fails."
+  },
+  "paymentStartFailed": "Could not start payment. Please try again.",
+  "@paymentStartFailed": {
+    "description": "Error when the payment process cannot start."
+  },
+  "paymentStartTimedOut": "Payment took too long to start. Please try again.",
+  "@paymentStartTimedOut": {
+    "description": "Error when starting payment times out."
+  },
+  "paymentInvalidCoupon": "This coupon is no longer valid for your cart. Remove it or apply another code.",
+  "@paymentInvalidCoupon": {
+    "description": "Payment error when the applied coupon is no longer valid for the cart."
+  },
+  "paymentAmountOutOfRange": "The payment total must be between $0.50 and $999,999.99 after discounts.",
+  "@paymentAmountOutOfRange": {
+    "description": "Payment error when the amount after discounts is below or above the supported USD limits."
+  }
+}

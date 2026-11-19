@@ -6,6 +6,7 @@ import 'package:storefront/features/profiles/domain/address_repository.dart';
 import 'package:storefront/features/profiles/domain/user_address.dart';
 import 'package:storefront/features/profiles/presentation/cubits/addresses/addresses_cubit.dart';
 import 'package:storefront/features/profiles/presentation/profile_failure_message_mapper.dart';
+import 'package:storefront/l10n/app_localizations.dart';
 import 'package:storefront/shared/widgets/app_message_view.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
@@ -74,7 +75,7 @@ class _AddressSelectionSheetState extends State<AddressSelectionSheet> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'Select Address',
+                      AppLocalizations.of(context).selectAddressTitle,
                       style: Theme.of(context).textTheme.titleMedium
                           ?.copyWith(fontWeight: FontWeight.w700),
                     ),
@@ -87,7 +88,7 @@ class _AddressSelectionSheetState extends State<AddressSelectionSheet> {
                       onPressed: selected == null
                           ? null
                           : () => Navigator.of(context).pop(selected),
-                      child: const Text('Select address'),
+                      child: Text(AppLocalizations.of(context).selectAddressAction),
                     ),
                   ],
                 ),
@@ -114,7 +115,10 @@ class _AddressSelectionSheetState extends State<AddressSelectionSheet> {
         heightFactor: 1,
         child: SingleChildScrollView(
           child: AppMessageView(
-            message: ProfileFailureMessageMapper.forAddressLoad(error),
+            message: ProfileFailureMessageMapper.forAddressLoad(
+              AppLocalizations.of(context),
+              error,
+            ),
             onRetry: context.read<AddressesCubit>().loadAddresses,
             padding: EdgeInsets.zero,
           ),
@@ -122,10 +126,10 @@ class _AddressSelectionSheetState extends State<AddressSelectionSheet> {
       );
     }
     if (addresses.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
         child: Text(
-          'No saved addresses yet. Add one in Profile settings.',
+          AppLocalizations.of(context).noSavedShippingAddresses,
           textAlign: TextAlign.center,
         ),
       );

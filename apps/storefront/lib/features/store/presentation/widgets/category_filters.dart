@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:storefront/features/store/presentation/cubits/categories/categories_cubit.dart';
 import 'package:storefront/features/store/presentation/cubits/product_list/product_list_cubit.dart';
 import 'package:storefront/features/store/presentation/store_failure_message_mapper.dart';
+import 'package:storefront/l10n/app_localizations.dart';
 import 'package:storefront/theme/app_radius.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
@@ -59,7 +60,7 @@ class CategoryFilters extends StatelessWidget {
                       .read<ProductListCubit>()
                       .selectCategory(categoryIds[index]),
                   tabs: [
-                    const Tab(text: 'All'),
+                    Tab(text: AppLocalizations.of(context).allCategories),
                     if (categoriesState is CategoriesLoaded)
                       for (final category in categoriesState.categories)
                         Tab(key: ValueKey(category.id), text: category.name),
@@ -73,6 +74,7 @@ class CategoryFilters extends StatelessWidget {
                   Expanded(
                     child: Text(
                       StoreFailureMessageMapper.forCategories(
+                        AppLocalizations.of(context),
                         categoriesState.code,
                       ),
                     ),
@@ -80,7 +82,7 @@ class CategoryFilters extends StatelessWidget {
                   TextButton(
                     onPressed: () =>
                         context.read<CategoriesCubit>().loadCategories(),
-                    child: const Text('Retry'),
+                    child: Text(AppLocalizations.of(context).retry),
                   ),
                 ],
               ),

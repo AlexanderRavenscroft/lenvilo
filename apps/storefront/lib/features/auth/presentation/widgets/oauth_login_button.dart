@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:storefront/l10n/app_localizations.dart';
 import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
@@ -29,7 +30,7 @@ class OAuthLoginButton extends StatelessWidget {
           const Gap(AppSpacing.md),
           Flexible(
             child: Text(
-              'Continue with $providerName',
+              AppLocalizations.of(context).continueWithProvider(providerName),
               textAlign: TextAlign.center,
             ),
           ),
