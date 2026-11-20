@@ -1,0 +1,22 @@
+flutter_launcher_icons:
+  image_path: assets/launcher/icon.png
+
+  android: true
+  adaptive_icon_background: "#2856C8"
+  adaptive_icon_foreground: assets/launcher/icon-android-foreground.png
+  adaptive_icon_monochrome: assets/launcher/icon-android-foreground.png
+  adaptive_icon_foreground_inset: 5
+
+  ios: true
+  remove_alpha_ios: true
+
+  web:
+    generate: false
+
+  windows:
+    generate: false
+
+  macos:
+    generate: false
+
+# dart run flutter_launcher_icons
