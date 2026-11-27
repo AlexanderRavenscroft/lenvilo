@@ -64,8 +64,9 @@ class CheckoutCubit extends Cubit<CheckoutState> {
   Future<void> pay(List<CartItem> cartItems) async {
     if (isClosed || state.isBusy || cartItems.isEmpty) return;
     final address = state.address;
+    final addressId = address?.id;
     final coupon = state.coupon;
-    if (address == null) {
+    if (address == null || addressId == null || addressId.isEmpty) {
       emit(
         CheckoutFailure(
           CheckoutValidationCode.missingShippingAddress,
@@ -90,6 +91,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     try {
       final payment = await _paymentRepository.pay(
         expectedAmountMinor: totals.totalMinor,
+        addressId: addressId,
         couponCode: coupon?.code,
         onPaymentSheetReady: () {
           if (!isClosed) {

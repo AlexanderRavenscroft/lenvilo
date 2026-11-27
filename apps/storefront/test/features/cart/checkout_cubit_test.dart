@@ -107,7 +107,7 @@ void main() {
         cubit.removeCoupon();
         await cubit.pay(items);
 
-        expect(payment.requests, [(3791, null)]);
+        expect(payment.requests, [(3791, shippingAddress.id, null)]);
         expect(cubit.state.address, shippingAddress);
       },
     );
@@ -161,7 +161,7 @@ void main() {
 
         final pending = cubit.pay(cartAtPayment);
         expect(cubit.state, isA<CheckoutPreparingPayment>());
-        expect(payment.requests, [(3089, 'SAVE25')]);
+        expect(payment.requests, [(3089, shippingAddress.id, 'SAVE25')]);
         payment.sheetReady!();
         expect(cubit.state, isA<CheckoutAwaitingPayment>());
         cartAtPayment.clear();
@@ -201,7 +201,7 @@ void main() {
         await duplicate;
         await pending;
 
-        expect(payment.requests, [(3089, 'SAVE25')]);
+        expect(payment.requests, [(3089, shippingAddress.id, 'SAVE25')]);
         expect(
           cubit.state,
           isA<CheckoutReady>()
@@ -246,17 +246,18 @@ void main() {
 }
 
 class _FakePaymentRepository implements PaymentRepository {
-  final requests = <(int, String?)>[];
+  final requests = <(int, String, String?)>[];
   Future<PaymentResult?>? response;
   void Function()? sheetReady;
 
   @override
   Future<PaymentResult?> pay({
     required int expectedAmountMinor,
+    required String addressId,
     String? couponCode,
     void Function()? onPaymentSheetReady,
   }) async {
-    requests.add((expectedAmountMinor, couponCode));
+    requests.add((expectedAmountMinor, addressId, couponCode));
     sheetReady = onPaymentSheetReady;
     return await response;
   }

@@ -18,6 +18,7 @@ class StripePaymentRepository implements PaymentRepository {
   @override
   Future<PaymentResult?> pay({
     required int expectedAmountMinor,
+    required String addressId,
     String? couponCode,
     void Function()? onPaymentSheetReady,
   }) async {
@@ -30,6 +31,7 @@ class StripePaymentRepository implements PaymentRepository {
             'create-payment',
             body: {
               'amountMinor': expectedAmountMinor,
+              'addressId': addressId,
               'couponCode': ?couponCode,
             },
           )
