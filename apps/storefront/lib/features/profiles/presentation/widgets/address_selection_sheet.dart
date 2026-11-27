@@ -50,53 +50,54 @@ class _AddressSelectionSheetState extends State<AddressSelectionSheet> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<AddressesCubit, AddressesState>(
-        builder: (context, state) {
-          final addresses = state.addresses;
-          final isLoaded = state is AddressesLoaded;
-          final selected = isLoaded ? _selectedAddress(addresses) : null;
+  Widget build(BuildContext context) {
+    return BlocBuilder<AddressesCubit, AddressesState>(
+      builder: (context, state) {
+        final addresses = state.addresses;
+        final isLoaded = state is AddressesLoaded;
+        final selected = isLoaded ? _selectedAddress(addresses) : null;
 
-          return ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(context).height * 0.75,
-            ),
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
-                  AppSpacing.sm,
-                  AppSpacing.lg,
-                  AppSpacing.lg,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      AppLocalizations.of(context).selectAddressTitle,
-                      style: Theme.of(context).textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w700),
+        return ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.75,
+          ),
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.sm,
+                AppSpacing.lg,
+                AppSpacing.lg,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    AppLocalizations.of(context).selectAddressTitle,
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const Gap(AppSpacing.sm),
+                  Flexible(child: _buildAddresses(state, addresses, selected)),
+                  const Gap(AppSpacing.lg),
+                  FilledButton(
+                    onPressed: selected == null
+                        ? null
+                        : () => Navigator.of(context).pop(selected),
+                    child: Text(
+                      AppLocalizations.of(context).selectAddressAction,
                     ),
-                    const Gap(AppSpacing.sm),
-                    Flexible(
-                      child: _buildAddresses(state, addresses, selected),
-                    ),
-                    const Gap(AppSpacing.lg),
-                    FilledButton(
-                      onPressed: selected == null
-                          ? null
-                          : () => Navigator.of(context).pop(selected),
-                      child: Text(AppLocalizations.of(context).selectAddressAction),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-          );
-        },
-      );
+          ),
+        );
+      },
+    );
+  }
 
   Widget _buildAddresses(
     AddressesState state,

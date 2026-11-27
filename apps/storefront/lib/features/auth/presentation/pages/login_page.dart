@@ -6,10 +6,10 @@ import 'package:lottie/lottie.dart';
 import 'package:storefront/features/auth/domain/auth_repository.dart';
 import 'package:storefront/features/auth/presentation/auth_failure_message_mapper.dart';
 import 'package:storefront/features/auth/presentation/cubits/login/login_cubit.dart';
-import 'package:storefront/features/auth/presentation/widgets/oauth_login_button.dart';
 import 'package:storefront/l10n/app_localizations.dart';
 import 'package:storefront/shared/widgets/app_snack_bar.dart';
 import 'package:storefront/shared/widgets/slideshow.dart';
+import 'package:storefront/theme/app_icons.dart';
 import 'package:storefront/theme/app_spacing.dart';
 
 class LoginPage extends StatelessWidget {
@@ -90,7 +90,7 @@ class LoginView extends StatelessWidget {
                     height: MediaQuery.of(context).size.height * 0.5,
                   ),
                   const Gap(AppSpacing.xxxl),
-                  OAuthLoginButton(
+                  _OAuthLoginButton(
                     providerName: 'Google',
                     icon: Image.asset('assets/icons/google.png'),
                     onPressed: isInProgress
@@ -98,7 +98,7 @@ class LoginView extends StatelessWidget {
                         : () => context.read<LoginCubit>().signInWithGoogle(),
                   ),
                   const Gap(AppSpacing.md),
-                  OAuthLoginButton(
+                  _OAuthLoginButton(
                     providerName: 'Facebook',
                     icon: Image.asset('assets/icons/facebook.png'),
                     onPressed: isInProgress
@@ -111,6 +111,41 @@ class LoginView extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _OAuthLoginButton extends StatelessWidget {
+  final String providerName;
+  final Widget icon;
+  final VoidCallback? onPressed;
+
+  const _OAuthLoginButton({
+    required this.providerName,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton(
+      onPressed: onPressed,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          SizedBox.square(
+            dimension: AppIconSizes.medium,
+            child: Center(child: icon),
+          ),
+          const Gap(AppSpacing.md),
+          Flexible(
+            child: Text(
+              AppLocalizations.of(context).continueWithProvider(providerName),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

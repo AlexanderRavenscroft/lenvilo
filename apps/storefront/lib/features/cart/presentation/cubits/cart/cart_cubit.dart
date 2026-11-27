@@ -38,12 +38,7 @@ class CartCubit extends Cubit<CartState> {
 
   Future<void> loadItems() async {
     final userId = _userId;
-    if (isClosed ||
-        userId == null ||
-        state is CartLoading ||
-        state is CartSaving) {
-      return;
-    }
+    if (isClosed || userId == null || state.isBusy) return;
     final previousItems = state.items;
     emit(CartLoading(previousItems));
     try {

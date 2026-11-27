@@ -38,16 +38,18 @@ final class CheckoutSuccess extends CheckoutState {
   const CheckoutSuccess(this.receipt);
 }
 
-enum CheckoutFailureCode {
+enum CheckoutValidationCode {
   invalidCoupon,
   couponProductMissing,
   couponProductRemoved,
   missingShippingAddress,
-  unexpectedPaymentFailure,
 }
 
 final class CheckoutFailure extends CheckoutState {
-  final Enum code;
+  final Object? reason;
 
-  const CheckoutFailure(this.code, {super.address, super.coupon});
+  const CheckoutFailure(Object this.reason, {super.address, super.coupon});
+
+  const CheckoutFailure.unexpectedPayment({super.address, super.coupon})
+    : reason = null;
 }

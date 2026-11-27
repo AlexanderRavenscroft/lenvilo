@@ -5,15 +5,12 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:storefront/app/app_routing.dart';
 import 'package:storefront/features/cart/data/stripe_payment_repository.dart';
-import 'package:storefront/features/cart/domain/cart_exception.dart';
 import 'package:storefront/features/cart/domain/cart_repository.dart';
 import 'package:storefront/features/cart/domain/checkout_totals.dart';
-import 'package:storefront/features/cart/domain/payment_exception.dart';
 import 'package:storefront/features/cart/domain/payment_repository.dart';
-import 'package:storefront/features/cart/presentation/cart_failure_message_mapper.dart';
+import 'package:storefront/features/cart/presentation/checkout_failure_message_mapper.dart';
 import 'package:storefront/features/cart/presentation/cubits/cart/cart_cubit.dart';
 import 'package:storefront/features/cart/presentation/cubits/checkout/checkout_cubit.dart';
-import 'package:storefront/features/cart/presentation/payment_failure_message_mapper.dart';
 import 'package:storefront/features/cart/presentation/widgets/checkout_item_tile.dart';
 import 'package:storefront/features/cart/presentation/widgets/shipping_address_section.dart';
 import 'package:storefront/features/profiles/domain/user_address.dart';
@@ -188,7 +185,10 @@ class _CheckoutViewState extends State<_CheckoutView> {
       if (checkout is CheckoutFailure) {
         AppSnackBar.showSnackBar(
           context,
-          _failureMessage(AppLocalizations.of(context), checkout.code),
+          CheckoutFailureMessageMapper.forCheckout(
+            AppLocalizations.of(context),
+            checkout.reason,
+          ),
           type: SnackBarType.error,
         );
       }
@@ -210,24 +210,6 @@ class _CheckoutViewState extends State<_CheckoutView> {
     }
     context.goNamed(AppRoute.receipt.name, extra: receipt);
   }
-
-  String _failureMessage(AppLocalizations l10n, Enum code) => switch (code) {
-    final CartExceptionCode cartCode => CartFailureMessageMapper.forCoupon(
-      l10n,
-      cartCode,
-    ),
-    final PaymentExceptionCode paymentCode =>
-      PaymentFailureMessageMapper.forPayment(l10n, paymentCode),
-    final CheckoutFailureCode checkoutCode => switch (checkoutCode) {
-      CheckoutFailureCode.invalidCoupon => l10n.invalidCouponCode,
-      CheckoutFailureCode.couponProductMissing => l10n.couponProductMissing,
-      CheckoutFailureCode.couponProductRemoved => l10n.couponProductRemoved,
-      CheckoutFailureCode.missingShippingAddress => l10n.missingShippingAddress,
-      CheckoutFailureCode.unexpectedPaymentFailure =>
-        l10n.paymentCompletionFailed,
-    },
-    _ => l10n.checkoutUnknownError,
-  };
 
   void _showLoading(String status) {
     _isShowingLoading = true;

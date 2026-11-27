@@ -5,10 +5,6 @@ sealed class CategoriesState {
   const CategoriesState();
 }
 
-final class CategoriesInitial extends CategoriesState {
-  const CategoriesInitial();
-}
-
 final class CategoriesLoading extends CategoriesState {
   const CategoriesLoading();
 }

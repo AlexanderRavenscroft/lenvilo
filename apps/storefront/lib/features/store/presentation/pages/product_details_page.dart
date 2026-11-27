@@ -257,7 +257,6 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     final colors = theme.colorScheme;
     final availableQuantity =
         product.stockQuantity - cartState.quantityOf(product.id);
-    final isBusy = cartState is CartLoading || cartState is CartSaving;
     final canRetry =
         cartState is CartFailure && cartState.previousItems == null;
     final selectedQuantity = availableQuantity > 0
@@ -305,7 +304,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                 ],
               ),
               FilledButton.icon(
-                onPressed: isBusy
+                onPressed: cartState.isBusy
                     ? null
                     : canRetry
                     ? () => context.read<CartCubit>().loadItems()

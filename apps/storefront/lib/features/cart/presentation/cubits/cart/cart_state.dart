@@ -8,6 +8,8 @@ sealed class CartState {
 
   bool get isEmpty => items.isEmpty;
 
+  bool get isBusy => this is CartLoading || this is CartSaving;
+
   int get totalQuantity =>
       items.fold(0, (total, item) => total + item.quantity);
 

@@ -40,8 +40,8 @@ class CheckoutCubit extends Cubit<CheckoutState> {
         emit(
           CheckoutFailure(
             coupon == null
-                ? CheckoutFailureCode.invalidCoupon
-                : CheckoutFailureCode.couponProductMissing,
+                ? CheckoutValidationCode.invalidCoupon
+                : CheckoutValidationCode.couponProductMissing,
             address: address,
             coupon: previousCoupon,
           ),
@@ -51,9 +51,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
       emit(CheckoutReady(address: address, coupon: coupon));
     } on CartException catch (error) {
       if (!isClosed) {
-        emit(
-          CheckoutFailure(error.code, address: address, coupon: previousCoupon),
-        );
+        emit(CheckoutFailure(error, address: address, coupon: previousCoupon));
       }
     }
   }
@@ -70,7 +68,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     if (address == null) {
       emit(
         CheckoutFailure(
-          CheckoutFailureCode.missingShippingAddress,
+          CheckoutValidationCode.missingShippingAddress,
           coupon: coupon,
         ),
       );
@@ -81,7 +79,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
         !items.any((item) => item.product.id == coupon.productId)) {
       emit(
         CheckoutFailure(
-          CheckoutFailureCode.couponProductRemoved,
+          CheckoutValidationCode.couponProductRemoved,
           address: address,
         ),
       );
@@ -122,7 +120,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
       );
     } on PaymentException catch (error) {
       if (!isClosed) {
-        emit(CheckoutFailure(error.code, address: address, coupon: coupon));
+        emit(CheckoutFailure(error, address: address, coupon: coupon));
       }
     } catch (error, stackTrace) {
       log.e(
@@ -132,11 +130,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
       );
       if (!isClosed) {
         emit(
-          CheckoutFailure(
-            CheckoutFailureCode.unexpectedPaymentFailure,
-            address: address,
-            coupon: coupon,
-          ),
+          CheckoutFailure.unexpectedPayment(address: address, coupon: coupon),
         );
       }
     }

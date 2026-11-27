@@ -54,7 +54,7 @@ class CartPage extends StatelessWidget {
                         : null,
                     child: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 180),
-                      child: state is CartLoading || state is CartSaving
+                      child: state.isBusy
                           ? ConstrainedBox(
                               key: const ValueKey('loading'),
                               constraints: const BoxConstraints.tightFor(

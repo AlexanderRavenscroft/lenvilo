@@ -40,7 +40,7 @@ class Slideshow<T> extends StatefulWidget {
     this.slideDuration = const Duration(seconds: 5),
     this.autoPlay = true,
     this.loop = true,
-    this.height = 200,
+    this.height = 160,
   }) : animationBuilder = null;
 
   const Slideshow.lottie({
@@ -486,7 +486,7 @@ class _SlideshowCaption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final titleStyle = theme.textTheme.titleLarge;
+    final titleStyle = theme.textTheme.titleMedium;
     final descriptionStyle = theme.textTheme.bodyMedium;
     final descriptionMetrics = TextPainter(
       text: TextSpan(

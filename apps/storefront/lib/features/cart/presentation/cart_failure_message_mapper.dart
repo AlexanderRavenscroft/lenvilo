@@ -2,9 +2,6 @@ import 'package:storefront/features/cart/domain/cart_exception.dart';
 import 'package:storefront/l10n/app_localizations.dart';
 
 abstract final class CartFailureMessageMapper {
-  static String forCoupon(AppLocalizations l10n, CartExceptionCode code) =>
-      _message(l10n, code, l10n.couponCheckFailed);
-
   static String forLoad(AppLocalizations l10n, CartExceptionCode code) =>
       _message(l10n, code, l10n.cartLoadFailed);
 

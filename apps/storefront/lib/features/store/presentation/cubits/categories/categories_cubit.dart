@@ -11,14 +11,17 @@ class CategoriesCubit extends Cubit<CategoriesState> {
   final StoreRepository _storeRepository;
 
   CategoriesCubit({required this._storeRepository})
-    : super(const CategoriesInitial()) {
-    loadCategories();
+    : super(const CategoriesLoading()) {
+    _fetchCategories();
   }
 
   Future<void> loadCategories() async {
     if (isClosed || state is CategoriesLoading) return;
     emit(const CategoriesLoading());
+    await _fetchCategories();
+  }
 
+  Future<void> _fetchCategories() async {
     try {
       final categories = await _storeRepository.getCategories();
       if (isClosed) return;

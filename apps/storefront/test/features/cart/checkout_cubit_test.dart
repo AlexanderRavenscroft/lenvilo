@@ -52,9 +52,9 @@ void main() {
         cubit.state,
         isA<CheckoutFailure>()
             .having(
-              (state) => state.code,
-              'code',
-              CheckoutFailureCode.invalidCoupon,
+              (state) => state.reason,
+              'reason',
+              CheckoutValidationCode.invalidCoupon,
             )
             .having((state) => state.coupon, 'coupon', productCoupon),
       );
@@ -67,9 +67,9 @@ void main() {
         cubit.state,
         isA<CheckoutFailure>()
             .having(
-              (state) => state.code,
-              'code',
-              CheckoutFailureCode.couponProductMissing,
+              (state) => state.reason,
+              'reason',
+              CheckoutValidationCode.couponProductMissing,
             )
             .having((state) => state.coupon, 'coupon', isNull),
       );
@@ -85,7 +85,15 @@ void main() {
       expect(
         cubit.state,
         isA<CheckoutFailure>()
-            .having((state) => state.code, 'code', CartExceptionCode.network)
+						.having(
+							(state) => state.reason,
+							'reason',
+							isA<CartException>().having(
+								(error) => error.code,
+								'code',
+								CartExceptionCode.network,
+							),
+						)
             .having((state) => state.address, 'address', shippingAddress),
       );
     });
@@ -113,9 +121,9 @@ void main() {
       expect(
         cubit.state,
         isA<CheckoutFailure>().having(
-          (state) => state.code,
-          'code',
-          CheckoutFailureCode.missingShippingAddress,
+          (state) => state.reason,
+          'reason',
+          CheckoutValidationCode.missingShippingAddress,
         ),
       );
     });
@@ -133,9 +141,9 @@ void main() {
           cubit.state,
           isA<CheckoutFailure>()
               .having(
-                (state) => state.code,
-                'code',
-                CheckoutFailureCode.couponProductRemoved,
+                (state) => state.reason,
+                'reason',
+                CheckoutValidationCode.couponProductRemoved,
               )
               .having((state) => state.coupon, 'coupon', isNull),
         );
@@ -221,9 +229,13 @@ void main() {
           cubit.state,
           isA<CheckoutFailure>()
               .having(
-                (state) => state.code,
-                'code',
-                PaymentExceptionCode.cartTotalChanged,
+								(state) => state.reason,
+								'reason',
+								isA<PaymentException>().having(
+									(error) => error.code,
+									'code',
+									PaymentExceptionCode.cartTotalChanged,
+								),
               )
               .having((state) => state.address, 'address', shippingAddress)
               .having((state) => state.coupon, 'coupon', productCoupon),
