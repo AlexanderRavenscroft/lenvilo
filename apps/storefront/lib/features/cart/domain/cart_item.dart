@@ -1,4 +1,4 @@
-import 'package:storefront/features/store/domain/product.dart';
+import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Product;
 
 class CartItem {
   final Product product;

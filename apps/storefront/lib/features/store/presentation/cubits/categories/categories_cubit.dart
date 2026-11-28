@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:storefront/features/store/domain/category.dart';
+import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Category;
 import 'package:storefront/features/store/domain/store_exception.dart';
 import 'package:storefront/features/store/domain/store_repository.dart';
 import 'package:storefront/utils/app_logger.dart';

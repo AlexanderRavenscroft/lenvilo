@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:storefront/features/store/domain/product.dart';
+import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Product;
 import 'package:storefront/features/store/presentation/cubits/wishlist/wishlist_cubit.dart';
 import 'package:storefront/features/store/presentation/store_failure_message_mapper.dart';
 import 'package:storefront/l10n/app_localizations.dart';

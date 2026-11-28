@@ -37,6 +37,8 @@ dependencies:
 
   # Utilities
   flutter_dotenv: ^6.0.1
+  lenvilo_catalog:
+    path: ../../packages/lenvilo_catalog
   lenvilo_config:
     path: ../..
   logger: ^2.8.0

@@ -1,6 +1,5 @@
-import 'package:storefront/features/store/domain/category.dart';
+import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Category, Product;
 import 'package:storefront/features/store/domain/home_banner.dart';
-import 'package:storefront/features/store/domain/product.dart';
 
 abstract interface class StoreRepository {
   Future<List<Product>> getLatestProducts({int limit = 6});

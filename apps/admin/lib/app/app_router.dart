@@ -1,4 +1,4 @@
-import 'package:admin/pages/admin_shell.dart';
+import 'package:admin/app/admin_shell.dart';
 import 'package:go_router/go_router.dart';
 
 GoRouter createAppRouter() {

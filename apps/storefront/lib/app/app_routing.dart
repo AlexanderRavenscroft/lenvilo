@@ -1,6 +1,7 @@
 import 'package:bot_toast/bot_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Product;
 import 'package:storefront/app/main_shell.dart';
 import 'package:storefront/app/session/session_cubit.dart';
 import 'package:storefront/features/auth/presentation/pages/login_page.dart';
@@ -17,7 +18,6 @@ import 'package:storefront/features/profiles/presentation/pages/edit_gender_page
 import 'package:storefront/features/profiles/presentation/pages/edit_name_page.dart';
 import 'package:storefront/features/profiles/presentation/pages/profile_page.dart';
 import 'package:storefront/features/settings/presentation/pages/settings_page.dart';
-import 'package:storefront/features/store/domain/product.dart';
 import 'package:storefront/features/store/presentation/pages/home_page.dart';
 import 'package:storefront/features/store/presentation/pages/product_details_page.dart';
 import 'package:storefront/features/store/presentation/pages/store_page.dart';

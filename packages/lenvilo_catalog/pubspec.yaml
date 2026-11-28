@@ -1,0 +1,6 @@
+name: lenvilo_catalog
+description: Shared catalog models for the Lenvilo apps.
+publish_to: none
+
+environment:
+  sdk: ^3.13.2

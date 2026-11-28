@@ -48,11 +48,7 @@ class AdminShell extends StatefulWidget {
   final AdminSection section;
   final Widget child;
 
-  const AdminShell({
-    super.key,
-    required this.section,
-    required this.child,
-  });
+  const AdminShell({super.key, required this.section, required this.child});
 
   @override
   State<AdminShell> createState() => _AdminShellState();
@@ -66,7 +62,7 @@ class _AdminShellState extends State<AdminShell> {
     final auth = context.watch<AuthCubit>().state;
     switch (auth) {
       case AuthSignedOut():
-				return const LoginPage();
+        return const LoginPage();
       case AuthChecking():
         return const Scaffold(body: Center(child: CircularProgressIndicator()));
       case AuthCheckFailed():

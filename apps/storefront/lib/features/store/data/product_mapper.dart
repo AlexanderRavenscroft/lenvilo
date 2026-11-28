@@ -1,6 +1,5 @@
-import 'package:storefront/features/store/domain/brand.dart';
-import 'package:storefront/features/store/domain/category.dart';
-import 'package:storefront/features/store/domain/product.dart';
+import 'package:lenvilo_catalog/lenvilo_catalog.dart'
+    show Brand, Category, Product;
 
 abstract final class ProductMapper {
   static String selectColumns({bool innerCategory = false}) =>

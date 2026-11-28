@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Product;
 import 'package:storefront/features/auth/domain/auth_repository.dart';
 import 'package:storefront/features/auth/domain/auth_user.dart';
-import 'package:storefront/features/store/domain/product.dart';
 import 'package:storefront/features/store/domain/store_exception.dart';
 import 'package:storefront/features/store/domain/store_repository.dart';
 import 'package:storefront/utils/app_logger.dart';

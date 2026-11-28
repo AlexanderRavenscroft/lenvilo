@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:storefront/features/store/domain/product.dart';
+import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Product;
 import 'package:storefront/features/store/domain/store_repository.dart';
 
 class FakeStoreRepository extends Fake implements StoreRepository {

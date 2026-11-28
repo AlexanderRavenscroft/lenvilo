@@ -1,5 +1,5 @@
-import 'package:storefront/features/store/domain/brand.dart';
-import 'package:storefront/features/store/domain/category.dart';
+import 'brand.dart';
+import 'category.dart';
 
 class Product {
   final int id;

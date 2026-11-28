@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Product;
 import 'package:storefront/app/app_routing.dart';
-import 'package:storefront/features/store/domain/product.dart';
 import 'package:storefront/features/store/presentation/widgets/brand_label.dart';
 import 'package:storefront/features/store/presentation/widgets/wishlist_button.dart';
 import 'package:storefront/l10n/app_localizations.dart';

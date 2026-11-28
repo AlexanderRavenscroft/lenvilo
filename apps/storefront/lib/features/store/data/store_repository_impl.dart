@@ -1,10 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Category, Product;
 import 'package:storefront/features/store/data/product_mapper.dart';
-import 'package:storefront/features/store/domain/category.dart';
 import 'package:storefront/features/store/domain/home_banner.dart';
-import 'package:storefront/features/store/domain/product.dart';
 import 'package:storefront/features/store/domain/store_exception.dart';
 import 'package:storefront/features/store/domain/store_repository.dart';
 import 'package:storefront/utils/app_logger.dart';

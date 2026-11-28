@@ -277,6 +277,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.2"
+  lenvilo_catalog:
+    dependency: "direct main"
+    description:
+      path: "../../packages/lenvilo_catalog"
+      relative: true
+    source: path
+    version: "0.0.0"
   lenvilo_config:
     dependency: "direct main"
     description:
