@@ -6,7 +6,7 @@ import 'package:storefront/features/cart/domain/cart_item.dart';
 import 'package:storefront/features/cart/domain/cart_repository.dart';
 import 'package:storefront/features/cart/domain/coupon.dart';
 import 'package:storefront/features/store/data/product_mapper.dart';
-import 'package:storefront/utils/app_logger.dart';
+import 'package:lenvilo_logging/lenvilo_logging.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class CartRepositoryImpl implements CartRepository {

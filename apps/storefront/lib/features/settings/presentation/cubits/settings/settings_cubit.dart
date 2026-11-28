@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:storefront/features/settings/domain/settings_exception.dart';
 import 'package:storefront/features/settings/domain/settings_repository.dart';
 import 'package:storefront/features/settings/domain/user_settings.dart';
-import 'package:storefront/utils/app_logger.dart';
+import 'package:lenvilo_logging/lenvilo_logging.dart';
 
 part 'settings_state.dart';
 

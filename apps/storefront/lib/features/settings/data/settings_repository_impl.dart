@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:storefront/features/settings/domain/settings_exception.dart';
 import 'package:storefront/features/settings/domain/settings_repository.dart';
 import 'package:storefront/features/settings/domain/user_settings.dart';
-import 'package:storefront/utils/app_logger.dart';
+import 'package:lenvilo_logging/lenvilo_logging.dart';
 
 class SettingsRepositoryImpl implements SettingsRepository {
   static const _themeKey = 'theme';

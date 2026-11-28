@@ -7,7 +7,7 @@ import 'package:storefront/features/auth/domain/auth_repository.dart';
 import 'package:storefront/features/auth/domain/auth_user.dart';
 import 'package:storefront/features/store/domain/store_exception.dart';
 import 'package:storefront/features/store/domain/store_repository.dart';
-import 'package:storefront/utils/app_logger.dart';
+import 'package:lenvilo_logging/lenvilo_logging.dart';
 
 part 'wishlist_state.dart';
 

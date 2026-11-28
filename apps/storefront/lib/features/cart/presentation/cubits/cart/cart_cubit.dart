@@ -7,7 +7,7 @@ import 'package:storefront/features/auth/domain/auth_user.dart';
 import 'package:storefront/features/cart/domain/cart_exception.dart';
 import 'package:storefront/features/cart/domain/cart_item.dart';
 import 'package:storefront/features/cart/domain/cart_repository.dart';
-import 'package:storefront/utils/app_logger.dart';
+import 'package:lenvilo_logging/lenvilo_logging.dart';
 
 part 'cart_state.dart';
 

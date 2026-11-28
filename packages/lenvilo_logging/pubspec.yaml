@@ -1,0 +1,11 @@
+name: lenvilo_logging
+description: Shared logger configuration for the Lenvilo apps.
+publish_to: none
+
+environment:
+  sdk: ^3.13.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  logger: ^2.8.0

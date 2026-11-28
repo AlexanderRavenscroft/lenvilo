@@ -41,6 +41,8 @@ dependencies:
     path: ../../packages/lenvilo_catalog
   lenvilo_config:
     path: ../..
+  lenvilo_logging:
+    path: ../../packages/lenvilo_logging
   supabase_flutter: 2.18.0
 
 dev_dependencies:

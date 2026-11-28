@@ -3,6 +3,7 @@ import 'package:admin/features/products/product_draft.dart';
 import 'package:admin/features/products/products_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Product;
+import 'package:lenvilo_logging/lenvilo_logging.dart';
 
 final class ProductsCubit extends Cubit<ProductsState> {
   final ProductsRepository _repository;
@@ -15,7 +16,12 @@ final class ProductsCubit extends Cubit<ProductsState> {
     try {
       final catalog = await _repository.load();
       if (!isClosed) emit(ProductsLoaded(catalog));
-    } catch (_) {
+    } catch (error, stackTrace) {
+      log.e(
+        'Could not load the product catalog',
+        error: error,
+        stackTrace: stackTrace,
+      );
       if (!isClosed) emit(const ProductsLoadFailed());
     }
   }
@@ -44,7 +50,8 @@ final class ProductsCubit extends Cubit<ProductsState> {
         );
       }
       return product;
-    } catch (_) {
+    } catch (error, stackTrace) {
+      log.e('Could not save the product', error: error, stackTrace: stackTrace);
       if (!isClosed) emit(previous);
       rethrow;
     }

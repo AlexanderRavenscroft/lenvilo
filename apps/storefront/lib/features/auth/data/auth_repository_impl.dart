@@ -3,7 +3,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:storefront/features/auth/domain/auth_exception.dart';
 import 'package:storefront/features/auth/domain/auth_repository.dart';
 import 'package:storefront/features/auth/domain/auth_user.dart';
-import 'package:storefront/utils/app_logger.dart';
+import 'package:lenvilo_logging/lenvilo_logging.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 class AuthRepositoryImpl implements AuthRepository {

@@ -9,7 +9,7 @@ import 'package:storefront/features/cart/domain/coupon.dart';
 import 'package:storefront/features/cart/domain/payment_exception.dart';
 import 'package:storefront/features/cart/domain/payment_repository.dart';
 import 'package:storefront/features/profiles/domain/user_address.dart';
-import 'package:storefront/utils/app_logger.dart';
+import 'package:lenvilo_logging/lenvilo_logging.dart';
 
 part 'checkout_state.dart';
 

@@ -41,7 +41,8 @@ dependencies:
     path: ../../packages/lenvilo_catalog
   lenvilo_config:
     path: ../..
-  logger: ^2.8.0
+  lenvilo_logging:
+    path: ../../packages/lenvilo_logging
 
 dev_dependencies:
   # Lints

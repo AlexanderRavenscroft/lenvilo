@@ -427,6 +427,13 @@ packages:
       relative: true
     source: path
     version: "0.0.0"
+  lenvilo_logging:
+    dependency: "direct main"
+    description:
+      path: "../../packages/lenvilo_logging"
+      relative: true
+    source: path
+    version: "0.0.0"
   lints:
     dependency: transitive
     description:
@@ -436,7 +443,7 @@ packages:
     source: hosted
     version: "6.1.0"
   logger:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: logger
       sha256: "2a0dc097e7b01d942475bdd552356db2d0f768b05540bd4b2b53f1840f2239a7"

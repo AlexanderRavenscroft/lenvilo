@@ -8,7 +8,7 @@ import 'package:storefront/features/auth/domain/auth_user.dart';
 import 'package:storefront/features/profiles/domain/profile_exception.dart';
 import 'package:storefront/features/profiles/domain/profile_repository.dart';
 import 'package:storefront/features/profiles/domain/user_profile.dart';
-import 'package:storefront/utils/app_logger.dart';
+import 'package:lenvilo_logging/lenvilo_logging.dart';
 
 part 'session_state.dart';
 

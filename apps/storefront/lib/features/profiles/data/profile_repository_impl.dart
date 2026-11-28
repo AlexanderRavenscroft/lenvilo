@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:storefront/features/profiles/domain/profile_exception.dart';
 import 'package:storefront/features/profiles/domain/profile_repository.dart';
 import 'package:storefront/features/profiles/domain/user_profile.dart';
-import 'package:storefront/utils/app_logger.dart';
+import 'package:lenvilo_logging/lenvilo_logging.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 class ProfileRepositoryImpl implements ProfileRepository {
