@@ -1,6 +1,7 @@
 import 'package:admin/features/products/cubits/products/products_cubit.dart';
 import 'package:admin/features/products/cubits/products/products_state.dart';
 import 'package:admin/features/products/product_draft.dart';
+import 'package:admin/features/products/product_save_exception.dart';
 import 'package:admin/features/products/products_repository.dart';
 import 'package:admin/features/products/widgets/product_editor.dart';
 import 'package:admin/features/products/widgets/product_list.dart';
@@ -10,16 +11,14 @@ import 'package:admin/widgets/catalog_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Product;
-import 'package:supabase_flutter/supabase_flutter.dart'
-    show PostgrestException, Supabase;
 
 class ProductsPage extends StatelessWidget {
   const ProductsPage({super.key});
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) =>
-        ProductsCubit(ProductsRepository(Supabase.instance.client))..load(),
+    create: (context) =>
+        ProductsCubit(context.read<ProductsRepository>())..load(),
     child: const _ProductsView(),
   );
 }
@@ -112,14 +111,10 @@ class _ProductsViewState extends State<_ProductsView> {
       _select(saved);
       message = id == null ? 'Product added.' : 'Changes saved.';
       isError = false;
-    } on PostgrestException catch (error) {
-      message = switch (error.code) {
-        '42501' => 'Supabase denied the product save (42501).',
-        'PGRST116' => 'Supabase did not return a single product (PGRST116).',
-        _ => 'Could not save the product. Check the values and try again.',
-      };
+    } on ProductSaveException catch (error) {
+      message = error.failure.message;
     } catch (_) {
-      message = 'Could not confirm the save. Refresh before trying again.';
+      message = ProductSaveFailure.unexpectedResult.message;
     }
     if (mounted) {
       AdminSnackbar.show(context, message, isError: isError);

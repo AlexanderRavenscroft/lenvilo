@@ -1,4 +1,5 @@
 import 'package:admin/features/products/product_draft.dart';
+import 'package:admin/features/products/product_save_exception.dart';
 import 'package:lenvilo_catalog/lenvilo_catalog.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -50,23 +51,37 @@ final class ProductsRepository {
     return rows;
   }
 
-  Future<Product> create(ProductDraft draft) async {
-    final row = await _client
+  Future<Product> create(ProductDraft draft) => _save(
+    () => _client
         .from('products')
         .insert(_values(draft))
         .select(_productColumns)
-        .single();
-    return _product(row);
-  }
+        .single(),
+  );
 
-  Future<Product> update(int id, ProductDraft draft) async {
-    final row = await _client
+  Future<Product> update(int id, ProductDraft draft) => _save(
+    () => _client
         .from('products')
         .update(_values(draft))
         .eq('id', id)
         .select(_productColumns)
-        .single();
-    return _product(row);
+        .single(),
+  );
+
+  Future<Product> _save(Future<Map<String, dynamic>> Function() write) async {
+    try {
+      return _product(await write());
+    } on PostgrestException catch (error, stackTrace) {
+      final failure = switch (error.code) {
+        '42501' => ProductSaveFailure.permissionDenied,
+        'PGRST116' => ProductSaveFailure.unexpectedResult,
+        _ => ProductSaveFailure.rejected,
+      };
+      Error.throwWithStackTrace(
+        ProductSaveException(failure, error),
+        stackTrace,
+      );
+    }
   }
 
   Map<String, Object?> _values(ProductDraft draft) => {

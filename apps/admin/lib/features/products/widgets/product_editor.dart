@@ -1,6 +1,6 @@
 import 'package:admin/features/products/product_draft.dart';
-import 'package:admin/features/products/product_price.dart';
 import 'package:admin/theme/app_spacing.dart';
+import 'package:admin/utils/money_formatter.dart';
 import 'package:admin/widgets/catalog_panel.dart';
 import 'package:admin/widgets/catalog_thumbnail.dart';
 import 'package:flutter/material.dart';
@@ -321,7 +321,7 @@ class _ProductEditorState extends State<ProductEditor> {
       value!.trim().isEmpty ? 'Enter a name.' : null;
 
   String? _priceText(int? value) =>
-      value == null ? null : formatProductPrice(value);
+      value == null ? null : MoneyFormatter.amount(value);
 
   int? _minorUnits(String value) {
     final match = RegExp(r'^([0-9]{1,8})(?:\.([0-9]{1,2}))?$')

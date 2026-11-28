@@ -17,5 +17,5 @@ Future<void> main() async {
     publishableKey: dotenv.get('SUPABASE_PUBLISHABLE_KEY'),
   );
 
-  runApp(LenviloAdminApp(auth: supabase.client.auth));
+  runApp(LenviloAdminApp(client: supabase.client));
 }

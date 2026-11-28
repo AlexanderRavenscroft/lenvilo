@@ -1,17 +1,18 @@
 import 'package:admin/app/app_router.dart';
 import 'package:admin/features/auth/auth_repository.dart';
 import 'package:admin/features/auth/cubits/auth/auth_cubit.dart';
+import 'package:admin/features/products/products_repository.dart';
 import 'package:admin/theme/app_theme.dart';
 import 'package:admin/widgets/admin_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show GoTrueClient;
+import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 
 class LenviloAdminApp extends StatefulWidget {
-  final GoTrueClient auth;
+  final SupabaseClient client;
 
-  const LenviloAdminApp({super.key, required this.auth});
+  const LenviloAdminApp({super.key, required this.client});
 
   @override
   State<LenviloAdminApp> createState() => _LenviloAdminAppState();
@@ -34,8 +35,11 @@ class _LenviloAdminAppState extends State<LenviloAdminApp> {
 
   @override
   Widget build(BuildContext context) {
-    return RepositoryProvider(
-      create: (_) => AuthRepository(widget.auth),
+    return MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider(create: (_) => AuthRepository(widget.client.auth)),
+        RepositoryProvider(create: (_) => ProductsRepository(widget.client)),
+      ],
       child: BlocProvider(
         create: (context) => AuthCubit(context.read<AuthRepository>()),
         child: MaterialApp.router(

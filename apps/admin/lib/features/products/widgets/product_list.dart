@@ -1,5 +1,5 @@
-import 'package:admin/features/products/product_price.dart';
 import 'package:admin/theme/app_spacing.dart';
+import 'package:admin/utils/money_formatter.dart';
 import 'package:admin/widgets/catalog_panel.dart';
 import 'package:admin/widgets/catalog_thumbnail.dart';
 import 'package:flutter/material.dart';
@@ -261,7 +261,7 @@ class _ProductListState extends State<ProductList> {
                 child: Text(
                   product == null
                       ? 'Price'
-                      : '\$${formatProductPrice(product.priceMinor)}',
+											: MoneyFormatter.usd(product.priceMinor),
                   style: header,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
