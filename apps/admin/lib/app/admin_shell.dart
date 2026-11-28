@@ -8,6 +8,7 @@ import 'package:admin/features/products/products_page.dart';
 import 'package:admin/features/promo_codes/promo_codes_page.dart';
 import 'package:admin/theme/app_radius.dart';
 import 'package:admin/theme/app_spacing.dart';
+import 'package:admin/widgets/admin_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -272,8 +273,10 @@ class _AdminShellState extends State<AdminShell> {
       await context.read<AuthCubit>().signOut();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not sign out. Try again.')),
+        AdminSnackbar.show(
+          context,
+          'Could not sign out. Try again.',
+          isError: true,
         );
       }
     } finally {

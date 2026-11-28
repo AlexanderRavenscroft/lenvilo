@@ -5,6 +5,7 @@ import 'package:admin/features/products/products_repository.dart';
 import 'package:admin/features/products/widgets/product_editor.dart';
 import 'package:admin/features/products/widgets/product_list.dart';
 import 'package:admin/theme/app_spacing.dart';
+import 'package:admin/widgets/admin_snackbar.dart';
 import 'package:admin/widgets/catalog_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -104,11 +105,13 @@ class _ProductsViewState extends State<_ProductsView> {
   Future<void> _save(ProductDraft draft, {required int? id}) async {
     final cubit = context.read<ProductsCubit>();
     String message;
+    var isError = true;
     try {
       final saved = await cubit.save(draft, id: id);
       if (!mounted || saved == null) return;
       _select(saved);
       message = id == null ? 'Product added.' : 'Changes saved.';
+      isError = false;
     } on PostgrestException catch (error) {
       message = switch (error.code) {
         '42501' => 'Supabase denied the product save (42501).',
@@ -119,8 +122,7 @@ class _ProductsViewState extends State<_ProductsView> {
       message = 'Could not confirm the save. Refresh before trying again.';
     }
     if (mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
+      AdminSnackbar.show(context, message, isError: isError);
     }
   }
 }
