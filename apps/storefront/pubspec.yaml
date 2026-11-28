@@ -37,6 +37,8 @@ dependencies:
 
   # Utilities
   flutter_dotenv: ^6.0.1
+  lenvilo_config:
+    path: ../..
   logger: ^2.8.0
 
 dev_dependencies:
@@ -55,4 +57,3 @@ flutter:
   assets:
     - assets/animations/
     - assets/icons/
-    - .env

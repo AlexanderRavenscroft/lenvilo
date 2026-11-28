@@ -1,0 +1,14 @@
+name: lenvilo_config
+description: Shared client configuration for the Lenvilo apps.
+publish_to: none
+
+environment:
+  sdk: ^3.13.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  assets:
+    - .env
