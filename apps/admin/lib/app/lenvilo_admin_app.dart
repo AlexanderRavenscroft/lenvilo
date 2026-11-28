@@ -1,6 +1,8 @@
 import 'package:admin/app/app_router.dart';
 import 'package:admin/features/auth/auth_repository.dart';
 import 'package:admin/features/auth/cubits/auth/auth_cubit.dart';
+import 'package:admin/features/brands/brands_repository.dart';
+import 'package:admin/features/categories/categories_repository.dart';
 import 'package:admin/features/products/products_repository.dart';
 import 'package:admin/theme/app_theme.dart';
 import 'package:admin/widgets/admin_snackbar.dart';
@@ -38,7 +40,15 @@ class _LenviloAdminAppState extends State<LenviloAdminApp> {
     return MultiRepositoryProvider(
       providers: [
         RepositoryProvider(create: (_) => AuthRepository(widget.client.auth)),
-        RepositoryProvider(create: (_) => ProductsRepository(widget.client)),
+        RepositoryProvider(create: (_) => BrandsRepository(widget.client)),
+        RepositoryProvider(create: (_) => CategoriesRepository(widget.client)),
+        RepositoryProvider(
+          create: (context) => ProductsRepository(
+            widget.client,
+            context.read<BrandsRepository>(),
+            context.read<CategoriesRepository>(),
+          ),
+        ),
       ],
       child: BlocProvider(
         create: (context) => AuthCubit(context.read<AuthRepository>()),

@@ -8,6 +8,30 @@ typedef CatalogPageContent = ({
   VoidCallback? onAdd,
 });
 
+class CatalogLoading extends StatelessWidget {
+  final String errorLabel;
+  final VoidCallback? onRetry;
+
+  const CatalogLoading({super.key, required this.errorLabel, this.onRetry});
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: onRetry == null
+        ? const CircularProgressIndicator()
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: AppSpacing.md,
+            children: [
+              Text(errorLabel),
+              OutlinedButton(
+                onPressed: onRetry,
+                child: const Text('Try again'),
+              ),
+            ],
+          ),
+  );
+}
+
 class CatalogPage extends StatelessWidget {
   final String title;
   final String addLabel;

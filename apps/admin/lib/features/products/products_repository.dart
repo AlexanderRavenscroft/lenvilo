@@ -1,5 +1,9 @@
+import 'dart:async';
+
+import 'package:admin/data/catalog_save_exception.dart';
+import 'package:admin/features/brands/brands_repository.dart';
+import 'package:admin/features/categories/categories_repository.dart';
 import 'package:admin/features/products/product_draft.dart';
-import 'package:admin/features/products/product_save_exception.dart';
 import 'package:lenvilo_catalog/lenvilo_catalog.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -10,28 +14,28 @@ typedef ProductCatalog = ({
 });
 
 final class ProductsRepository {
-  static const _brandColumns = 'id, name, logo_url, is_verified';
-  static const _categoryColumns = 'id, name';
   static const _productColumns =
       'id, created_at, name, description, price_minor, original_price_minor, '
-      'stock_quantity, image_urls, category:categories($_categoryColumns), '
-      'brand:brands($_brandColumns)';
+      'stock_quantity, image_urls, category:categories(${CategoriesRepository.columns}), '
+      'brand:brands(${BrandsRepository.columns})';
 
   final SupabaseClient _client;
+  final BrandsRepository _brands;
+  final CategoriesRepository _categories;
 
-  ProductsRepository(this._client);
+  ProductsRepository(this._client, this._brands, this._categories);
 
   Future<ProductCatalog> load() async {
-    final [categories, brands, rows] = await Future.wait([
-      _client.from('categories').select(_categoryColumns).order('name'),
-      _client.from('brands').select(_brandColumns).order('name'),
+    final (categories, brands, rows) = await (
+      _categories.load(),
+      _brands.load(),
       _loadProducts(),
-    ]);
+    ).wait;
 
     return (
       products: List<Product>.unmodifiable(rows.map(_product)),
-      categories: List<Category>.unmodifiable(categories.map(_category)),
-      brands: List<Brand>.unmodifiable(brands.map(_brand)),
+      categories: categories,
+      brands: brands,
     );
   }
 
@@ -72,13 +76,8 @@ final class ProductsRepository {
     try {
       return _product(await write());
     } on PostgrestException catch (error, stackTrace) {
-      final failure = switch (error.code) {
-        '42501' => ProductSaveFailure.permissionDenied,
-        'PGRST116' => ProductSaveFailure.unexpectedResult,
-        _ => ProductSaveFailure.rejected,
-      };
       Error.throwWithStackTrace(
-        ProductSaveException(failure, error),
+        CatalogSaveException('product', error),
         stackTrace,
       );
     }
@@ -95,23 +94,15 @@ final class ProductsRepository {
     'image_urls': draft.imageUrls,
   };
 
-  Category _category(Map<String, dynamic> row) =>
-      Category(id: row['id'] as int, name: row['name'] as String);
-
-  Brand _brand(Map<String, dynamic> row) => Brand(
-    id: row['id'] as int,
-    name: row['name'] as String,
-    logoUrl: row['logo_url'] as String?,
-    isVerified: row['is_verified'] as bool,
-  );
-
   Product _product(Map<String, dynamic> row) => Product(
     id: row['id'] as int,
     createdAt: DateTime.parse(row['created_at'] as String),
     name: row['name'] as String,
     description: row['description'] as String,
-    category: _category(row['category'] as Map<String, dynamic>),
-    brand: _brand(row['brand'] as Map<String, dynamic>),
+    category: CategoriesRepository.fromRow(
+      row['category'] as Map<String, dynamic>,
+    ),
+    brand: BrandsRepository.fromRow(row['brand'] as Map<String, dynamic>),
     priceMinor: row['price_minor'] as int,
     originalPriceMinor: row['original_price_minor'] as int?,
     stockQuantity: row['stock_quantity'] as int,

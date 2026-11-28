@@ -1,6 +1,6 @@
 import 'package:admin/theme/app_spacing.dart';
 import 'package:admin/utils/money_formatter.dart';
-import 'package:admin/widgets/catalog_panel.dart';
+import 'package:admin/widgets/catalog_list.dart';
 import 'package:admin/widgets/catalog_thumbnail.dart';
 import 'package:flutter/material.dart';
 import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Category, Product;
@@ -43,14 +43,12 @@ class ProductList extends StatefulWidget {
 }
 
 class _ProductListState extends State<ProductList> {
-  final _scroll = ScrollController();
   final _search = TextEditingController();
   int? _categoryId;
   _StockFilter _stock = _StockFilter.all;
 
   @override
   void dispose() {
-    _scroll.dispose();
     _search.dispose();
     super.dispose();
   }
@@ -67,87 +65,27 @@ class _ProductListState extends State<ProductList> {
         )
         .toList();
 
-    return CatalogPanel(
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final compact = constraints.maxWidth < 550;
-          final showCategory = constraints.maxWidth >= 470;
-          final scrollControls = constraints.maxHeight < 280;
-          final controls = Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: _filters(compact),
-              ),
-              _tableRow(showCategory: showCategory),
-              const Divider(height: 1),
-            ],
-          );
-
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (!scrollControls) controls,
-              Expanded(
-                child: ScrollConfiguration(
-                  behavior: ScrollConfiguration.of(context)
-                      .copyWith(scrollbars: false, overscroll: false),
-                  child: RawScrollbar(
-                    controller: _scroll,
-                    thickness: 5,
-                    radius: const Radius.circular(3),
-                    mainAxisMargin: 6,
-                    crossAxisMargin: 4,
-                    thumbColor: Theme.of(context).colorScheme.onSurfaceVariant
-                        .withValues(alpha: 0.45),
-                    child: CustomScrollView(
-                      controller: _scroll,
-                      primary: false,
-                      slivers: [
-                        if (scrollControls) SliverToBoxAdapter(child: controls),
-                        if (products.isEmpty)
-                          SliverToBoxAdapter(
-                            child: Padding(
-                              padding: const EdgeInsets.all(AppSpacing.xxl),
-                              child: Text(
-                                widget.products.isEmpty
-                                    ? 'No products yet.'
-                                    : 'No products match your filters.',
-                                textAlign: TextAlign.center,
-                              ),
-                            ),
-                          )
-                        else
-                          SliverList.separated(
-                            itemCount: products.length,
-                            itemBuilder: (_, index) => _tableRow(
-                              product: products[index],
-                              showCategory: showCategory,
-                            ),
-                            separatorBuilder: (_, _) =>
-                                const Divider(height: 1),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final showCategory = constraints.maxWidth >= 470;
+        return CatalogList(
+          controls: _filters(constraints.maxWidth < 550),
+          header: _tableRow(showCategory: showCategory),
+          emptyLabel: widget.products.isEmpty
+              ? 'No products yet.'
+              : 'No products match your filters.',
+          itemCount: products.length,
+          itemBuilder: (_, index) =>
+              _tableRow(product: products[index], showCategory: showCategory),
+        );
+      },
     );
   }
 
   Widget _filters(bool compact) {
-    final search = TextField(
+    final search = CatalogSearchField(
       controller: _search,
-      decoration: const InputDecoration(
-        hintText: 'Search products',
-        prefixIcon: Icon(Icons.search),
-        isDense: true,
-      ),
+      hint: 'Search products',
       onChanged: (_) => setState(() {}),
     );
     final filters = Row(
@@ -214,76 +152,65 @@ class _ProductListState extends State<ProductList> {
     };
     final select = widget.onSelect;
 
-    return Material(
-      color: selected ? theme.colorScheme.primaryContainer : Colors.transparent,
-      child: InkWell(
-        onTap: product == null || select == null ? null : () => select(product),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: product == null ? AppSpacing.md : AppSpacing.lg,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                flex: showCategory ? 5 : 4,
-                child: product == null
-                    ? Text('Product', style: header)
-                    : Row(
-                        spacing: AppSpacing.sm,
-                        children: [
-                          CatalogThumbnail(
-                            url: product.imageUrls.firstOrNull,
-                            size: showCategory ? 64 : 40,
-                          ),
-                          Expanded(
-                            child: Text(
-                              product.name,
-                              style: theme.textTheme.titleSmall,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
+    return CatalogListRow(
+      isHeader: product == null,
+      selected: selected,
+      onTap: product == null || select == null ? null : () => select(product),
+      children: [
+        Expanded(
+          flex: showCategory ? 5 : 4,
+          child: product == null
+              ? Text('Product', style: header)
+              : Row(
+                  spacing: AppSpacing.sm,
+                  children: [
+                    CatalogThumbnail(
+                      url: product.imageUrls.firstOrNull,
+                      size: showCategory ? 64 : 40,
+                    ),
+                    Expanded(
+                      child: Text(
+                        product.name,
+                        style: theme.textTheme.titleSmall,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
-              ),
-              if (showCategory)
-                Expanded(
-                  flex: 3,
-                  child: Text(
-                    product?.category.name ?? 'Category',
-                    style: header,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                    ),
+                  ],
                 ),
-              Expanded(
-                flex: 2,
-                child: Text(
-                  product == null
-                      ? 'Price'
-											: MoneyFormatter.usd(product.priceMinor),
-                  style: header,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              Expanded(
-                flex: 2,
-                child: Text(
-                  stockLabel,
-                  style: stock == null
-                      ? header
-                      : TextStyle(
-                          color: stock <= _StockFilter.lowStockLimit
-                              ? theme.colorScheme.error
-                              : null,
-                        ),
-                ),
-              ),
-            ],
+        ),
+        if (showCategory)
+          Expanded(
+            flex: 3,
+            child: Text(
+              product?.category.name ?? 'Category',
+              style: header,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        Expanded(
+          flex: 2,
+          child: Text(
+            product == null ? 'Price' : MoneyFormatter.usd(product.priceMinor),
+            style: header,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
-      ),
+        Expanded(
+          flex: 2,
+          child: Text(
+            stockLabel,
+            style: stock == null
+                ? header
+                : TextStyle(
+                    color: stock <= _StockFilter.lowStockLimit
+                        ? theme.colorScheme.error
+                        : null,
+                  ),
+          ),
+        ),
+      ],
     );
   }
 }

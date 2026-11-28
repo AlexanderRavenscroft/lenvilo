@@ -1,11 +1,10 @@
+import 'package:admin/data/catalog_save_exception.dart';
 import 'package:admin/features/products/cubits/products/products_cubit.dart';
 import 'package:admin/features/products/cubits/products/products_state.dart';
 import 'package:admin/features/products/product_draft.dart';
-import 'package:admin/features/products/product_save_exception.dart';
 import 'package:admin/features/products/products_repository.dart';
 import 'package:admin/features/products/widgets/product_editor.dart';
 import 'package:admin/features/products/widgets/product_list.dart';
-import 'package:admin/theme/app_spacing.dart';
 import 'package:admin/widgets/admin_snackbar.dart';
 import 'package:admin/widgets/catalog_page.dart';
 import 'package:flutter/material.dart';
@@ -45,20 +44,9 @@ class _ProductsViewState extends State<_ProductsView> {
       ProductsLoadFailed() => (null, false),
     };
     if (catalog == null) {
-      return Center(
-        child: state is ProductsLoadFailed
-            ? Column(
-                mainAxisSize: MainAxisSize.min,
-                spacing: AppSpacing.md,
-                children: [
-                  const Text('Could not load products.'),
-                  OutlinedButton(
-                    onPressed: cubit.load,
-                    child: const Text('Try again'),
-                  ),
-                ],
-              )
-            : const CircularProgressIndicator(),
+      return CatalogLoading(
+        errorLabel: 'Could not load products.',
+        onRetry: state is ProductsLoadFailed ? cubit.load : null,
       );
     }
 
@@ -111,10 +99,10 @@ class _ProductsViewState extends State<_ProductsView> {
       _select(saved);
       message = id == null ? 'Product added.' : 'Changes saved.';
       isError = false;
-    } on ProductSaveException catch (error) {
-      message = error.failure.message;
+    } on CatalogSaveException catch (error) {
+      message = error.message;
     } catch (_) {
-      message = ProductSaveFailure.unexpectedResult.message;
+      message = CatalogSaveException.unexpectedResult;
     }
     if (mounted) {
       AdminSnackbar.show(context, message, isError: isError);

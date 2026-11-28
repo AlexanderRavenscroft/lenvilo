@@ -4,8 +4,14 @@ import 'package:flutter/material.dart';
 class CatalogThumbnail extends StatelessWidget {
   final String? url;
   final double size;
+  final BoxFit fit;
 
-  const CatalogThumbnail({super.key, required this.url, required this.size});
+  const CatalogThumbnail({
+    super.key,
+    required this.url,
+    required this.size,
+    this.fit = BoxFit.cover,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +30,7 @@ class CatalogThumbnail extends StatelessWidget {
             ? placeholder
             : Image.network(
                 imageUrl,
-                fit: BoxFit.cover,
+                fit: fit,
                 webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
                 errorBuilder: (_, _, _) => placeholder,
               ),
