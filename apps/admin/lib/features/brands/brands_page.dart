@@ -1,8 +1,8 @@
 import 'package:admin/data/catalog_save_exception.dart';
 import 'package:admin/features/brands/brand_draft.dart';
 import 'package:admin/features/brands/brands_repository.dart';
-import 'package:admin/features/brands/cubits/brand/brands_cubit.dart';
-import 'package:admin/features/brands/cubits/brand/brands_state.dart';
+import 'package:admin/features/brands/cubits/brands_cubit.dart';
+import 'package:admin/features/brands/cubits/brands_state.dart';
 import 'package:admin/features/brands/widgets/brand_editor.dart';
 import 'package:admin/features/brands/widgets/brand_list.dart';
 import 'package:admin/widgets/admin_snackbar.dart';

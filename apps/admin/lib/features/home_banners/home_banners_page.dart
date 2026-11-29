@@ -1,6 +1,6 @@
 import 'package:admin/data/catalog_save_exception.dart';
-import 'package:admin/features/home_banners/cubits/home_banner/home_banners_cubit.dart';
-import 'package:admin/features/home_banners/cubits/home_banner/home_banners_state.dart';
+import 'package:admin/features/home_banners/cubits/home_banners_cubit.dart';
+import 'package:admin/features/home_banners/cubits/home_banners_state.dart';
 import 'package:admin/features/home_banners/home_banner_draft.dart';
 import 'package:admin/features/home_banners/home_banners_repository.dart';
 import 'package:admin/features/home_banners/widgets/home_banner_editor.dart';

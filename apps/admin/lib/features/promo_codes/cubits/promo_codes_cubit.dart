@@ -1,4 +1,4 @@
-import 'package:admin/features/promo_codes/cubits/promo_code/promo_codes_state.dart';
+import 'package:admin/features/promo_codes/cubits/promo_codes_state.dart';
 import 'package:admin/features/promo_codes/promo_codes_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Coupon;

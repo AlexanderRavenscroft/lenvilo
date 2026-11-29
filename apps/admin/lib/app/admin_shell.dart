@@ -1,11 +1,6 @@
+import 'package:admin/app/app_router.dart' show AdminRoute;
 import 'package:admin/features/auth/cubits/auth/auth_cubit.dart';
 import 'package:admin/features/auth/login_page.dart';
-import 'package:admin/features/brands/brands_page.dart';
-import 'package:admin/features/categories/categories_page.dart';
-import 'package:admin/features/home_banners/home_banners_page.dart';
-import 'package:admin/features/orders/orders_page.dart';
-import 'package:admin/features/products/products_page.dart';
-import 'package:admin/features/promo_codes/promo_codes_page.dart';
 import 'package:admin/theme/app_radius.dart';
 import 'package:admin/theme/app_spacing.dart';
 import 'package:admin/widgets/admin_snackbar.dart';
@@ -14,42 +9,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show User;
 
-enum AdminSection {
-  orders('/orders', 'Orders', Icons.receipt_long_outlined, OrdersPage()),
-  products('/products', 'Products', Icons.inventory_2_outlined, ProductsPage()),
-  categories(
-    '/categories',
-    'Categories',
-    Icons.category_outlined,
-    CategoriesPage(),
-  ),
-  brands('/brands', 'Brands', Icons.verified_outlined, BrandsPage()),
-  homeBanners(
-    '/home-banners',
-    'Home banners',
-    Icons.image_outlined,
-    HomeBannersPage(),
-  ),
-  promoCodes(
-    '/promo-codes',
-    'Promo codes',
-    Icons.local_offer_outlined,
-    PromoCodesPage(),
-  );
-
-  final String path;
-  final String label;
-  final IconData icon;
-  final Widget page;
-
-  const AdminSection(this.path, this.label, this.icon, this.page);
-}
-
 class AdminShell extends StatefulWidget {
-  final AdminSection section;
+  final AdminRoute currentRoute;
   final Widget child;
 
-  const AdminShell({super.key, required this.section, required this.child});
+  const AdminShell({
+    super.key,
+    required this.currentRoute,
+    required this.child,
+  });
 
   @override
   State<AdminShell> createState() => _AdminShellState();
@@ -78,7 +46,9 @@ class _AdminShellState extends State<AdminShell> {
   Widget _panel(BuildContext context, User user) {
     final showSidebar = MediaQuery.sizeOf(context).width >= 800;
     return Scaffold(
-      appBar: showSidebar ? null : AppBar(title: Text(widget.section.label)),
+      appBar: showSidebar
+          ? null
+          : AppBar(title: Text(widget.currentRoute.label)),
       drawer: showSidebar
           ? null
           : Drawer(
@@ -168,15 +138,15 @@ class _AdminShellState extends State<AdminShell> {
                     horizontal: AppSpacing.md,
                   ),
                   children: [
-                    for (final section in AdminSection.values)
+                    for (final route in AdminRoute.values)
                       ListTile(
-                        leading: Icon(section.icon),
-                        title: Text(section.label),
-                        selected: section == widget.section,
+                        leading: Icon(_routeIcon(route)),
+                        title: Text(route.label),
+                        selected: route == widget.currentRoute,
                         onTap: () {
                           closeDrawer?.call();
-                          if (section != widget.section) {
-                            context.go(section.path);
+                          if (route != widget.currentRoute) {
+                            context.go(route.path);
                           }
                         },
                       ),
@@ -195,6 +165,15 @@ class _AdminShellState extends State<AdminShell> {
       ),
     );
   }
+
+  IconData _routeIcon(AdminRoute route) => switch (route) {
+    AdminRoute.orders => Icons.receipt_long_outlined,
+    AdminRoute.products => Icons.inventory_2_outlined,
+    AdminRoute.categories => Icons.category_outlined,
+    AdminRoute.brands => Icons.verified_outlined,
+    AdminRoute.homeBanners => Icons.image_outlined,
+    AdminRoute.promoCodes => Icons.local_offer_outlined,
+  };
 
   Widget _accountFooter(
     BuildContext context,

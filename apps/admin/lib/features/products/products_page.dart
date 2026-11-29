@@ -1,6 +1,6 @@
 import 'package:admin/data/catalog_save_exception.dart';
-import 'package:admin/features/products/cubits/products/products_cubit.dart';
-import 'package:admin/features/products/cubits/products/products_state.dart';
+import 'package:admin/features/products/cubits/products_cubit.dart';
+import 'package:admin/features/products/cubits/products_state.dart';
 import 'package:admin/features/products/product_draft.dart';
 import 'package:admin/features/products/products_repository.dart';
 import 'package:admin/features/products/widgets/product_editor.dart';

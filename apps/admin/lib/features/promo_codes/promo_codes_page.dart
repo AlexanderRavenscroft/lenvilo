@@ -1,6 +1,6 @@
 import 'package:admin/data/catalog_save_exception.dart';
-import 'package:admin/features/promo_codes/cubits/promo_code/promo_codes_cubit.dart';
-import 'package:admin/features/promo_codes/cubits/promo_code/promo_codes_state.dart';
+import 'package:admin/features/promo_codes/cubits/promo_codes_cubit.dart';
+import 'package:admin/features/promo_codes/cubits/promo_codes_state.dart';
 import 'package:admin/features/promo_codes/promo_codes_repository.dart';
 import 'package:admin/features/promo_codes/widgets/promo_code_editor.dart';
 import 'package:admin/features/promo_codes/widgets/promo_code_list.dart';

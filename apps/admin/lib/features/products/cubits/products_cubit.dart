@@ -1,4 +1,4 @@
-import 'package:admin/features/products/cubits/products/products_state.dart';
+import 'package:admin/features/products/cubits/products_state.dart';
 import 'package:admin/features/products/product_draft.dart';
 import 'package:admin/features/products/products_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

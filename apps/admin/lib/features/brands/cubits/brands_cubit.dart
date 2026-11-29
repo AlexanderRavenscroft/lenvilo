@@ -1,6 +1,6 @@
 import 'package:admin/features/brands/brand_draft.dart';
 import 'package:admin/features/brands/brands_repository.dart';
-import 'package:admin/features/brands/cubits/brand/brands_state.dart';
+import 'package:admin/features/brands/cubits/brands_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Brand;
 import 'package:lenvilo_logging/lenvilo_logging.dart';

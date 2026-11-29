@@ -1,7 +1,7 @@
 import 'package:admin/data/catalog_save_exception.dart';
 import 'package:admin/features/categories/categories_repository.dart';
-import 'package:admin/features/categories/cubits/category/categories_cubit.dart';
-import 'package:admin/features/categories/cubits/category/categories_state.dart';
+import 'package:admin/features/categories/cubits/categories_cubit.dart';
+import 'package:admin/features/categories/cubits/categories_state.dart';
 import 'package:admin/features/categories/widgets/category_editor.dart';
 import 'package:admin/features/categories/widgets/category_list.dart';
 import 'package:admin/widgets/admin_snackbar.dart';
