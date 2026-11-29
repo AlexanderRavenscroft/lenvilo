@@ -1,15 +1,21 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Category, Product;
-import 'package:storefront/features/store/data/product_mapper.dart';
-import 'package:storefront/features/store/domain/home_banner.dart';
+import 'package:lenvilo_catalog/lenvilo_catalog.dart'
+    show Category, HomeBanner, Product;
+import 'package:lenvilo_logging/lenvilo_logging.dart';
 import 'package:storefront/features/store/domain/store_exception.dart';
 import 'package:storefront/features/store/domain/store_repository.dart';
-import 'package:lenvilo_logging/lenvilo_logging.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class StoreRepositoryImpl implements StoreRepository {
+  static const _productFields =
+      'id, created_at, name, description, image_urls, stock_quantity, '
+      'price_minor, original_price_minor, '
+      'brand:brands(id, name, logo_url, is_verified)';
+  static const _productColumns =
+      '$_productFields, category:categories(id, name)';
+
   final _supabaseClient = Supabase.instance.client;
 
   @override
@@ -17,12 +23,12 @@ class StoreRepositoryImpl implements StoreRepository {
     try {
       final rows = await _supabaseClient
           .from('products')
-          .select(ProductMapper.selectColumns())
+          .select(_productColumns)
           .order('created_at', ascending: false)
           .order('id', ascending: false)
           .limit(limit);
 
-      return List<Product>.unmodifiable(rows.map(ProductMapper.fromJson));
+      return List<Product>.unmodifiable(rows.map(Product.fromJson));
     } catch (error, stackTrace) {
       Error.throwWithStackTrace(_mapException(error, stackTrace), stackTrace);
     }
@@ -37,7 +43,7 @@ class StoreRepositoryImpl implements StoreRepository {
     try {
       var query = _supabaseClient
           .from('products')
-          .select(ProductMapper.selectColumns(innerCategory: true));
+          .select('$_productFields, category:categories!inner(id, name)');
 
       if (categoryId != null) {
         query = query.eq('category.id', categoryId);
@@ -54,7 +60,7 @@ class StoreRepositoryImpl implements StoreRepository {
 
       final rows = await query.order('id').limit(limit);
 
-      return List<Product>.unmodifiable(rows.map(ProductMapper.fromJson));
+      return List<Product>.unmodifiable(rows.map(Product.fromJson));
     } catch (error, stackTrace) {
       Error.throwWithStackTrace(_mapException(error, stackTrace), stackTrace);
     }
@@ -65,11 +71,11 @@ class StoreRepositoryImpl implements StoreRepository {
     try {
       final row = await _supabaseClient
           .from('products')
-          .select(ProductMapper.selectColumns())
+          .select(_productColumns)
           .eq('id', id)
           .maybeSingle();
 
-      return row == null ? null : ProductMapper.fromJson(row);
+      return row == null ? null : Product.fromJson(row);
     } catch (error, stackTrace) {
       Error.throwWithStackTrace(_mapException(error, stackTrace), stackTrace);
     }
@@ -82,7 +88,7 @@ class StoreRepositoryImpl implements StoreRepository {
           .from('categories')
           .select('id, name')
           .order('name');
-      return List<Category>.unmodifiable(rows.map(_mapCategory));
+      return List<Category>.unmodifiable(rows.map(Category.fromJson));
     } catch (error, stackTrace) {
       Error.throwWithStackTrace(_mapException(error, stackTrace), stackTrace);
     }
@@ -95,7 +101,7 @@ class StoreRepositoryImpl implements StoreRepository {
           .from('home_banners')
           .select('id, title, description, image_url')
           .order('id');
-      return List<HomeBanner>.unmodifiable(rows.map(_mapHomeBanner));
+      return List<HomeBanner>.unmodifiable(rows.map(HomeBanner.fromJson));
     } catch (error, stackTrace) {
       Error.throwWithStackTrace(_mapException(error, stackTrace), stackTrace);
     }
@@ -106,15 +112,14 @@ class StoreRepositoryImpl implements StoreRepository {
     try {
       final rows = await _supabaseClient
           .from('wishlist_items')
-          .select('product:products!inner(${ProductMapper.selectColumns()})')
+          .select('product:products!inner($_productColumns)')
           .eq('user_id', userId)
           .order('created_at', ascending: false)
           .order('product_id');
 
       return List<Product>.unmodifiable(
         rows.map(
-          (row) =>
-              ProductMapper.fromJson(row['product'] as Map<String, dynamic>),
+          (row) => Product.fromJson(row['product'] as Map<String, dynamic>),
         ),
       );
     } catch (error, stackTrace) {
@@ -148,19 +153,6 @@ class StoreRepositoryImpl implements StoreRepository {
     } catch (error, stackTrace) {
       Error.throwWithStackTrace(_mapException(error, stackTrace), stackTrace);
     }
-  }
-
-  Category _mapCategory(Map<String, dynamic> row) {
-    return Category(id: row['id'] as int, name: row['name'] as String);
-  }
-
-  HomeBanner _mapHomeBanner(Map<String, dynamic> row) {
-    return HomeBanner(
-      id: row['id'] as int,
-      title: row['title'] as String,
-      description: row['description'] as String,
-      imageUrl: row['image_url'] as String,
-    );
   }
 
   StoreException _mapException(Object error, StackTrace stackTrace) {

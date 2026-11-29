@@ -8,6 +8,7 @@ class CatalogImageField extends StatelessWidget {
   final TextEditingController controller;
   final bool enabled;
   final Iterable<String> savedUrls;
+  final bool isRequired;
   final BoxFit fit;
 
   const CatalogImageField({
@@ -16,6 +17,7 @@ class CatalogImageField extends StatelessWidget {
     required this.controller,
     required this.enabled,
     this.savedUrls = const [],
+    this.isRequired = false,
     this.fit = BoxFit.cover,
   });
 
@@ -44,7 +46,8 @@ class CatalogImageField extends StatelessWidget {
           hint: 'https://…',
           validator: (value) {
             final url = value!.trim();
-            if (url.isEmpty || _isImageUrl(url) || savedUrls.contains(url)) {
+            if (url.isEmpty) return isRequired ? 'Enter an image URL.' : null;
+            if (_isImageUrl(url) || savedUrls.contains(url)) {
               return null;
             }
             return 'Enter an HTTP or HTTPS URL.';

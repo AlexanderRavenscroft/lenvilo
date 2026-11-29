@@ -20,7 +20,7 @@ final class BrandsRepository {
           .order('name', ascending: false)
           .order('id', ascending: true)
           .range(brands.length, brands.length + pageSize - 1);
-      brands.addAll(rows.map(fromRow));
+      brands.addAll(rows.map(Brand.fromJson));
       if (rows.length < pageSize) return List<Brand>.unmodifiable(brands);
     }
   }
@@ -36,7 +36,7 @@ final class BrandsRepository {
       final write = id == null
           ? table.insert(values)
           : table.update(values).eq('id', id);
-      return fromRow(await write.select(columns).single());
+      return Brand.fromJson(await write.select(columns).single());
     } on PostgrestException catch (error, stackTrace) {
       Error.throwWithStackTrace(
         CatalogSaveException('brand', error),
@@ -44,11 +44,4 @@ final class BrandsRepository {
       );
     }
   }
-
-  static Brand fromRow(Map<String, dynamic> row) => Brand(
-    id: row['id'] as int,
-    name: row['name'] as String,
-    logoUrl: row['logo_url'] as String?,
-    isVerified: row['is_verified'] as bool,
-  );
 }

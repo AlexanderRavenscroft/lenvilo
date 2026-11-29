@@ -19,7 +19,7 @@ final class CategoriesRepository {
           .order('name', ascending: false)
           .order('id', ascending: true)
           .range(categories.length, categories.length + pageSize - 1);
-      categories.addAll(rows.map(fromRow));
+      categories.addAll(rows.map(Category.fromJson));
       if (rows.length < pageSize) {
         return List<Category>.unmodifiable(categories);
       }
@@ -33,7 +33,7 @@ final class CategoriesRepository {
       final write = id == null
           ? table.insert(values)
           : table.update(values).eq('id', id);
-      return fromRow(await write.select(columns).single());
+      return Category.fromJson(await write.select(columns).single());
     } on PostgrestException catch (error, stackTrace) {
       Error.throwWithStackTrace(
         CatalogSaveException('category', error),
@@ -41,7 +41,4 @@ final class CategoriesRepository {
       );
     }
   }
-
-  static Category fromRow(Map<String, dynamic> row) =>
-      Category(id: row['id'] as int, name: row['name'] as String);
 }

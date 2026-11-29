@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:storefront/features/store/domain/home_banner.dart';
+import 'package:lenvilo_catalog/lenvilo_catalog.dart' show HomeBanner;
+import 'package:lenvilo_logging/lenvilo_logging.dart';
 import 'package:storefront/features/store/domain/store_exception.dart';
 import 'package:storefront/features/store/domain/store_repository.dart';
-import 'package:lenvilo_logging/lenvilo_logging.dart';
 
 part 'home_banners_state.dart';
 

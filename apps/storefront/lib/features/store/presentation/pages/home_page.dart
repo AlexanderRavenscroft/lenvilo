@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lenvilo_catalog/lenvilo_catalog.dart' show HomeBanner;
 import 'package:storefront/app/app_routing.dart';
 import 'package:storefront/features/cart/presentation/widgets/cart_button.dart';
 import 'package:storefront/features/settings/presentation/cubits/settings/settings_cubit.dart';
-import 'package:storefront/features/store/domain/home_banner.dart';
 import 'package:storefront/features/store/domain/store_repository.dart';
 import 'package:storefront/features/store/presentation/cubits/home_banners/home_banners_cubit.dart';
 import 'package:storefront/features/store/presentation/cubits/product_list/product_list_cubit.dart';

@@ -1,18 +1,22 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Product;
+import 'package:lenvilo_logging/lenvilo_logging.dart';
 import 'package:storefront/features/cart/domain/cart_exception.dart';
 import 'package:storefront/features/cart/domain/cart_item.dart';
 import 'package:storefront/features/cart/domain/cart_repository.dart';
 import 'package:storefront/features/cart/domain/coupon.dart';
-import 'package:storefront/features/store/data/product_mapper.dart';
-import 'package:lenvilo_logging/lenvilo_logging.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class CartRepositoryImpl implements CartRepository {
   static const _readTimeout = Duration(seconds: 15);
-  static final _itemColumns =
-      'quantity, product:products!inner(${ProductMapper.selectColumns()})';
+  static const _itemColumns =
+      'quantity, product:products!inner('
+      'id, created_at, name, description, image_urls, stock_quantity, '
+      'price_minor, original_price_minor, '
+      'brand:brands(id, name, logo_url, is_verified), '
+      'category:categories(id, name))';
 
   final _supabaseClient = Supabase.instance.client;
 
@@ -93,7 +97,7 @@ class CartRepositoryImpl implements CartRepository {
   }
 
   CartItem _mapItem(Map<String, dynamic> row) => CartItem(
-    product: ProductMapper.fromJson(row['product'] as Map<String, dynamic>),
+    product: Product.fromJson(row['product'] as Map<String, dynamic>),
     quantity: row['quantity'] as int,
   );
 

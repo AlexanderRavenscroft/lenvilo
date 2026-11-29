@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:admin/data/catalog_queries.dart';
 import 'package:admin/data/catalog_save_exception.dart';
 import 'package:admin/features/brands/brands_repository.dart';
 import 'package:admin/features/categories/categories_repository.dart';
@@ -29,30 +30,14 @@ final class ProductsRepository {
     final (categories, brands, rows) = await (
       _categories.load(),
       _brands.load(),
-      _loadProducts(),
+      loadCatalogRowsById(_client.from('products'), _productColumns),
     ).wait;
 
     return (
-      products: List<Product>.unmodifiable(rows.map(_product)),
+      products: List<Product>.unmodifiable(rows.map(Product.fromJson)),
       categories: categories,
       brands: brands,
     );
-  }
-
-  Future<List<Map<String, dynamic>>> _loadProducts() async {
-    const pageSize = 100;
-    final rows = <Map<String, dynamic>>[];
-    int? beforeId;
-
-    late List<Map<String, dynamic>> page;
-    do {
-      var query = _client.from('products').select(_productColumns);
-      if (beforeId != null) query = query.lt('id', beforeId);
-      page = await query.order('id', ascending: false).limit(pageSize);
-      rows.addAll(page);
-      if (page.isNotEmpty) beforeId = page.last['id'] as int;
-    } while (page.isNotEmpty);
-    return rows;
   }
 
   Future<Product> create(ProductDraft draft) => _save(
@@ -74,7 +59,7 @@ final class ProductsRepository {
 
   Future<Product> _save(Future<Map<String, dynamic>> Function() write) async {
     try {
-      return _product(await write());
+      return Product.fromJson(await write());
     } on PostgrestException catch (error, stackTrace) {
       Error.throwWithStackTrace(
         CatalogSaveException('product', error),
@@ -93,21 +78,4 @@ final class ProductsRepository {
     'stock_quantity': draft.stockQuantity,
     'image_urls': draft.imageUrls,
   };
-
-  Product _product(Map<String, dynamic> row) => Product(
-    id: row['id'] as int,
-    createdAt: DateTime.parse(row['created_at'] as String),
-    name: row['name'] as String,
-    description: row['description'] as String,
-    category: CategoriesRepository.fromRow(
-      row['category'] as Map<String, dynamic>,
-    ),
-    brand: BrandsRepository.fromRow(row['brand'] as Map<String, dynamic>),
-    priceMinor: row['price_minor'] as int,
-    originalPriceMinor: row['original_price_minor'] as int?,
-    stockQuantity: row['stock_quantity'] as int,
-    imageUrls: List<String>.unmodifiable(
-      (row['image_urls'] as List).cast<String>(),
-    ),
-  );
 }

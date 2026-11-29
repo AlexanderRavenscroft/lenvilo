@@ -1,11 +1,9 @@
-class HomeBanner {
-  final int id;
+final class HomeBannerDraft {
   final String title;
   final String description;
   final String imageUrl;
 
-  const HomeBanner({
-    required this.id,
+  const HomeBannerDraft({
     required this.title,
     required this.description,
     required this.imageUrl,
