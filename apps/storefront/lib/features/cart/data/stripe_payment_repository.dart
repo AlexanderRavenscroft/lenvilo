@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_stripe/flutter_stripe.dart';
+import 'package:material_ui/material_ui.dart' as stripe_ui show ThemeMode;
 import 'package:storefront/features/cart/domain/payment_exception.dart';
 import 'package:storefront/features/cart/domain/payment_repository.dart';
 import 'package:storefront/features/cart/domain/payment_result.dart';
@@ -52,8 +53,8 @@ class StripePaymentRepository implements PaymentRepository {
         paymentSheetParameters: SetupPaymentSheetParameters(
           merchantDisplayName: 'Lenvilo',
           style: theme.brightness == Brightness.dark
-              ? ThemeMode.dark
-              : ThemeMode.light,
+              ? stripe_ui.ThemeMode.dark
+              : stripe_ui.ThemeMode.light,
           appearance: AppPaymentSheetTheme.fromTheme(theme),
           paymentIntentClientSecret: data['clientSecret'] as String,
           linkDisplayParams: const LinkDisplayParams(
