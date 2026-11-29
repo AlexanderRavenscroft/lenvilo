@@ -15,7 +15,7 @@ final class BrandsCubit extends Cubit<BrandsState> {
     emit(const BrandsLoading());
     try {
       final brands = await _repository.load();
-      if (!isClosed) emit(BrandsLoaded(_sorted(brands)));
+      if (!isClosed) emit(BrandsLoaded(brands));
     } catch (error, stackTrace) {
       log.e('Could not load brands', error: error, stackTrace: stackTrace);
       if (!isClosed) emit(const BrandsLoadFailed());
@@ -30,7 +30,7 @@ final class BrandsCubit extends Cubit<BrandsState> {
     try {
       final brand = await _repository.save(draft, id: id);
       if (!isClosed) {
-        final brands = _sorted([
+        final brands = BrandsRepository.sortedByName([
           for (final existing in previous.brands)
             if (existing.id != brand.id) existing,
           brand,
@@ -64,14 +64,5 @@ final class BrandsCubit extends Cubit<BrandsState> {
       if (!isClosed) emit(previous);
       rethrow;
     }
-  }
-
-  List<Brand> _sorted(List<Brand> brands) {
-    final sorted = brands.toList();
-    sorted.sort((a, b) {
-      final byName = a.name.toLowerCase().compareTo(b.name.toLowerCase());
-      return byName == 0 ? a.id.compareTo(b.id) : byName;
-    });
-    return List<Brand>.unmodifiable(sorted);
   }
 }

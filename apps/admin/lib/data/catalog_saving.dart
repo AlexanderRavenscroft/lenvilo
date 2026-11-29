@@ -1,5 +1,13 @@
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
+Future<T> saveCatalogRow<T>(String item, Future<T> Function() write) async {
+  try {
+    return await write();
+  } on PostgrestException catch (error, stackTrace) {
+    Error.throwWithStackTrace(CatalogSaveException(item, error), stackTrace);
+  }
+}
+
 final class CatalogSaveException implements Exception {
   static const unexpectedResult =
       'Could not confirm the save. Refresh before trying again.';

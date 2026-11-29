@@ -1,4 +1,4 @@
-import 'package:admin/data/catalog_remove_exception.dart';
+import 'package:admin/data/catalog_removal.dart';
 import 'package:admin/theme/app_spacing.dart';
 import 'package:admin/widgets/admin_snackbar.dart';
 import 'package:admin/widgets/catalog_panel.dart';

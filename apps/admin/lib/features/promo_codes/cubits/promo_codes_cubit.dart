@@ -34,7 +34,7 @@ final class PromoCodesCubit extends Cubit<PromoCodesState> {
             if (existing.code != previousCode && existing.code != saved.code)
               existing,
           saved,
-        ]..sort((a, b) => a.code.compareTo(b.code));
+        ];
         emit(
           PromoCodesLoaded((
             coupons: List<Coupon>.unmodifiable(coupons),

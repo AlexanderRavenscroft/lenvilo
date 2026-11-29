@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:admin/data/catalog_queries.dart';
-import 'package:admin/data/catalog_save_exception.dart';
+import 'package:admin/data/catalog_removal.dart';
+import 'package:admin/data/catalog_saving.dart';
 import 'package:admin/features/brands/brands_repository.dart';
 import 'package:admin/features/categories/categories_repository.dart';
 import 'package:admin/features/products/product_draft.dart';
@@ -33,7 +33,10 @@ final class ProductsRepository {
     final (categories, brands, rows) = await (
       _categories.load(),
       _brands.load(),
-      loadCatalogRowsById(_client.from('products'), _productColumns),
+      _client
+          .from('products')
+          .select(_productColumns)
+          .order('id', ascending: false),
     ).wait;
 
     return (
@@ -43,42 +46,23 @@ final class ProductsRepository {
     );
   }
 
-  Future<Product> create(ProductDraft draft) => _save(
-    () => _client
-        .from('products')
-        .insert(_values(draft))
-        .select(_productColumns)
-        .single(),
-  );
-
-  Future<Product> update(int id, ProductDraft draft) => _save(
-    () => _client
-        .from('products')
-        .update(_values(draft))
-        .eq('id', id)
-        .select(_productColumns)
-        .single(),
-  );
-
-  Future<Product> _save(Future<Map<String, dynamic>> Function() write) async {
-    try {
-      return Product.fromJson(await write());
-    } on PostgrestException catch (error, stackTrace) {
-      Error.throwWithStackTrace(
-        CatalogSaveException('product', error),
-        stackTrace,
-      );
-    }
+  Future<Product> save(ProductDraft draft, {int? id}) {
+    final table = _client.from('products');
+    final values = <String, Object?>{
+      'name': draft.name,
+      'description': draft.description,
+      'category_id': draft.categoryId,
+      'brand_id': draft.brandId,
+      'price_minor': draft.priceMinor,
+      'original_price_minor': draft.originalPriceMinor,
+      'stock_quantity': draft.stockQuantity,
+      'image_urls': draft.imageUrls,
+    };
+    return saveCatalogRow('product', () async {
+      final write = id == null
+          ? table.insert(values)
+          : table.update(values).eq('id', id);
+      return Product.fromJson(await write.select(_productColumns).single());
+    });
   }
-
-  Map<String, Object?> _values(ProductDraft draft) => {
-    'name': draft.name,
-    'description': draft.description,
-    'category_id': draft.categoryId,
-    'brand_id': draft.brandId,
-    'price_minor': draft.priceMinor,
-    'original_price_minor': draft.originalPriceMinor,
-    'stock_quantity': draft.stockQuantity,
-    'image_urls': draft.imageUrls,
-  };
 }

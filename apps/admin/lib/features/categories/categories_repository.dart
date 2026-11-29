@@ -1,5 +1,5 @@
-import 'package:admin/data/catalog_queries.dart';
-import 'package:admin/data/catalog_save_exception.dart';
+import 'package:admin/data/catalog_removal.dart';
+import 'package:admin/data/catalog_saving.dart';
 import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Category;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -13,36 +13,27 @@ final class CategoriesRepository {
       removeCatalogRow(_client.from('categories'), id, 'category');
 
   Future<List<Category>> load() async {
-    const pageSize = 100;
-    final categories = <Category>[];
-
-    while (true) {
-      final rows = await _client
-          .from('categories')
-          .select(columns)
-          .order('name', ascending: false)
-          .order('id', ascending: true)
-          .range(categories.length, categories.length + pageSize - 1);
-      categories.addAll(rows.map(Category.fromJson));
-      if (rows.length < pageSize) {
-        return List<Category>.unmodifiable(categories);
-      }
-    }
+    final rows = await _client.from('categories').select(columns);
+    return sortedByName(rows.map(Category.fromJson));
   }
 
-  Future<Category> save(String name, {int? id}) async {
+  Future<Category> save(String name, {int? id}) {
     final table = _client.from('categories');
     final values = {'name': name};
-    try {
+    return saveCatalogRow('category', () async {
       final write = id == null
           ? table.insert(values)
           : table.update(values).eq('id', id);
       return Category.fromJson(await write.select(columns).single());
-    } on PostgrestException catch (error, stackTrace) {
-      Error.throwWithStackTrace(
-        CatalogSaveException('category', error),
-        stackTrace,
-      );
-    }
+    });
+  }
+
+  static List<Category> sortedByName(Iterable<Category> categories) {
+    final sorted = categories.toList();
+    sorted.sort((a, b) {
+      final byName = a.name.toLowerCase().compareTo(b.name.toLowerCase());
+      return byName == 0 ? a.id.compareTo(b.id) : byName;
+    });
+    return List<Category>.unmodifiable(sorted);
   }
 }

@@ -1,4 +1,18 @@
-import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show PostgrestException, SupabaseQueryBuilder;
+
+Future<void> removeCatalogRow(
+  SupabaseQueryBuilder table,
+  Object key,
+  String item, {
+  String keyColumn = 'id',
+}) async {
+  try {
+    await table.delete().eq(keyColumn, key).select(keyColumn).single();
+  } on PostgrestException catch (error, stackTrace) {
+    Error.throwWithStackTrace(CatalogRemoveException(item, error), stackTrace);
+  }
+}
 
 final class CatalogRemoveException implements Exception {
   static const unexpectedResult =

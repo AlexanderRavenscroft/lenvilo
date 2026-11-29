@@ -44,8 +44,8 @@ class _LenviloAdminAppState extends State<LenviloAdminApp> {
         RepositoryProvider(create: (_) => AuthRepository(widget.client.auth)),
         RepositoryProvider(create: (_) => BrandsRepository(widget.client)),
         RepositoryProvider(create: (_) => CategoriesRepository(widget.client)),
-				RepositoryProvider(create: (_) => HomeBannersRepository(widget.client)),
-				RepositoryProvider(create: (_) => PromoCodesRepository(widget.client)),
+        RepositoryProvider(create: (_) => HomeBannersRepository(widget.client)),
+        RepositoryProvider(create: (_) => PromoCodesRepository(widget.client)),
         RepositoryProvider(
           create: (context) => ProductsRepository(
             widget.client,

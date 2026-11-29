@@ -14,7 +14,7 @@ final class CategoriesCubit extends Cubit<CategoriesState> {
     emit(const CategoriesLoading());
     try {
       final categories = await _repository.load();
-      if (!isClosed) emit(CategoriesLoaded(_sorted(categories)));
+      if (!isClosed) emit(CategoriesLoaded(categories));
     } catch (error, stackTrace) {
       log.e('Could not load categories', error: error, stackTrace: stackTrace);
       if (!isClosed) emit(const CategoriesLoadFailed());
@@ -29,7 +29,7 @@ final class CategoriesCubit extends Cubit<CategoriesState> {
     try {
       final category = await _repository.save(name, id: id);
       if (!isClosed) {
-        final categories = _sorted([
+        final categories = CategoriesRepository.sortedByName([
           for (final existing in previous.categories)
             if (existing.id != category.id) existing,
           category,
@@ -71,14 +71,5 @@ final class CategoriesCubit extends Cubit<CategoriesState> {
       if (!isClosed) emit(previous);
       rethrow;
     }
-  }
-
-  List<Category> _sorted(List<Category> categories) {
-    final sorted = categories.toList();
-    sorted.sort((a, b) {
-      final byName = a.name.toLowerCase().compareTo(b.name.toLowerCase());
-      return byName == 0 ? a.id.compareTo(b.id) : byName;
-    });
-    return List<Category>.unmodifiable(sorted);
   }
 }

@@ -64,9 +64,7 @@ final class ProductsCubit extends Cubit<ProductsState> {
     emit(ProductsSaving(catalog));
 
     try {
-      final product = id == null
-          ? await _repository.create(draft)
-          : await _repository.update(id, draft);
+      final product = await _repository.save(draft, id: id);
       if (!isClosed) {
         emit(
           ProductsLoaded((

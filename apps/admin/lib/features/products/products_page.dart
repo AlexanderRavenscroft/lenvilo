@@ -1,4 +1,4 @@
-import 'package:admin/data/catalog_save_exception.dart';
+import 'package:admin/data/catalog_saving.dart' show CatalogSaveException;
 import 'package:admin/features/products/cubits/products_cubit.dart';
 import 'package:admin/features/products/cubits/products_state.dart';
 import 'package:admin/features/products/product_draft.dart';
