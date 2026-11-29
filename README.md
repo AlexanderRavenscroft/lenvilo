@@ -8,7 +8,7 @@
   <h3 align="center">Lenvilo</h3>
 
   <p align="center">
-    	A Flutter portfolio project spanning a mobile storefront, a web admin panel, and Stripe test checkout.
+    	A Flutter e-commerce app with a mobile storefront, a web admin panel, and Stripe test checkout.
     	<br />
     	<a href="#about-the-project">Project Overview</a>
     	&middot;
@@ -130,9 +130,9 @@ In the storefront, sign in with Google or Facebook to browse the catalog, save p
 The admin panel is where you add products, organize them by category and brand, and manage home banners and promo codes. Open **Orders** to review paid orders and update their fulfillment status.
 
 <p align="center">
-	<img src="docs/assets/screenshots/admin-home-banners.png" alt="Lenvilo admin home banners" width="100%">
-	<img src="docs/assets/screenshots/admin-orders.png" alt="Lenvilo admin orders" width="100%">
-	<img src="docs/assets/screenshots/admin-products.png" alt="Lenvilo admin products" width="100%">
+	<img src="docs/assets/admin-home-banners.png" alt="Lenvilo admin home banners" width="100%">
+	<img src="docs/assets/admin-orders.png" alt="Lenvilo admin orders" width="100%">
+	<img src="docs/assets/admin-products.png" alt="Lenvilo admin products" width="100%">
 </p>
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
