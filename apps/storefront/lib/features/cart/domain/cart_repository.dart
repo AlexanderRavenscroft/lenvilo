@@ -1,5 +1,5 @@
+import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Coupon;
 import 'package:storefront/features/cart/domain/cart_item.dart';
-import 'package:storefront/features/cart/domain/coupon.dart';
 
 abstract interface class CartRepository {
   Future<Coupon?> getCoupon(String code);

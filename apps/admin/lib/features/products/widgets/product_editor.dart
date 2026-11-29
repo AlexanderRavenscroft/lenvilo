@@ -190,30 +190,12 @@ class _ProductEditorState extends State<ProductEditor> {
     int? current,
     Map<int, String> options,
     ValueChanged<int?> onChanged,
-  ) {
-    return CatalogField(
-      label: label,
-      child: DropdownButtonFormField<int>(
-        initialValue: current,
-        isExpanded: true,
-        decoration: const InputDecoration(
-          isDense: true,
-          contentPadding: EdgeInsets.all(AppSpacing.md),
-        ),
-        hint: Text('Select ${label.toLowerCase()}'),
-        items: [
-          for (final option in options.entries)
-            DropdownMenuItem(
-              value: option.key,
-              child: Text(option.value, overflow: TextOverflow.ellipsis),
-            ),
-        ],
-        validator: (value) =>
-            value == null ? 'Choose a ${label.toLowerCase()}.' : null,
-        onChanged: _busy ? null : onChanged,
-      ),
-    );
-  }
+  ) => CatalogField.dropdown(
+    label: label,
+    value: current,
+    options: options,
+    onChanged: _busy ? null : onChanged,
+  );
 
   Widget _pair(Widget first, Widget second) => LayoutBuilder(
     builder: (context, constraints) => constraints.maxWidth < 370

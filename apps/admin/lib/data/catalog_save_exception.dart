@@ -11,6 +11,7 @@ final class CatalogSaveException implements Exception {
 
   String get message => switch (_cause.code) {
     '42501' => 'You don’t have permission to save this $item.',
+    '23505' => 'This $item already exists.',
     'PGRST116' => unexpectedResult,
     _ => 'Could not save the $item. Check the values and try again.',
   };

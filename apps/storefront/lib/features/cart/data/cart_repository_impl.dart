@@ -1,12 +1,11 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Product;
+import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Coupon, Product;
 import 'package:lenvilo_logging/lenvilo_logging.dart';
 import 'package:storefront/features/cart/domain/cart_exception.dart';
 import 'package:storefront/features/cart/domain/cart_item.dart';
 import 'package:storefront/features/cart/domain/cart_repository.dart';
-import 'package:storefront/features/cart/domain/coupon.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class CartRepositoryImpl implements CartRepository {
@@ -22,8 +21,8 @@ class CartRepositoryImpl implements CartRepository {
 
   @override
   Future<Coupon?> getCoupon(String code) async {
-    final normalized = code.trim().toLowerCase();
-    if (!RegExp(r'^[a-z0-9_-]{1,64}$').hasMatch(normalized)) return null;
+    final normalized = Coupon.parseCode(code);
+    if (normalized == null) return null;
     try {
       final row = await _supabaseClient
           .from('coupons')
@@ -31,12 +30,7 @@ class CartRepositoryImpl implements CartRepository {
           .eq('code', normalized)
           .maybeSingle()
           .timeout(_readTimeout);
-      if (row == null) return null;
-      return Coupon(
-        code: row['code'] as String,
-        productId: row['product_id'] as int,
-        discountPercentage: row['discount_percentage'] as int,
-      );
+      return row == null ? null : Coupon.fromJson(row);
     } catch (error, stackTrace) {
       Error.throwWithStackTrace(_mapException(error, stackTrace), stackTrace);
     }

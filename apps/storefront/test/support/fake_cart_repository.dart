@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Coupon;
 import 'package:storefront/features/cart/domain/cart_item.dart';
 import 'package:storefront/features/cart/domain/cart_repository.dart';
-import 'package:storefront/features/cart/domain/coupon.dart';
 
 class FakeCartRepository extends Fake implements CartRepository {
   final loads = <String>[];

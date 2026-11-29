@@ -1,5 +1,5 @@
+import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Coupon;
 import 'package:storefront/features/cart/domain/cart_item.dart';
-import 'package:storefront/features/cart/domain/coupon.dart';
 
 class CheckoutTotals {
   static const taxPercentage = 8;
@@ -14,9 +14,18 @@ class CheckoutTotals {
   });
 
   factory CheckoutTotals.fromItems(List<CartItem> items, {Coupon? coupon}) {
+    var subtotal = 0;
+    var eligibleSubtotal = 0;
+    for (final item in items) {
+      final total = item.totalPriceMinor;
+      subtotal += total;
+      if (item.product.id == coupon?.productId) eligibleSubtotal += total;
+    }
+
     return CheckoutTotals._(
-      subtotalMinor: items.fold(0, (sum, item) => sum + item.totalPriceMinor),
-      discountMinor: coupon?.discountMinor(items) ?? 0,
+      subtotalMinor: subtotal,
+      discountMinor:
+          (eligibleSubtotal * (coupon?.discountPercentage ?? 0) + 50) ~/ 100,
     );
   }
 

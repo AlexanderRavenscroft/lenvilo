@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Coupon;
 import 'package:storefront/features/cart/domain/cart_item.dart';
 import 'package:storefront/features/cart/domain/checkout_totals.dart';
-import 'package:storefront/features/cart/domain/coupon.dart';
 
 import '../../support/shop_fixtures.dart';
 

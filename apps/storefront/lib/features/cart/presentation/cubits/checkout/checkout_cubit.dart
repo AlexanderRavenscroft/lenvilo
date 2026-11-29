@@ -1,15 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Coupon;
+import 'package:lenvilo_logging/lenvilo_logging.dart';
 import 'package:storefront/features/cart/domain/cart_exception.dart';
 import 'package:storefront/features/cart/domain/cart_item.dart';
 import 'package:storefront/features/cart/domain/cart_repository.dart';
 import 'package:storefront/features/cart/domain/checkout_receipt.dart';
 import 'package:storefront/features/cart/domain/checkout_totals.dart';
-import 'package:storefront/features/cart/domain/coupon.dart';
 import 'package:storefront/features/cart/domain/payment_exception.dart';
 import 'package:storefront/features/cart/domain/payment_repository.dart';
 import 'package:storefront/features/profiles/domain/user_address.dart';
-import 'package:lenvilo_logging/lenvilo_logging.dart';
 
 part 'checkout_state.dart';
 

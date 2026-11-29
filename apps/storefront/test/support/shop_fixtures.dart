@@ -1,7 +1,6 @@
 import 'package:storefront/features/cart/domain/cart_item.dart';
-import 'package:storefront/features/cart/domain/coupon.dart';
 import 'package:storefront/features/profiles/domain/user_address.dart';
-import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Brand, Category, Product;
+import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Brand, Category, Coupon, Product;
 
 Product makeProduct({int id = 1, int priceMinor = 1299}) {
   return Product(

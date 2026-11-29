@@ -22,11 +22,12 @@ Future<List<Map<String, dynamic>>> loadCatalogRowsById(
 
 Future<void> removeCatalogRow(
   SupabaseQueryBuilder table,
-  int id,
-  String item,
-) async {
+  Object key,
+  String item, {
+  String keyColumn = 'id',
+}) async {
   try {
-    await table.delete().eq('id', id).select('id').single();
+    await table.delete().eq(keyColumn, key).select(keyColumn).single();
   } on PostgrestException catch (error, stackTrace) {
     Error.throwWithStackTrace(CatalogRemoveException(item, error), stackTrace);
   }
