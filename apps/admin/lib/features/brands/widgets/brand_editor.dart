@@ -7,15 +7,19 @@ import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Brand;
 class BrandEditor extends StatefulWidget {
   final Brand? brand;
   final bool saving;
+  final bool removing;
   final ValueChanged<BrandDraft> onSave;
   final VoidCallback onCancel;
+  final VoidCallback? onRemove;
 
   const BrandEditor({
     super.key,
     required this.brand,
     required this.saving,
+    required this.removing,
     required this.onSave,
     required this.onCancel,
+    required this.onRemove,
   });
 
   @override
@@ -35,19 +39,24 @@ class _BrandEditorState extends State<BrandEditor> {
     super.dispose();
   }
 
+  bool get _busy => widget.saving || widget.removing;
+
   @override
   Widget build(BuildContext context) => CatalogEditor(
     title: widget.brand == null ? 'Add brand' : 'Edit brand',
     formKey: _form,
     saving: widget.saving,
+    removing: widget.removing,
     onSave: _submit,
     onCancel: widget.onCancel,
+    itemName: widget.brand?.name,
+    onRemove: widget.onRemove,
     children: [
-      CatalogField.name(controller: _name, enabled: !widget.saving),
+      CatalogField.name(controller: _name, enabled: !_busy),
       CatalogImageField(
         label: 'Logo URL (optional)',
         controller: _logo,
-        enabled: !widget.saving,
+        enabled: !_busy,
         savedUrls: [
           if (widget.brand?.logoUrl case final String url) url.trim(),
         ],
@@ -57,9 +66,7 @@ class _BrandEditorState extends State<BrandEditor> {
         contentPadding: EdgeInsets.zero,
         title: const Text('Verified'),
         value: _verified,
-        onChanged: widget.saving
-            ? null
-            : (value) => setState(() => _verified = value),
+        onChanged: _busy ? null : (value) => setState(() => _verified = value),
       ),
     ],
   );

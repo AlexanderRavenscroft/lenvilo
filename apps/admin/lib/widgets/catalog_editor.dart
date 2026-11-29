@@ -6,20 +6,28 @@ class CatalogEditor extends StatelessWidget {
   final String title;
   final GlobalKey<FormState> formKey;
   final bool saving;
+  final bool removing;
   final VoidCallback onSave;
   final VoidCallback onCancel;
   final List<Widget> children;
   final Widget? footerNote;
+  final String? itemName;
+  final String? removeDetails;
+  final VoidCallback? onRemove;
 
   const CatalogEditor({
     super.key,
     required this.title,
     required this.formKey,
     required this.saving,
+    this.removing = false,
     required this.onSave,
     required this.onCancel,
     required this.children,
     this.footerNote,
+    this.itemName,
+    this.removeDetails,
+    this.onRemove,
   });
 
   @override
@@ -46,21 +54,7 @@ class CatalogEditor extends StatelessWidget {
               children: [
                 ?footerNote,
                 const Divider(height: AppSpacing.xl),
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
-                  children: [
-                    OutlinedButton(
-                      onPressed: saving ? null : onCancel,
-                      child: const Text('Cancel'),
-                    ),
-                    FilledButton(
-                      onPressed: saving ? null : onSave,
-                      child: Text(saving ? 'Saving…' : 'Save changes'),
-                    ),
-                  ],
-                ),
+                _actions(context),
               ],
             ),
           ],
@@ -68,6 +62,69 @@ class CatalogEditor extends StatelessWidget {
       ),
     ),
   );
+
+  Widget _actions(BuildContext context) {
+    final busy = saving || removing;
+    final colors = Theme.of(context).colorScheme;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSpacing.sm,
+      children: [
+        if (onRemove != null)
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: colors.error),
+            onPressed: busy ? null : () => _confirmRemove(context),
+            child: Text(removing ? 'Removing…' : 'Remove'),
+          ),
+        Expanded(
+          child: Wrap(
+            alignment: WrapAlignment.end,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [
+              OutlinedButton(
+                onPressed: busy ? null : onCancel,
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: busy ? null : onSave,
+                child: Text(saving ? 'Saving…' : 'Save changes'),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _confirmRemove(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        final colors = Theme.of(context).colorScheme;
+        return AlertDialog(
+          title: Text('Remove “$itemName”?'),
+          content: Text(removeDetails ?? 'This action cannot be undone.'),
+          actions: [
+            TextButton(
+              autofocus: true,
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: colors.error,
+                foregroundColor: colors.onError,
+              ),
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Remove'),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirmed == true && context.mounted) onRemove?.call();
+  }
 }
 
 class CatalogField extends StatelessWidget {

@@ -1,3 +1,4 @@
+import 'package:admin/data/catalog_remove_exception.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 Future<List<Map<String, dynamic>>> loadCatalogRowsById(
@@ -17,4 +18,16 @@ Future<List<Map<String, dynamic>>> loadCatalogRowsById(
     if (page.isNotEmpty) beforeId = page.last['id'] as int;
   } while (page.isNotEmpty);
   return rows;
+}
+
+Future<void> removeCatalogRow(
+  SupabaseQueryBuilder table,
+  int id,
+  String item,
+) async {
+  try {
+    await table.delete().eq('id', id).select('id').single();
+  } on PostgrestException catch (error, stackTrace) {
+    Error.throwWithStackTrace(CatalogRemoveException(item, error), stackTrace);
+  }
 }

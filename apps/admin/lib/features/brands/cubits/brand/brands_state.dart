@@ -27,3 +27,9 @@ final class BrandsSaving extends BrandsState {
 
   const BrandsSaving(this.brands);
 }
+
+final class BrandsRemoving extends BrandsState {
+  final List<Brand> brands;
+
+  const BrandsRemoving(this.brands);
+}

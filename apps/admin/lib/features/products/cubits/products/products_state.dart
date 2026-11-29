@@ -27,3 +27,9 @@ final class ProductsSaving extends ProductsState {
 
   const ProductsSaving(this.catalog);
 }
+
+final class ProductsRemoving extends ProductsState {
+  final ProductCatalog catalog;
+
+  const ProductsRemoving(this.catalog);
+}

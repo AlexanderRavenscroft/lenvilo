@@ -1,4 +1,6 @@
+import 'package:admin/data/catalog_remove_exception.dart';
 import 'package:admin/theme/app_spacing.dart';
+import 'package:admin/widgets/admin_snackbar.dart';
 import 'package:admin/widgets/catalog_panel.dart';
 import 'package:flutter/material.dart';
 
@@ -7,6 +9,31 @@ typedef CatalogPageContent = ({
   Widget? editor,
   VoidCallback? onAdd,
 });
+
+Future<void> removeCatalogItem(
+  BuildContext context, {
+  required String label,
+  required Future<bool> Function() remove,
+  required VoidCallback onRemoved,
+}) async {
+  try {
+    if (!await remove() || !context.mounted) return;
+    onRemoved();
+    AdminSnackbar.show(context, '$label removed.');
+  } on CatalogRemoveException catch (error) {
+    if (context.mounted) {
+      AdminSnackbar.show(context, error.message, isError: true);
+    }
+  } catch (_) {
+    if (context.mounted) {
+      AdminSnackbar.show(
+        context,
+        CatalogRemoveException.unexpectedResult,
+        isError: true,
+      );
+    }
+  }
+}
 
 class CatalogLoading extends StatelessWidget {
   final String errorLabel;

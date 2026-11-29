@@ -27,3 +27,9 @@ final class CategoriesSaving extends CategoriesState {
 
 	const CategoriesSaving(this.categories);
 }
+
+final class CategoriesRemoving extends CategoriesState {
+	final List<Category> categories;
+
+	const CategoriesRemoving(this.categories);
+}

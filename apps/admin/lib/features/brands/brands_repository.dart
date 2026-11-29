@@ -1,3 +1,4 @@
+import 'package:admin/data/catalog_queries.dart';
 import 'package:admin/data/catalog_save_exception.dart';
 import 'package:admin/features/brands/brand_draft.dart';
 import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Brand;
@@ -8,6 +9,9 @@ final class BrandsRepository {
   final SupabaseClient _client;
 
   BrandsRepository(this._client);
+
+  Future<void> remove(int id) =>
+      removeCatalogRow(_client.from('brands'), id, 'brand');
 
   Future<List<Brand>> load() async {
     const pageSize = 100;

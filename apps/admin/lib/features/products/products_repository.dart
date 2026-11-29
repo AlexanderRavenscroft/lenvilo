@@ -26,6 +26,9 @@ final class ProductsRepository {
 
   ProductsRepository(this._client, this._brands, this._categories);
 
+  Future<void> remove(int id) =>
+      removeCatalogRow(_client.from('products'), id, 'product');
+
   Future<ProductCatalog> load() async {
     final (categories, brands, rows) = await (
       _categories.load(),

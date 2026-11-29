@@ -44,6 +44,27 @@ final class CategoriesCubit extends Cubit<CategoriesState> {
 		}
 	}
 
+	Future<bool> remove(int id) async {
+		final previous = state;
+		if (previous is! CategoriesLoaded) return false;
+		emit(CategoriesRemoving(previous.categories));
+
+		try {
+			await _repository.remove(id);
+			if (!isClosed) {
+				final remaining = List<Category>.unmodifiable(
+					previous.categories.where((category) => category.id != id),
+				);
+				emit(CategoriesLoaded(remaining));
+			}
+			return true;
+		} catch (error, stackTrace) {
+			log.e('Could not remove the category', error: error, stackTrace: stackTrace);
+			if (!isClosed) emit(previous);
+			rethrow;
+		}
+	}
+
 	List<Category> _sorted(List<Category> categories) {
 		final sorted = categories.toList();
 		sorted.sort((a, b) {

@@ -1,3 +1,4 @@
+import 'package:admin/data/catalog_queries.dart';
 import 'package:admin/data/catalog_save_exception.dart';
 import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Category;
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -7,6 +8,9 @@ final class CategoriesRepository {
   final SupabaseClient _client;
 
   CategoriesRepository(this._client);
+
+  Future<void> remove(int id) =>
+      removeCatalogRow(_client.from('categories'), id, 'category');
 
   Future<List<Category>> load() async {
     const pageSize = 100;

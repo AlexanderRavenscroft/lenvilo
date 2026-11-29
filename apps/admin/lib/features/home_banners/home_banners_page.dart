@@ -36,13 +36,15 @@ class _HomeBannersViewState extends State<_HomeBannersView> {
   Widget build(BuildContext context) {
     final cubit = context.watch<HomeBannersCubit>();
     final state = cubit.state;
-    final (banners, saving) = switch (state) {
-      HomeBannersLoaded(:final banners) => (banners, false),
-      HomeBannersSaving(:final banners) => (banners, true),
+    final (banners, saving, removing) = switch (state) {
+      HomeBannersLoaded(:final banners) => (banners, false, false),
+      HomeBannersSaving(:final banners) => (banners, true, false),
+      HomeBannersRemoving(:final banners) => (banners, false, true),
       HomeBannersInitial() ||
       HomeBannersLoading() ||
-      HomeBannersLoadFailed() => (null, false),
+      HomeBannersLoadFailed() => (null, false, false),
     };
+    final busy = saving || removing;
     if (banners == null) {
       return CatalogLoading(
         errorLabel: 'Could not load home banners.',
@@ -62,7 +64,7 @@ class _HomeBannersViewState extends State<_HomeBannersView> {
           list: HomeBannerList(
             banners: banners,
             selectedId: selected?.id,
-            onSelect: saving ? null : _select,
+            onSelect: busy ? null : _select,
           ),
           editor: selected == null && !adding
               ? null
@@ -70,10 +72,19 @@ class _HomeBannersViewState extends State<_HomeBannersView> {
                   key: ObjectKey(selected),
                   banner: selected,
                   saving: saving,
+                  removing: removing,
                   onSave: (draft) => _save(draft, id: selected?.id),
                   onCancel: () => _select(null),
+                  onRemove: selected == null
+                      ? null
+                      : () => removeCatalogItem(
+                          context,
+                          label: 'Banner',
+                          remove: () => cubit.remove(selected.id),
+                          onRemoved: () => _select(null),
+                        ),
                 ),
-          onAdd: saving || adding ? null : () => _select(null, adding: true),
+          onAdd: busy || adding ? null : () => _select(null, adding: true),
         );
       },
     );

@@ -10,6 +10,9 @@ final class HomeBannersRepository {
 
   HomeBannersRepository(this._client);
 
+  Future<void> remove(int id) =>
+      removeCatalogRow(_client.from('home_banners'), id, 'banner');
+
   Future<List<HomeBanner>> load() async {
     final rows = await loadCatalogRowsById(
       _client.from('home_banners'),

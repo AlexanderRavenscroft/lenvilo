@@ -45,6 +45,27 @@ final class BrandsCubit extends Cubit<BrandsState> {
     }
   }
 
+  Future<bool> remove(int id) async {
+    final previous = state;
+    if (previous is! BrandsLoaded) return false;
+    emit(BrandsRemoving(previous.brands));
+
+    try {
+      await _repository.remove(id);
+      if (!isClosed) {
+        final remaining = List<Brand>.unmodifiable(
+          previous.brands.where((brand) => brand.id != id),
+        );
+        emit(BrandsLoaded(remaining));
+      }
+      return true;
+    } catch (error, stackTrace) {
+      log.e('Could not remove the brand', error: error, stackTrace: stackTrace);
+      if (!isClosed) emit(previous);
+      rethrow;
+    }
+  }
+
   List<Brand> _sorted(List<Brand> brands) {
     final sorted = brands.toList();
     sorted.sort((a, b) {

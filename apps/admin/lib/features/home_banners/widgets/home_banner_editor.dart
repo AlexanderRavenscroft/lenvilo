@@ -7,15 +7,19 @@ import 'package:lenvilo_catalog/lenvilo_catalog.dart' show HomeBanner;
 class HomeBannerEditor extends StatefulWidget {
   final HomeBanner? banner;
   final bool saving;
+  final bool removing;
   final ValueChanged<HomeBannerDraft> onSave;
   final VoidCallback onCancel;
+  final VoidCallback? onRemove;
 
   const HomeBannerEditor({
     super.key,
     required this.banner,
     required this.saving,
+    required this.removing,
     required this.onSave,
     required this.onCancel,
+    required this.onRemove,
   });
 
   @override
@@ -38,24 +42,29 @@ class _HomeBannerEditorState extends State<HomeBannerEditor> {
     super.dispose();
   }
 
+  bool get _busy => widget.saving || widget.removing;
+
   @override
   Widget build(BuildContext context) => CatalogEditor(
     title: widget.banner == null ? 'Add banner' : 'Edit banner',
     formKey: _form,
     saving: widget.saving,
+    removing: widget.removing,
     onSave: _submit,
     onCancel: widget.onCancel,
+    itemName: widget.banner?.title,
+    onRemove: widget.onRemove,
     children: [
       CatalogField.text(
         label: 'Title',
         controller: _title,
-        enabled: !widget.saving,
+        enabled: !_busy,
         validator: (value) => value!.trim().isEmpty ? 'Enter a title.' : null,
       ),
       CatalogField.text(
         label: 'Description',
         controller: _description,
-        enabled: !widget.saving,
+        enabled: !_busy,
         lines: 2,
         validator: (value) =>
             value!.trim().isEmpty ? 'Enter a description.' : null,
@@ -63,7 +72,7 @@ class _HomeBannerEditorState extends State<HomeBannerEditor> {
       CatalogImageField(
         label: 'Image URL',
         controller: _image,
-        enabled: !widget.saving,
+        enabled: !_busy,
         isRequired: true,
         savedUrls: [?widget.banner?.imageUrl.trim()],
         fit: BoxFit.contain,

@@ -12,8 +12,10 @@ class ProductEditor extends StatefulWidget {
   final List<Category> categories;
   final List<Brand> brands;
   final bool saving;
+  final bool removing;
   final ValueChanged<ProductDraft> onSave;
   final VoidCallback onCancel;
+  final VoidCallback? onRemove;
 
   const ProductEditor({
     super.key,
@@ -21,8 +23,10 @@ class ProductEditor extends StatefulWidget {
     required this.categories,
     required this.brands,
     required this.saving,
+    required this.removing,
     required this.onSave,
     required this.onCancel,
+    required this.onRemove,
   });
 
   @override
@@ -67,10 +71,11 @@ class _ProductEditorState extends State<ProductEditor> {
     super.dispose();
   }
 
+  bool get _busy => widget.saving || widget.removing;
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final saving = widget.saving;
     final product = widget.product;
     final extraImages = product?.imageUrls.skip(_imageSlots).length ?? 0;
     final categories = {
@@ -85,9 +90,13 @@ class _ProductEditorState extends State<ProductEditor> {
     return CatalogEditor(
       title: product == null ? 'Add product' : 'Edit product',
       formKey: _form,
-      saving: saving,
+      saving: widget.saving,
+      removing: widget.removing,
       onSave: _submit,
       onCancel: widget.onCancel,
+      itemName: product?.name,
+      onRemove: widget.onRemove,
+      removeDetails: 'Removing this product clears it from carts and wishlists and deletes its coupons.',
       footerNote: extraImages > 0
           ? Text(
               'Additional saved images: $extraImages',
@@ -95,7 +104,7 @@ class _ProductEditorState extends State<ProductEditor> {
             )
           : null,
       children: [
-        CatalogField.name(controller: _name, enabled: !saving),
+        CatalogField.name(controller: _name, enabled: !_busy),
         _field('Description', _description, lines: 2),
         _pair(
           _dropdown(
@@ -138,7 +147,7 @@ class _ProductEditorState extends State<ProductEditor> {
           CatalogImageField(
             label: 'Image URL ${index + 1}',
             controller: controller,
-            enabled: !saving,
+            enabled: !_busy,
             savedUrls: product?.imageUrls ?? const [],
           ),
       ],
@@ -154,7 +163,7 @@ class _ProductEditorState extends State<ProductEditor> {
   }) => CatalogField.text(
     label: label,
     controller: controller,
-    enabled: !widget.saving,
+    enabled: !_busy,
     lines: lines,
     keyboard: keyboard,
     validator: validator,
@@ -201,7 +210,7 @@ class _ProductEditorState extends State<ProductEditor> {
         ],
         validator: (value) =>
             value == null ? 'Choose a ${label.toLowerCase()}.' : null,
-        onChanged: widget.saving ? null : onChanged,
+        onChanged: _busy ? null : onChanged,
       ),
     );
   }

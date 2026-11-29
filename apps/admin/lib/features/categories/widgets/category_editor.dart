@@ -5,15 +5,19 @@ import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Category;
 class CategoryEditor extends StatefulWidget {
   final Category? category;
   final bool saving;
+	final bool removing;
   final ValueChanged<String> onSave;
   final VoidCallback onCancel;
+	final VoidCallback? onRemove;
 
   const CategoryEditor({
     super.key,
     required this.category,
     required this.saving,
+		required this.removing,
     required this.onSave,
     required this.onCancel,
+		required this.onRemove,
   });
 
   @override
@@ -34,10 +38,15 @@ class _CategoryEditorState extends State<CategoryEditor> {
   Widget build(BuildContext context) => CatalogEditor(
     title: widget.category == null ? 'Add category' : 'Edit category',
     formKey: _form,
-    saving: widget.saving,
+		saving: widget.saving,
+		removing: widget.removing,
     onSave: _submit,
     onCancel: widget.onCancel,
-    children: [CatalogField.name(controller: _name, enabled: !widget.saving)],
+		itemName: widget.category?.name,
+		onRemove: widget.onRemove,
+		children: [
+			CatalogField.name(controller: _name, enabled: !widget.saving && !widget.removing),
+		],
   );
 
   void _submit() {

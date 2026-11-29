@@ -26,6 +26,37 @@ final class ProductsCubit extends Cubit<ProductsState> {
     }
   }
 
+  Future<bool> remove(int id) async {
+    final previous = state;
+    if (previous is! ProductsLoaded) return false;
+    final catalog = previous.catalog;
+    emit(ProductsRemoving(catalog));
+
+    try {
+      await _repository.remove(id);
+      if (!isClosed) {
+        emit(
+          ProductsLoaded((
+            products: List<Product>.unmodifiable(
+              catalog.products.where((product) => product.id != id),
+            ),
+            categories: catalog.categories,
+            brands: catalog.brands,
+          )),
+        );
+      }
+      return true;
+    } catch (error, stackTrace) {
+      log.e(
+        'Could not remove the product',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      if (!isClosed) emit(previous);
+      rethrow;
+    }
+  }
+
   Future<Product?> save(ProductDraft draft, {int? id}) async {
     final previous = state;
     if (previous is! ProductsLoaded) return null;
