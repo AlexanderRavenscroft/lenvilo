@@ -1,7 +1,6 @@
 import 'package:admin/data/catalog_saving.dart' show CatalogSaveException;
-import 'package:admin/features/products/cubits/products_cubit.dart';
-import 'package:admin/features/products/cubits/products_state.dart';
 import 'package:admin/features/products/product_draft.dart';
+import 'package:admin/features/products/products_cubit.dart';
 import 'package:admin/features/products/products_repository.dart';
 import 'package:admin/features/products/widgets/product_editor.dart';
 import 'package:admin/features/products/widgets/product_list.dart';
@@ -36,19 +35,14 @@ class _ProductsViewState extends State<_ProductsView> {
   Widget build(BuildContext context) {
     final cubit = context.watch<ProductsCubit>();
     final state = cubit.state;
-    final (catalog, saving, removing) = switch (state) {
-      ProductsLoaded(:final catalog) => (catalog, false, false),
-      ProductsSaving(:final catalog) => (catalog, true, false),
-      ProductsRemoving(:final catalog) => (catalog, false, true),
-      ProductsInitial() ||
-      ProductsLoading() ||
-      ProductsLoadFailed() => (null, false, false),
-    };
+    final catalog = state.data;
+    final saving = state.isSaving;
+    final removing = state.isRemoving;
     final busy = saving || removing;
     if (catalog == null) {
       return CatalogLoading(
         errorLabel: 'Could not load products.',
-        onRetry: state is ProductsLoadFailed ? cubit.load : null,
+        onRetry: state.hasLoadFailed ? cubit.load : null,
       );
     }
 

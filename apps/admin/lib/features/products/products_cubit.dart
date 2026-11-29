@@ -1,42 +1,42 @@
-import 'package:admin/features/products/cubits/products_state.dart';
 import 'package:admin/features/products/product_draft.dart';
 import 'package:admin/features/products/products_repository.dart';
+import 'package:admin/state/catalog_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Product;
 import 'package:lenvilo_logging/lenvilo_logging.dart';
 
-final class ProductsCubit extends Cubit<ProductsState> {
+final class ProductsCubit extends Cubit<CatalogState<ProductCatalog>> {
   final ProductsRepository _repository;
 
-  ProductsCubit(this._repository) : super(const ProductsInitial());
+  ProductsCubit(this._repository) : super(const CatalogState.initial());
 
   Future<void> load() async {
-    if (state is! ProductsInitial && state is! ProductsLoadFailed) return;
-    emit(const ProductsLoading());
+    if (!state.canLoad) return;
+    emit(const CatalogState.loading());
     try {
       final catalog = await _repository.load();
-      if (!isClosed) emit(ProductsLoaded(catalog));
+      if (!isClosed) emit(CatalogState.ready(catalog));
     } catch (error, stackTrace) {
       log.e(
         'Could not load the product catalog',
         error: error,
         stackTrace: stackTrace,
       );
-      if (!isClosed) emit(const ProductsLoadFailed());
+      if (!isClosed) emit(const CatalogState.loadFailed());
     }
   }
 
   Future<bool> remove(int id) async {
     final previous = state;
-    if (previous is! ProductsLoaded) return false;
-    final catalog = previous.catalog;
-    emit(ProductsRemoving(catalog));
+    final catalog = previous.readyData;
+    if (catalog == null) return false;
+    emit(CatalogState.removing(catalog));
 
     try {
       await _repository.remove(id);
       if (!isClosed) {
         emit(
-          ProductsLoaded((
+          CatalogState.ready((
             products: List<Product>.unmodifiable(
               catalog.products.where((product) => product.id != id),
             ),
@@ -59,15 +59,15 @@ final class ProductsCubit extends Cubit<ProductsState> {
 
   Future<Product?> save(ProductDraft draft, {int? id}) async {
     final previous = state;
-    if (previous is! ProductsLoaded) return null;
-    final catalog = previous.catalog;
-    emit(ProductsSaving(catalog));
+    final catalog = previous.readyData;
+    if (catalog == null) return null;
+    emit(CatalogState.saving(catalog));
 
     try {
       final product = await _repository.save(draft, id: id);
       if (!isClosed) {
         emit(
-          ProductsLoaded((
+          CatalogState.ready((
             products: List<Product>.unmodifiable([
               if (id == null) product,
               for (final existing in catalog.products)

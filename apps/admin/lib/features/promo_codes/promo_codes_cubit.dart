@@ -1,31 +1,31 @@
-import 'package:admin/features/promo_codes/cubits/promo_codes_state.dart';
 import 'package:admin/features/promo_codes/promo_codes_repository.dart';
+import 'package:admin/state/catalog_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Coupon;
 import 'package:lenvilo_logging/lenvilo_logging.dart';
 
-final class PromoCodesCubit extends Cubit<PromoCodesState> {
+final class PromoCodesCubit extends Cubit<CatalogState<PromoCodesCatalog>> {
   final PromoCodesRepository _repository;
 
-  PromoCodesCubit(this._repository) : super(const PromoCodesInitial());
+  PromoCodesCubit(this._repository) : super(const CatalogState.initial());
 
   Future<void> load() async {
-    if (state is! PromoCodesInitial && state is! PromoCodesLoadFailed) return;
-    emit(const PromoCodesLoading());
+    if (!state.canLoad) return;
+    emit(const CatalogState.loading());
     try {
       final catalog = await _repository.load();
-      if (!isClosed) emit(PromoCodesLoaded(catalog));
+      if (!isClosed) emit(CatalogState.ready(catalog));
     } catch (error, stackTrace) {
       log.e('Could not load promo codes', error: error, stackTrace: stackTrace);
-      if (!isClosed) emit(const PromoCodesLoadFailed());
+      if (!isClosed) emit(const CatalogState.loadFailed());
     }
   }
 
   Future<Coupon?> save(Coupon coupon, {String? previousCode}) async {
     final previous = state;
-    if (previous is! PromoCodesLoaded) return null;
-    final catalog = previous.catalog;
-    emit(PromoCodesSaving(catalog));
+    final catalog = previous.readyData;
+    if (catalog == null) return null;
+    emit(CatalogState.saving(catalog));
     try {
       final saved = await _repository.save(coupon, previousCode: previousCode);
       if (!isClosed) {
@@ -36,7 +36,7 @@ final class PromoCodesCubit extends Cubit<PromoCodesState> {
           saved,
         ];
         emit(
-          PromoCodesLoaded((
+          CatalogState.ready((
             coupons: List<Coupon>.unmodifiable(coupons),
             products: catalog.products,
           )),
@@ -56,14 +56,14 @@ final class PromoCodesCubit extends Cubit<PromoCodesState> {
 
   Future<bool> remove(String code) async {
     final previous = state;
-    if (previous is! PromoCodesLoaded) return false;
-    final catalog = previous.catalog;
-    emit(PromoCodesRemoving(catalog));
+    final catalog = previous.readyData;
+    if (catalog == null) return false;
+    emit(CatalogState.removing(catalog));
     try {
       await _repository.remove(code);
       if (!isClosed) {
         emit(
-          PromoCodesLoaded((
+          CatalogState.ready((
             coupons: List<Coupon>.unmodifiable(
               catalog.coupons.where((coupon) => coupon.code != code),
             ),

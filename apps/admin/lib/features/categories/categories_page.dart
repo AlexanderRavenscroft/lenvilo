@@ -1,7 +1,6 @@
 import 'package:admin/data/catalog_saving.dart' show CatalogSaveException;
+import 'package:admin/features/categories/categories_cubit.dart';
 import 'package:admin/features/categories/categories_repository.dart';
-import 'package:admin/features/categories/cubits/categories_cubit.dart';
-import 'package:admin/features/categories/cubits/categories_state.dart';
 import 'package:admin/features/categories/widgets/category_editor.dart';
 import 'package:admin/features/categories/widgets/category_list.dart';
 import 'package:admin/widgets/admin_snackbar.dart';
@@ -35,19 +34,14 @@ class _CategoriesViewState extends State<_CategoriesView> {
   Widget build(BuildContext context) {
     final cubit = context.watch<CategoriesCubit>();
     final state = cubit.state;
-    final (categories, saving, removing) = switch (state) {
-      CategoriesLoaded(:final categories) => (categories, false, false),
-      CategoriesSaving(:final categories) => (categories, true, false),
-      CategoriesRemoving(:final categories) => (categories, false, true),
-      CategoriesInitial() ||
-      CategoriesLoading() ||
-      CategoriesLoadFailed() => (null, false, false),
-    };
+    final categories = state.data;
+    final saving = state.isSaving;
+    final removing = state.isRemoving;
     final busy = saving || removing;
     if (categories == null) {
       return CatalogLoading(
         errorLabel: 'Could not load categories.',
-        onRetry: state is CategoriesLoadFailed ? cubit.load : null,
+        onRetry: state.hasLoadFailed ? cubit.load : null,
       );
     }
 

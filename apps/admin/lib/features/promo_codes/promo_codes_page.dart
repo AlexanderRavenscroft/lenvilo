@@ -1,6 +1,5 @@
 import 'package:admin/data/catalog_saving.dart' show CatalogSaveException;
-import 'package:admin/features/promo_codes/cubits/promo_codes_cubit.dart';
-import 'package:admin/features/promo_codes/cubits/promo_codes_state.dart';
+import 'package:admin/features/promo_codes/promo_codes_cubit.dart';
 import 'package:admin/features/promo_codes/promo_codes_repository.dart';
 import 'package:admin/features/promo_codes/widgets/promo_code_editor.dart';
 import 'package:admin/features/promo_codes/widgets/promo_code_list.dart';
@@ -35,18 +34,13 @@ class _PromoCodesViewState extends State<_PromoCodesView> {
   Widget build(BuildContext context) {
     final cubit = context.watch<PromoCodesCubit>();
     final state = cubit.state;
-    final (catalog, saving, removing) = switch (state) {
-      PromoCodesLoaded(:final catalog) => (catalog, false, false),
-      PromoCodesSaving(:final catalog) => (catalog, true, false),
-      PromoCodesRemoving(:final catalog) => (catalog, false, true),
-      PromoCodesInitial() ||
-      PromoCodesLoading() ||
-      PromoCodesLoadFailed() => (null, false, false),
-    };
+    final catalog = state.data;
+    final saving = state.isSaving;
+    final removing = state.isRemoving;
     if (catalog == null) {
       return CatalogLoading(
         errorLabel: 'Could not load promo codes.',
-        onRetry: state is PromoCodesLoadFailed ? cubit.load : null,
+        onRetry: state.hasLoadFailed ? cubit.load : null,
       );
     }
     final busy = saving || removing;

@@ -1,40 +1,41 @@
 import 'package:admin/features/categories/categories_repository.dart';
-import 'package:admin/features/categories/cubits/categories_state.dart';
+import 'package:admin/state/catalog_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lenvilo_catalog/lenvilo_catalog.dart' show Category;
 import 'package:lenvilo_logging/lenvilo_logging.dart';
 
-final class CategoriesCubit extends Cubit<CategoriesState> {
+final class CategoriesCubit extends Cubit<CatalogState<List<Category>>> {
   final CategoriesRepository _repository;
 
-  CategoriesCubit(this._repository) : super(const CategoriesInitial());
+  CategoriesCubit(this._repository) : super(const CatalogState.initial());
 
   Future<void> load() async {
-    if (state is! CategoriesInitial && state is! CategoriesLoadFailed) return;
-    emit(const CategoriesLoading());
+    if (!state.canLoad) return;
+    emit(const CatalogState.loading());
     try {
       final categories = await _repository.load();
-      if (!isClosed) emit(CategoriesLoaded(categories));
+      if (!isClosed) emit(CatalogState.ready(categories));
     } catch (error, stackTrace) {
       log.e('Could not load categories', error: error, stackTrace: stackTrace);
-      if (!isClosed) emit(const CategoriesLoadFailed());
+      if (!isClosed) emit(const CatalogState.loadFailed());
     }
   }
 
   Future<Category?> save(String name, {int? id}) async {
     final previous = state;
-    if (previous is! CategoriesLoaded) return null;
-    emit(CategoriesSaving(previous.categories));
+    final current = previous.readyData;
+    if (current == null) return null;
+    emit(CatalogState.saving(current));
 
     try {
       final category = await _repository.save(name, id: id);
       if (!isClosed) {
         final categories = CategoriesRepository.sortedByName([
-          for (final existing in previous.categories)
+          for (final existing in current)
             if (existing.id != category.id) existing,
           category,
         ]);
-        emit(CategoriesLoaded(categories));
+        emit(CatalogState.ready(categories));
       }
       return category;
     } catch (error, stackTrace) {
@@ -50,16 +51,17 @@ final class CategoriesCubit extends Cubit<CategoriesState> {
 
   Future<bool> remove(int id) async {
     final previous = state;
-    if (previous is! CategoriesLoaded) return false;
-    emit(CategoriesRemoving(previous.categories));
+    final current = previous.readyData;
+    if (current == null) return false;
+    emit(CatalogState.removing(current));
 
     try {
       await _repository.remove(id);
       if (!isClosed) {
         final remaining = List<Category>.unmodifiable(
-          previous.categories.where((category) => category.id != id),
+          current.where((category) => category.id != id),
         );
-        emit(CategoriesLoaded(remaining));
+        emit(CatalogState.ready(remaining));
       }
       return true;
     } catch (error, stackTrace) {

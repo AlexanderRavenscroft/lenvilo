@@ -1,8 +1,7 @@
 import 'package:admin/data/catalog_saving.dart' show CatalogSaveException;
 import 'package:admin/features/brands/brand_draft.dart';
+import 'package:admin/features/brands/brands_cubit.dart';
 import 'package:admin/features/brands/brands_repository.dart';
-import 'package:admin/features/brands/cubits/brands_cubit.dart';
-import 'package:admin/features/brands/cubits/brands_state.dart';
 import 'package:admin/features/brands/widgets/brand_editor.dart';
 import 'package:admin/features/brands/widgets/brand_list.dart';
 import 'package:admin/widgets/admin_snackbar.dart';
@@ -35,19 +34,14 @@ class _BrandsViewState extends State<_BrandsView> {
   Widget build(BuildContext context) {
     final cubit = context.watch<BrandsCubit>();
     final state = cubit.state;
-    final (brands, saving, removing) = switch (state) {
-      BrandsLoaded(:final brands) => (brands, false, false),
-      BrandsSaving(:final brands) => (brands, true, false),
-      BrandsRemoving(:final brands) => (brands, false, true),
-      BrandsInitial() ||
-      BrandsLoading() ||
-      BrandsLoadFailed() => (null, false, false),
-    };
+    final brands = state.data;
+    final saving = state.isSaving;
+    final removing = state.isRemoving;
     final busy = saving || removing;
     if (brands == null) {
       return CatalogLoading(
         errorLabel: 'Could not load brands.',
-        onRetry: state is BrandsLoadFailed ? cubit.load : null,
+        onRetry: state.hasLoadFailed ? cubit.load : null,
       );
     }
 

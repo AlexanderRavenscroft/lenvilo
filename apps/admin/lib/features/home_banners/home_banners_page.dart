@@ -1,7 +1,6 @@
 import 'package:admin/data/catalog_saving.dart' show CatalogSaveException;
-import 'package:admin/features/home_banners/cubits/home_banners_cubit.dart';
-import 'package:admin/features/home_banners/cubits/home_banners_state.dart';
 import 'package:admin/features/home_banners/home_banner_draft.dart';
+import 'package:admin/features/home_banners/home_banners_cubit.dart';
 import 'package:admin/features/home_banners/home_banners_repository.dart';
 import 'package:admin/features/home_banners/widgets/home_banner_editor.dart';
 import 'package:admin/features/home_banners/widgets/home_banner_list.dart';
@@ -36,19 +35,14 @@ class _HomeBannersViewState extends State<_HomeBannersView> {
   Widget build(BuildContext context) {
     final cubit = context.watch<HomeBannersCubit>();
     final state = cubit.state;
-    final (banners, saving, removing) = switch (state) {
-      HomeBannersLoaded(:final banners) => (banners, false, false),
-      HomeBannersSaving(:final banners) => (banners, true, false),
-      HomeBannersRemoving(:final banners) => (banners, false, true),
-      HomeBannersInitial() ||
-      HomeBannersLoading() ||
-      HomeBannersLoadFailed() => (null, false, false),
-    };
+    final banners = state.data;
+    final saving = state.isSaving;
+    final removing = state.isRemoving;
     final busy = saving || removing;
     if (banners == null) {
       return CatalogLoading(
         errorLabel: 'Could not load home banners.',
-        onRetry: state is HomeBannersLoadFailed ? cubit.load : null,
+        onRetry: state.hasLoadFailed ? cubit.load : null,
       );
     }
 
