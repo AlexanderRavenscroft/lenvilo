@@ -70,12 +70,13 @@ class _HomeBannerEditorState extends State<HomeBannerEditor> {
             value!.trim().isEmpty ? 'Enter a description.' : null,
       ),
       CatalogImageField(
+        framed: true,
         label: 'Image URL',
         controller: _image,
         enabled: !_busy,
         isRequired: true,
         savedUrls: [?widget.banner?.imageUrl.trim()],
-        fit: BoxFit.contain,
+        fit: BoxFit.cover,
       ),
     ],
   );

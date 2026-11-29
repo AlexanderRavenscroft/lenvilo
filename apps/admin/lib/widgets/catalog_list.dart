@@ -100,6 +100,8 @@ class _CatalogListState extends State<CatalogList> {
 class CatalogListRow extends StatelessWidget {
   final bool isHeader;
   final bool selected;
+  final double horizontalPadding;
+  final double verticalPadding;
   final VoidCallback? onTap;
   final List<Widget> children;
 
@@ -107,26 +109,37 @@ class CatalogListRow extends StatelessWidget {
     super.key,
     this.isHeader = false,
     this.selected = false,
+    this.horizontalPadding = AppSpacing.md,
+    this.verticalPadding = AppSpacing.lg,
     this.onTap,
     required this.children,
   });
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: selected
-        ? Theme.of(context).colorScheme.primaryContainer
-        : Colors.transparent,
-    child: InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: isHeader ? AppSpacing.md : AppSpacing.lg,
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final row = Row(children: children);
+    return Material(
+      color: selected ? theme.colorScheme.primaryContainer : Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: horizontalPadding,
+            vertical: isHeader ? AppSpacing.md : verticalPadding,
+          ),
+          child: isHeader
+              ? DefaultTextStyle.merge(
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                  child: row,
+                )
+              : row,
         ),
-        child: Row(children: children),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class CatalogSearchField extends StatelessWidget {

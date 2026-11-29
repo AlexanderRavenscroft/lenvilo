@@ -1,9 +1,7 @@
-import 'package:admin/data/catalog_saving.dart' show CatalogSaveException;
 import 'package:admin/features/promo_codes/promo_codes_cubit.dart';
 import 'package:admin/features/promo_codes/promo_codes_repository.dart';
 import 'package:admin/features/promo_codes/widgets/promo_code_editor.dart';
 import 'package:admin/features/promo_codes/widgets/promo_code_list.dart';
-import 'package:admin/widgets/admin_snackbar.dart';
 import 'package:admin/widgets/catalog_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -70,8 +68,15 @@ class _PromoCodesViewState extends State<_PromoCodesView> {
                   products: catalog.products,
                   saving: saving,
                   removing: removing,
-                  onSave: (coupon) =>
-                      _save(coupon, previousCode: selected?.code),
+                  onSave: (coupon) => saveCatalogItem(
+                    context,
+                    save: () =>
+                        cubit.save(coupon, previousCode: selected?.code),
+                    onSaved: _select,
+                    successMessage: selected == null
+                        ? 'Promo code added.'
+                        : 'Changes saved.',
+                  ),
                   onCancel: () => _select(null),
                   onRemove: selected == null
                       ? null
@@ -90,23 +95,5 @@ class _PromoCodesViewState extends State<_PromoCodesView> {
 
   void _select(Coupon? coupon, {bool adding = false}) {
     setState(() => _selection = (coupon: coupon, adding: adding));
-  }
-
-  Future<void> _save(Coupon coupon, {required String? previousCode}) async {
-    final cubit = context.read<PromoCodesCubit>();
-    String message;
-    var isError = true;
-    try {
-      final saved = await cubit.save(coupon, previousCode: previousCode);
-      if (!mounted || saved == null) return;
-      _select(saved);
-      message = previousCode == null ? 'Promo code added.' : 'Changes saved.';
-      isError = false;
-    } on CatalogSaveException catch (error) {
-      message = error.message;
-    } catch (_) {
-      message = CatalogSaveException.unexpectedResult;
-    }
-    if (mounted) AdminSnackbar.show(context, message, isError: isError);
   }
 }

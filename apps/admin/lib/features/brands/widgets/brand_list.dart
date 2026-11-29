@@ -20,20 +20,17 @@ class BrandList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final header = theme.textTheme.labelLarge?.copyWith(
-      fontWeight: FontWeight.w700,
-    );
     final select = onSelect;
 
     return CatalogSearchList<Brand>(
       items: brands,
       pluralLabel: 'brands',
       nameOf: (brand) => brand.name,
-      header: CatalogListRow(
+      header: const CatalogListRow(
         isHeader: true,
         children: [
-          Expanded(flex: 5, child: Text('Brand', style: header)),
-          Expanded(flex: 2, child: Text('Status', style: header)),
+          Expanded(flex: 5, child: Text('Brand')),
+          Expanded(flex: 2, child: Text('Status')),
         ],
       ),
       itemBuilder: (_, brand) => CatalogListRow(

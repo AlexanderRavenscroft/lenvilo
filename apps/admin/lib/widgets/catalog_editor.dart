@@ -71,8 +71,11 @@ class CatalogEditor extends StatelessWidget {
       spacing: AppSpacing.sm,
       children: [
         if (onRemove != null)
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: colors.error),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: colors.error,
+              foregroundColor: colors.onError,
+            ),
             onPressed: busy ? null : () => _confirmRemove(context),
             child: Text(removing ? 'Removing…' : 'Remove'),
           ),
@@ -133,33 +136,34 @@ class CatalogField extends StatelessWidget {
 
   const CatalogField({super.key, required this.label, required this.child});
 
-	factory CatalogField.dropdown({
-		required String label,
-		required int? value,
-		required Map<int, String> options,
-		required ValueChanged<int?>? onChanged,
-		String? hint,
-	}) => CatalogField(
-		label: label,
-		child: DropdownButtonFormField<int>(
-			initialValue: value,
-			isExpanded: true,
-			decoration: const InputDecoration(
-				isDense: true,
-				contentPadding: EdgeInsets.all(AppSpacing.md),
-			),
-			hint: Text(hint ?? 'Select ${label.toLowerCase()}'),
-			items: [
-				for (final option in options.entries)
-					DropdownMenuItem(
-						value: option.key,
-						child: Text(option.value, overflow: TextOverflow.ellipsis),
-					),
-			],
-			validator: (value) => value == null ? 'Choose a ${label.toLowerCase()}.' : null,
-			onChanged: onChanged,
-		),
-	);
+  factory CatalogField.dropdown({
+    required String label,
+    required int? value,
+    required Map<int, String> options,
+    required ValueChanged<int?>? onChanged,
+    String? hint,
+  }) => CatalogField(
+    label: label,
+    child: DropdownButtonFormField<int>(
+      initialValue: value,
+      isExpanded: true,
+      decoration: const InputDecoration(
+        isDense: true,
+        contentPadding: EdgeInsets.all(AppSpacing.md),
+      ),
+      hint: Text(hint ?? 'Select ${label.toLowerCase()}'),
+      items: [
+        for (final option in options.entries)
+          DropdownMenuItem(
+            value: option.key,
+            child: Text(option.value, overflow: TextOverflow.ellipsis),
+          ),
+      ],
+      validator: (value) =>
+          value == null ? 'Choose a ${label.toLowerCase()}.' : null,
+      onChanged: onChanged,
+    ),
+  );
 
   factory CatalogField.name({
     required TextEditingController controller,

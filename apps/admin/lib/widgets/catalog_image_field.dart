@@ -10,6 +10,7 @@ class CatalogImageField extends StatelessWidget {
   final Iterable<String> savedUrls;
   final bool isRequired;
   final BoxFit fit;
+  final bool framed;
 
   const CatalogImageField({
     super.key,
@@ -19,6 +20,7 @@ class CatalogImageField extends StatelessWidget {
     this.savedUrls = const [],
     this.isRequired = false,
     this.fit = BoxFit.cover,
+    this.framed = false,
   });
 
   @override
@@ -32,7 +34,8 @@ class CatalogImageField extends StatelessWidget {
           final url = value.text.trim();
           return CatalogThumbnail(
             url: _isImageUrl(url) ? url : null,
-            size: 60,
+            size: 64,
+            framed: framed,
             fit: fit,
           );
         },

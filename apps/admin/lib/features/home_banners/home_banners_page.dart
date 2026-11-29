@@ -1,10 +1,7 @@
-import 'package:admin/data/catalog_saving.dart' show CatalogSaveException;
-import 'package:admin/features/home_banners/home_banner_draft.dart';
 import 'package:admin/features/home_banners/home_banners_cubit.dart';
 import 'package:admin/features/home_banners/home_banners_repository.dart';
 import 'package:admin/features/home_banners/widgets/home_banner_editor.dart';
 import 'package:admin/features/home_banners/widgets/home_banner_list.dart';
-import 'package:admin/widgets/admin_snackbar.dart';
 import 'package:admin/widgets/catalog_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -67,7 +64,14 @@ class _HomeBannersViewState extends State<_HomeBannersView> {
                   banner: selected,
                   saving: saving,
                   removing: removing,
-                  onSave: (draft) => _save(draft, id: selected?.id),
+                  onSave: (draft) => saveCatalogItem(
+                    context,
+                    save: () => cubit.save(draft, id: selected?.id),
+                    onSaved: _select,
+                    successMessage: selected == null
+                        ? 'Banner added.'
+                        : 'Changes saved.',
+                  ),
                   onCancel: () => _select(null),
                   onRemove: selected == null
                       ? null
@@ -86,23 +90,5 @@ class _HomeBannersViewState extends State<_HomeBannersView> {
 
   void _select(HomeBanner? banner, {bool adding = false}) {
     setState(() => _selection = (banner: banner, adding: adding));
-  }
-
-  Future<void> _save(HomeBannerDraft draft, {required int? id}) async {
-    final cubit = context.read<HomeBannersCubit>();
-    String message;
-    var isError = true;
-    try {
-      final saved = await cubit.save(draft, id: id);
-      if (!mounted || saved == null) return;
-      _select(saved);
-      message = id == null ? 'Banner added.' : 'Changes saved.';
-      isError = false;
-    } on CatalogSaveException catch (error) {
-      message = error.message;
-    } catch (_) {
-      message = CatalogSaveException.unexpectedResult;
-    }
-    if (mounted) AdminSnackbar.show(context, message, isError: isError);
   }
 }

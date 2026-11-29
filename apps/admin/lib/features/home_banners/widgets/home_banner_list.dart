@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:lenvilo_catalog/lenvilo_catalog.dart' show HomeBanner;
 
 class HomeBannerList extends StatelessWidget {
+  static const _rowInset = AppSpacing.lg;
+
   final List<HomeBanner> banners;
   final int? selectedId;
   final ValueChanged<HomeBanner>? onSelect;
@@ -19,40 +21,50 @@ class HomeBannerList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final titleStyle = theme.textTheme.titleMedium?.copyWith(
+      fontWeight: FontWeight.w600,
+    );
+    final descriptionStyle = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     final select = onSelect;
     return CatalogSearchList<HomeBanner>(
       items: banners,
       pluralLabel: 'banners',
       nameOf: (banner) => banner.title,
-      header: CatalogListRow(
+      header: const CatalogListRow(
         isHeader: true,
-        children: [
-          Text(
-            'Banner',
-            style: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
-          ),
-        ],
+        horizontalPadding: _rowInset,
+        children: [Text('Banner')],
       ),
       itemBuilder: (_, banner) => CatalogListRow(
+        horizontalPadding: _rowInset,
         selected: banner.id == selectedId,
         onTap: select == null ? null : () => select(banner),
         children: [
-          CatalogThumbnail(url: banner.imageUrl, size: 48, fit: BoxFit.contain),
-          const SizedBox(width: AppSpacing.sm),
+          CatalogThumbnail(
+            url: banner.imageUrl,
+            size: 80,
+            framed: true,
+            fit: BoxFit.cover,
+          ),
+          const SizedBox(width: AppSpacing.lg),
           Expanded(
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: AppSpacing.sm / 2,
               children: [
                 Text(
                   banner.title,
-                  style: textTheme.titleSmall,
+                  style: titleStyle,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
                   banner.description,
-                  style: textTheme.bodySmall,
+                  style: descriptionStyle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

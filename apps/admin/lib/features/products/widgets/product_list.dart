@@ -139,9 +139,6 @@ class _ProductListState extends State<ProductList> {
 
   Widget _tableRow({Product? product, required bool showCategory}) {
     final theme = Theme.of(context);
-    final header = product == null
-        ? theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)
-        : null;
     final selected = product != null && product.id == widget.selectedId;
     final stock = product?.stockQuantity;
     final stockLabel = switch (stock) {
@@ -158,9 +155,9 @@ class _ProductListState extends State<ProductList> {
       onTap: product == null || select == null ? null : () => select(product),
       children: [
         Expanded(
-          flex: showCategory ? 5 : 4,
+          flex: showCategory ? 7 : 4,
           child: product == null
-              ? Text('Product', style: header)
+              ? const Text('Product')
               : Row(
                   spacing: AppSpacing.sm,
                   children: [
@@ -179,35 +176,33 @@ class _ProductListState extends State<ProductList> {
                   ],
                 ),
         ),
-        if (showCategory)
+        if (showCategory) ...[
+          const SizedBox(width: AppSpacing.xxl + AppSpacing.sm),
           Expanded(
             flex: 3,
             child: Text(
               product?.category.name ?? 'Category',
-              style: header,
               overflow: TextOverflow.ellipsis,
             ),
           ),
+          const SizedBox(width: AppSpacing.sm),
+        ],
         Expanded(
           flex: 2,
           child: Text(
             product == null ? 'Price' : MoneyFormatter.usd(product.priceMinor),
-            style: header,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
         ),
+        if (showCategory) const SizedBox(width: AppSpacing.sm),
         Expanded(
           flex: 2,
           child: Text(
             stockLabel,
-            style: stock == null
-                ? header
-                : TextStyle(
-                    color: stock <= _StockFilter.lowStockLimit
-                        ? theme.colorScheme.error
-                        : null,
-                  ),
+            style: stock != null && stock <= _StockFilter.lowStockLimit
+                ? TextStyle(color: theme.colorScheme.error)
+                : null,
           ),
         ),
       ],

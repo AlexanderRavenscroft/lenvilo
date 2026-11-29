@@ -1,4 +1,5 @@
 import 'package:admin/data/catalog_removal.dart';
+import 'package:admin/data/catalog_saving.dart' show CatalogSaveException;
 import 'package:admin/theme/app_spacing.dart';
 import 'package:admin/widgets/admin_snackbar.dart';
 import 'package:admin/widgets/catalog_panel.dart';
@@ -9,6 +10,31 @@ typedef CatalogPageContent = ({
   Widget? editor,
   VoidCallback? onAdd,
 });
+
+Future<void> saveCatalogItem<T extends Object>(
+  BuildContext context, {
+  required Future<T?> Function() save,
+  required ValueChanged<T> onSaved,
+  required String successMessage,
+}) async {
+  String? errorMessage;
+  try {
+    final saved = await save();
+    if (!context.mounted || saved == null) return;
+    onSaved(saved);
+  } on CatalogSaveException catch (error) {
+    errorMessage = error.message;
+  } catch (_) {
+    errorMessage = CatalogSaveException.unexpectedResult;
+  }
+  if (context.mounted) {
+    AdminSnackbar.show(
+      context,
+      errorMessage ?? successMessage,
+      isError: errorMessage != null,
+    );
+  }
+}
 
 Future<void> removeCatalogItem(
   BuildContext context, {

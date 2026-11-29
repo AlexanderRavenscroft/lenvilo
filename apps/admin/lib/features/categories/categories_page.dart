@@ -1,9 +1,7 @@
-import 'package:admin/data/catalog_saving.dart' show CatalogSaveException;
 import 'package:admin/features/categories/categories_cubit.dart';
 import 'package:admin/features/categories/categories_repository.dart';
 import 'package:admin/features/categories/widgets/category_editor.dart';
 import 'package:admin/features/categories/widgets/category_list.dart';
-import 'package:admin/widgets/admin_snackbar.dart';
 import 'package:admin/widgets/catalog_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -66,7 +64,14 @@ class _CategoriesViewState extends State<_CategoriesView> {
                   category: selected,
                   saving: saving,
                   removing: removing,
-                  onSave: (name) => _save(name, id: selected?.id),
+                  onSave: (name) => saveCatalogItem(
+                    context,
+                    save: () => cubit.save(name, id: selected?.id),
+                    onSaved: _select,
+                    successMessage: selected == null
+                        ? 'Category added.'
+                        : 'Changes saved.',
+                  ),
                   onCancel: () => _select(null),
                   onRemove: selected == null
                       ? null
@@ -85,23 +90,5 @@ class _CategoriesViewState extends State<_CategoriesView> {
 
   void _select(Category? category, {bool adding = false}) {
     setState(() => _selection = (category: category, adding: adding));
-  }
-
-  Future<void> _save(String name, {required int? id}) async {
-    final cubit = context.read<CategoriesCubit>();
-    String message;
-    var isError = true;
-    try {
-      final saved = await cubit.save(name, id: id);
-      if (!mounted || saved == null) return;
-      _select(saved);
-      message = id == null ? 'Category added.' : 'Changes saved.';
-      isError = false;
-    } on CatalogSaveException catch (error) {
-      message = error.message;
-    } catch (_) {
-      message = CatalogSaveException.unexpectedResult;
-    }
-    if (mounted) AdminSnackbar.show(context, message, isError: isError);
   }
 }

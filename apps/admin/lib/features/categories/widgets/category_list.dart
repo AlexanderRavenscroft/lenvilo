@@ -1,3 +1,4 @@
+import 'package:admin/theme/app_spacing.dart';
 import 'package:admin/widgets/catalog_list.dart';
 import 'package:admin/widgets/catalog_search_list.dart';
 import 'package:flutter/material.dart';
@@ -23,16 +24,12 @@ class CategoryList extends StatelessWidget {
       items: categories,
       pluralLabel: 'categories',
       nameOf: (category) => category.name,
-      header: CatalogListRow(
+      header: const CatalogListRow(
         isHeader: true,
-        children: [
-          Text(
-            'Category',
-            style: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
-          ),
-        ],
+        children: [Text('Category')],
       ),
       itemBuilder: (_, category) => CatalogListRow(
+        verticalPadding: AppSpacing.lg + AppSpacing.sm / 2,
         selected: category.id == selectedId,
         onTap: select == null ? null : () => select(category),
         children: [
