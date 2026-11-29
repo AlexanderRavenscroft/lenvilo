@@ -7,7 +7,7 @@ class CatalogEditor extends StatelessWidget {
   final GlobalKey<FormState> formKey;
   final bool saving;
   final bool removing;
-  final VoidCallback onSave;
+  final VoidCallback? onSave;
   final VoidCallback onCancel;
   final List<Widget> children;
   final Widget? footerNote;
@@ -202,7 +202,7 @@ class CatalogField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: AppSpacing.sm / 2,
+    spacing: AppSpacing.xs,
     children: [
       Text(label, style: Theme.of(context).textTheme.labelLarge),
       child,

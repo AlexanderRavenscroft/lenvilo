@@ -54,7 +54,7 @@ class HomeBannerList extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: AppSpacing.sm / 2,
+              spacing: AppSpacing.xs,
               children: [
                 Text(
                   banner.title,

@@ -4,6 +4,7 @@ import 'package:admin/features/auth/cubits/auth/auth_cubit.dart';
 import 'package:admin/features/brands/brands_repository.dart';
 import 'package:admin/features/categories/categories_repository.dart';
 import 'package:admin/features/home_banners/home_banners_repository.dart';
+import 'package:admin/features/orders/orders_repository.dart';
 import 'package:admin/features/products/products_repository.dart';
 import 'package:admin/features/promo_codes/promo_codes_repository.dart';
 import 'package:admin/theme/app_theme.dart';
@@ -45,6 +46,7 @@ class _LenviloAdminAppState extends State<LenviloAdminApp> {
         RepositoryProvider(create: (_) => BrandsRepository(widget.client)),
         RepositoryProvider(create: (_) => CategoriesRepository(widget.client)),
         RepositoryProvider(create: (_) => HomeBannersRepository(widget.client)),
+        RepositoryProvider(create: (_) => OrdersRepository(widget.client)),
         RepositoryProvider(create: (_) => PromoCodesRepository(widget.client)),
         RepositoryProvider(
           create: (context) => ProductsRepository(

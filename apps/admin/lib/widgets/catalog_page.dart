@@ -87,14 +87,14 @@ class CatalogLoading extends StatelessWidget {
 
 class CatalogPage extends StatelessWidget {
   final String title;
-  final String addLabel;
+  final String? addLabel;
   final String emptyEditorLabel;
   final CatalogPageContent Function(bool isWide) builder;
 
   const CatalogPage({
     super.key,
     required this.title,
-    required this.addLabel,
+    this.addLabel,
     required this.emptyEditorLabel,
     required this.builder,
   });
@@ -117,7 +117,7 @@ class CatalogPage extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSpacing.xl,
+            spacing: AppSpacing.xl - AppSpacing.xs,
             children: [
               Row(
                 spacing: AppSpacing.sm,
@@ -129,11 +129,12 @@ class CatalogPage extends StatelessWidget {
                           ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                   ),
-                  FilledButton.icon(
-                    onPressed: onAdd,
-                    icon: const Icon(Icons.add),
-                    label: Text(addLabel),
-                  ),
+                  if (addLabel case final label?)
+                    FilledButton.icon(
+                      onPressed: onAdd,
+                      icon: const Icon(Icons.add),
+                      label: Text(label),
+                    ),
                 ],
               ),
               Expanded(

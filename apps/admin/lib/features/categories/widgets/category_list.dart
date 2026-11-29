@@ -29,7 +29,7 @@ class CategoryList extends StatelessWidget {
         children: [Text('Category')],
       ),
       itemBuilder: (_, category) => CatalogListRow(
-        verticalPadding: AppSpacing.lg + AppSpacing.sm / 2,
+        verticalPadding: AppSpacing.lg + AppSpacing.xs,
         selected: category.id == selectedId,
         onTap: select == null ? null : () => select(category),
         children: [

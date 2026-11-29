@@ -35,7 +35,7 @@ class PromoCodeList extends StatelessWidget {
         ],
       ),
       itemBuilder: (_, coupon) => CatalogListRow(
-        verticalPadding: AppSpacing.lg + AppSpacing.sm / 2,
+        verticalPadding: AppSpacing.lg + AppSpacing.xs,
         selected: coupon.code == selectedCode,
         onTap: select == null ? null : () => select(coupon),
         children: [
